@@ -46,7 +46,7 @@
       "_appTitle": "AnyCli Documentation",
       "_appLogoPath": "branding/anycli-logo.svg",
       "_appFaviconPath": "branding/favicon.ico",
-      "_appFooter": "Licensed under the MIT license | Docs Built with <a href=\"https://dotnet.github.io/docfx/docs/basic-concepts.html\">docfx</a>",
+      "_appFooter": "© 2026 <a href=\"https://github.com/drmathias\">Adam Shirt</a> · Released under the <a href=\"https://github.com/drmathias/anycli/blob/main/LICENSES/MIT.txt\">MIT License</a> · Docs built with <a href=\"https://dotnet.github.io/docfx/\">DocFX</a>",
       "_enableSearch": true,
       "_disableToc": false,
       "_disableAffix": false,
