@@ -54,6 +54,8 @@
       href: guides/customize-command-line-errors.md
     - name: Localize Help and Errors
       href: guides/localize-help-and-errors.md
+    - name: Wire up the App Version
+      href: guides/wire-up-the-app-version.md
 - name: Reference
   expanded: true
   items:

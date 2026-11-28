@@ -29,6 +29,8 @@ dotnet run -- --version
 
 ![todo version output](../images/todo-version.png)
 
+For more information on versioning and to see the recommended practices for setting the version, see [Wire up the App Version](../guides/wire-up-the-app-version.md).
+
 ## Package as a .NET tool
 
 A .NET tool is a NuGet package that installs a command globally or locally. Add the tool metadata to `TodoCli.csproj`:
