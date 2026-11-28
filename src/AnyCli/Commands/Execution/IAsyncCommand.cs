@@ -9,7 +9,7 @@ namespace AnyCli.Commands.Execution;
 /// </summary>
 /// <typeparam name="TParameters">The parameters type.</typeparam>
 public interface IAsyncCommand<TParameters>
-    where TParameters : class
+    where TParameters : class, ICommandParameters<TParameters>
 {
     /// <summary>
     /// Executes the command.
@@ -30,7 +30,7 @@ public interface IAsyncCommand<TParameters>
 /// <typeparam name="TParameters">The parameters type.</typeparam>
 /// <typeparam name="TExitCode">The enum type used as the exit code.</typeparam>
 public interface IAsyncCommand<TParameters, TExitCode>
-    where TParameters : class
+    where TParameters : class, ICommandParameters<TParameters>
     where TExitCode : struct, Enum
 {
     /// <summary>
