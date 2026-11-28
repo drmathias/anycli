@@ -31,6 +31,6 @@ html[data-bs-theme="light"] .navbar-brand::before {
   display: none;
 }
 
-#navbar .navbar-nav > .nav-item:has([data-api-reference]) {
+#navbar .navbar-nav > .nav-item:has([data-nav-key]) {
   display: block;
 }

@@ -16,24 +16,23 @@ export default {
       return;
     }
 
-    const addApiReference = () => {
-      const menu = navbar.querySelector('.navbar-nav');
-      if (!menu || menu.querySelector('[data-api-reference]')) {
+    const addNavLink = (menu, config) => {
+      if (menu.querySelector(`[data-nav-key="${config.key}"]`)) {
         return;
       }
 
       const rel = document.querySelector('meta[name="docfx:rel"]')?.content ?? '';
-      const isApiPage = window.location.pathname.includes('/api/');
+      const isActive = window.location.pathname.includes(config.activePath);
       const item = document.createElement('li');
       item.className = 'nav-item';
 
       const link = document.createElement('a');
-      link.className = `nav-link${isApiPage ? ' active' : ''}`;
-      link.href = `${rel}api/AnyCli.html`;
-      link.textContent = 'API Reference';
-      link.dataset.apiReference = 'true';
+      link.className = `nav-link${isActive ? ' active' : ''}`;
+      link.href = `${rel}${config.href}`;
+      link.textContent = config.text;
+      link.dataset.navKey = config.key;
 
-      if (isApiPage) {
+      if (isActive) {
         link.setAttribute('aria-current', 'page');
       }
 
@@ -41,7 +40,28 @@ export default {
       menu.append(item);
     };
 
-    new MutationObserver(addApiReference).observe(
+    const addNavLinks = () => {
+      const menu = navbar.querySelector('.navbar-nav');
+      if (!menu) {
+        return;
+      }
+
+      addNavLink(menu, {
+        key: 'api-reference',
+        text: 'API Reference',
+        href: 'api/AnyCli.html',
+        activePath: '/api/'
+      });
+
+      // addNavLink(menu, {
+      //   key: 'changelog',
+      //   text: 'Changelog',
+      //   href: 'changelog.html',
+      //   activePath: '/changelog'
+      // });
+    };
+
+    new MutationObserver(addNavLinks).observe(
       navbar,
       { childList: true, subtree: true });
   }

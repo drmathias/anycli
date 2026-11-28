@@ -125,6 +125,7 @@ Task("Release")
     .Does(() =>
 {
     EnsureCleanWorktree();
+    EnsureChangelogEntry(version, versionText);
 
     var packages = GetFiles($"{packagesDirectory}/*.nupkg")
         .Concat(GetFiles($"{packagesDirectory}/*.snupkg"))
@@ -212,6 +213,28 @@ static void EnsureCleanWorktree()
     {
         throw new CakeException(
             "The working tree must be clean before this target. Commit or stash changes first.");
+    }
+}
+
+static void EnsureChangelogEntry(SemVersion version, string versionText)
+{
+    if (version.IsPreRelease)
+    {
+        return;
+    }
+
+    var changelogPath = "./docs/changelog.md";
+    if (!FileExists(changelogPath))
+    {
+        throw new CakeException(
+            $"A changelog is required for stable releases. Add an entry for '{versionText}' to '{changelogPath}'.");
+    }
+
+    var changelog = System.IO.File.ReadAllText(changelogPath);
+    if (!changelog.Contains($"## v{versionText}", StringComparison.Ordinal))
+    {
+        throw new CakeException(
+            $"The changelog at '{changelogPath}' does not contain an entry for '{versionText}'. Add a '## {versionText}' section.");
     }
 }
 
