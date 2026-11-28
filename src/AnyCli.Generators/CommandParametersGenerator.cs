@@ -2040,7 +2040,7 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
             if (!argument.HelpText.IsEmpty)
             {
                 source.Append(indent)
-                    .Append("        parameters.Arguments.Describe(")
+                    .Append("        parameters.Arguments.SetDescription(")
                     .Append(GetHelpTextExpression(argument.HelpText))
                     .AppendLine(");");
             }

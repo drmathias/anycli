@@ -454,6 +454,65 @@ public class GlobalOptionTests
         await Assert.That(result.Output).IsEqualTo("debug||False");
     }
 
+    [Test]
+    public async Task NoParametersCommand_CanBeRegisteredWithGlobalOptions()
+    {
+        var app = ConsoleAppBuilder.Create()
+            .AddGlobalOptions<TestGlobalOptions>()
+            .ConfigureCommands(commands => commands.AddCommand<GlobalNoParametersCommand>("run"))
+            .Build();
+
+        var result = await TestAppHarness.RunAsync(app, ["--log-level", "debug", "run"]);
+
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).IsEqualTo("no-params");
+    }
+
+    [Test]
+    public async Task NoParametersAsyncCommand_CanBeRegisteredWithGlobalOptions()
+    {
+        var app = ConsoleAppBuilder.Create()
+            .AddGlobalOptions<TestGlobalOptions>()
+            .ConfigureCommands(commands => commands.AddAsyncCommand<GlobalNoParametersAsyncCommand>("run"))
+            .Build();
+
+        var result = await TestAppHarness.RunAsync(app, ["--log-level", "debug", "run"]);
+
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).IsEqualTo("no-params-async");
+    }
+
+    [Test]
+    public async Task NoParametersCommand_CanBeRegisteredInGroupWithGlobalOptions()
+    {
+        var app = ConsoleAppBuilder.Create()
+            .AddGlobalOptions<TestGlobalOptions>()
+            .ConfigureCommands(commands => commands.AddGroup(
+                "group",
+                "A group",
+                group => group.AddCommand<GlobalNoParametersCommand>("run")))
+            .Build();
+
+        var result = await TestAppHarness.RunAsync(app, ["--log-level", "debug", "group", "run"]);
+
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).IsEqualTo("no-params");
+    }
+
+    [Test]
+    public async Task NoParametersExitCodeCommand_CanBeRegisteredWithGlobalOptions()
+    {
+        var app = ConsoleAppBuilder.Create()
+            .AddGlobalOptions<TestGlobalOptions>()
+            .ConfigureCommands<GlobalExitCode>(commands => commands.AddCommand<GlobalNoParametersExitCodeCommand>("run"))
+            .Build();
+
+        var result = await TestAppHarness.RunAsync(app, ["--log-level", "debug", "run"]);
+
+        await Assert.That(result.ExitCode).IsEqualTo(3);
+        await Assert.That(result.Output).IsEqualTo("no-params-exit-code");
+    }
+
     private sealed class GlobalEchoCommand : ICommand<TestGlobalEchoParameters>
     {
         public int Execute(CommandContext context, TestGlobalEchoParameters parameters)
@@ -497,6 +556,33 @@ public class GlobalOptionTests
         public GlobalExitCode Execute(CommandContext context, TestGlobalEchoParameters parameters)
         {
             context.Console.Output.Write(parameters.LogLevel);
+            return GlobalExitCode.Failed;
+        }
+    }
+
+    private sealed class GlobalNoParametersCommand : NoParametersCommand
+    {
+        public override int Execute(CommandContext context)
+        {
+            context.Console.Output.Write("no-params");
+            return 0;
+        }
+    }
+
+    private sealed class GlobalNoParametersAsyncCommand : NoParametersAsyncCommand
+    {
+        public override Task<int> ExecuteAsync(CommandContext context, CancellationToken cancellationToken)
+        {
+            context.Console.Output.Write("no-params-async");
+            return Task.FromResult(0);
+        }
+    }
+
+    private sealed class GlobalNoParametersExitCodeCommand : NoParametersCommand<GlobalExitCode>
+    {
+        public override GlobalExitCode Execute(CommandContext context)
+        {
+            context.Console.Output.Write("no-params-exit-code");
             return GlobalExitCode.Failed;
         }
     }

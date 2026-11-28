@@ -194,7 +194,7 @@ public sealed class CommandArgumentBuilder
     /// <exception cref="InvalidOperationException">
     /// No argument has been added.
     /// </exception>
-    public CommandArgumentBuilder Describe(HelpText description)
+    public CommandArgumentBuilder SetDescription(HelpText description)
     {
         if (_arguments.Count == 0)
         {

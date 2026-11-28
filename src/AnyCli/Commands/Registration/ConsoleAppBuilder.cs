@@ -582,11 +582,7 @@ public sealed class ConsoleAppBuilder
     {
         foreach (var (commandName, command) in EnumerateCommands(Root, string.Empty))
         {
-            if (command.ParametersType is null)
-            {
-                throw new InvalidOperationException(
-                    $"Command '{commandName}' must declare parameters that derive from '{globalOptionsType.FullName}'.");
-            }
+            if (command.ParametersType is null) continue;
 
             if (!globalOptionsType.IsAssignableFrom(command.ParametersType))
             {

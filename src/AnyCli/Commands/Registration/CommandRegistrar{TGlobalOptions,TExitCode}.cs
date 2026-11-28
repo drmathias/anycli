@@ -26,6 +26,96 @@ public sealed class CommandRegistrar<TGlobalOptions, TExitCode>
     }
 
     /// <summary>
+    /// Registers a synchronous command that does not use parameters.
+    /// </summary>
+    /// <typeparam name="TCommand">The command type.</typeparam>
+    /// <param name="name">The command name.</param>
+    /// <param name="description">A short description shown in help output.</param>
+    /// <returns>The current configurator.</returns>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="name"/> is <see langword="null"/>, empty, or whitespace.
+    /// </exception>
+    public CommandRegistrar<TGlobalOptions, TExitCode> AddCommand<
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TCommand>(
+        string name,
+        HelpText description = default)
+        where TCommand : NoParametersCommand<TExitCode>
+    {
+        _builder.AddNoParametersExitCodeCommand<TCommand, TExitCode>(_target, name, description);
+        return this;
+    }
+
+    /// <summary>
+    /// Registers an asynchronous command that does not use parameters.
+    /// </summary>
+    /// <typeparam name="TCommand">The command type.</typeparam>
+    /// <param name="name">The command name.</param>
+    /// <param name="description">A short description shown in help output.</param>
+    /// <returns>The current configurator.</returns>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="name"/> is <see langword="null"/>, empty, or whitespace.
+    /// </exception>
+    public CommandRegistrar<TGlobalOptions, TExitCode> AddAsyncCommand<
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TCommand>(
+        string name,
+        HelpText description = default)
+        where TCommand : NoParametersAsyncCommand<TExitCode>
+    {
+        _builder.AddNoParametersExitCodeAsyncCommand<TCommand, TExitCode>(_target, name, description);
+        return this;
+    }
+
+    /// <summary>
+    /// Registers a synchronous command without parameters that also has subcommands.
+    /// </summary>
+    /// <typeparam name="TCommand">The command type.</typeparam>
+    /// <param name="name">The command name.</param>
+    /// <param name="description">A short description shown in help output.</param>
+    /// <param name="configureChildren">The subcommand configuration callback.</param>
+    /// <returns>The current configurator.</returns>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="name"/> is <see langword="null"/>, empty, or whitespace.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="configureChildren"/> is <see langword="null"/>.
+    /// </exception>
+    public CommandRegistrar<TGlobalOptions, TExitCode> AddCommand<
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TCommand>(
+        string name,
+        HelpText description,
+        Action<CommandGroupRegistrar<TGlobalOptions, TExitCode>> configureChildren)
+        where TCommand : NoParametersCommand<TExitCode>
+    {
+        var command = _builder.AddNoParametersExitCodeCommand<TCommand, TExitCode>(_target, name, description);
+        return ConfigureChildren(command, configureChildren);
+    }
+
+    /// <summary>
+    /// Registers an asynchronous command without parameters that also has subcommands.
+    /// </summary>
+    /// <typeparam name="TCommand">The command type.</typeparam>
+    /// <param name="name">The command name.</param>
+    /// <param name="description">A short description shown in help output.</param>
+    /// <param name="configureChildren">The subcommand configuration callback.</param>
+    /// <returns>The current configurator.</returns>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="name"/> is <see langword="null"/>, empty, or whitespace.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="configureChildren"/> is <see langword="null"/>.
+    /// </exception>
+    public CommandRegistrar<TGlobalOptions, TExitCode> AddAsyncCommand<
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TCommand>(
+        string name,
+        HelpText description,
+        Action<CommandGroupRegistrar<TGlobalOptions, TExitCode>> configureChildren)
+        where TCommand : NoParametersAsyncCommand<TExitCode>
+    {
+        var command = _builder.AddNoParametersExitCodeAsyncCommand<TCommand, TExitCode>(_target, name, description);
+        return ConfigureChildren(command, configureChildren);
+    }
+
+    /// <summary>
     /// Registers a synchronous command that uses typed parameters.
     /// </summary>
     public CommandRegistrar<TGlobalOptions, TExitCode> AddCommand<
