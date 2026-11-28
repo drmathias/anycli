@@ -7,7 +7,7 @@ namespace AnyCli.Parameters.Arguments;
 /// <summary>
 /// Marks a parameters property as a variadic positional command argument.
 /// </summary>
-public sealed class VariadicArgumentAttribute(int position) : ArgumentAttributeBase(position)
+public sealed class VariadicArgumentAttribute(int position, string? name = null) : ArgumentAttributeBase(position, name)
 {
     /// <summary>
     /// Gets or sets the minimum number of values required. Defaults to <c>0</c>.

@@ -433,6 +433,9 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
                 argumentPositions.Add((position, location, property.Name));
 
                 var name = ToCamelCase(property.Name);
+                if (attribute.ConstructorArguments.Length > 1 &&
+                    attribute.ConstructorArguments[1].Value is string customArgumentName) name = customArgumentName;
+
                 var helpText = GetHelpDescription(property);
                 var optional = isOptionalArgument;
                 var minimumCount = 0;
@@ -440,25 +443,12 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
                 ITypeSymbol? parserType = null;
                 foreach (var namedArgument in attribute.NamedArguments)
                 {
-                    if (namedArgument.Key == "Name" && namedArgument.Value.Value is string customName)
-                    {
-                        name = customName;
-                    }
-                    else if (namedArgument.Key == "Parser" &&
-                             namedArgument.Value.Value is ITypeSymbol customParserType)
-                    {
-                        parserType = customParserType;
-                    }
+                    if (namedArgument.Key == "Parser" &&
+                        namedArgument.Value.Value is ITypeSymbol customParserType) parserType = customParserType;
                     else if (namedArgument.Key == "MinimumCount" &&
-                             namedArgument.Value.Value is int customMinimumCount)
-                    {
-                        minimumCount = customMinimumCount;
-                    }
+                             namedArgument.Value.Value is int customMinimumCount) minimumCount = customMinimumCount;
                     else if (namedArgument.Key == "MaximumCount" &&
-                             namedArgument.Value.Value is int customMaximumCount)
-                    {
-                        maximumCount = customMaximumCount;
-                    }
+                             namedArgument.Value.Value is int customMaximumCount) maximumCount = customMaximumCount;
                 }
 
                 ITypeSymbol argumentType;

@@ -86,6 +86,22 @@ public class HelpCommandTests
     }
 
     [Test]
+    public async Task CommandHelp_UsesCustomArgumentName()
+    {
+        var app = ConsoleAppBuilder.Create()
+            .WithName("jvln")
+            .ConfigureCommands(commands => commands.AddCommand<CustomNameCommand, CustomNameParameters>("run"))
+            .ConfigureHelp(help => help.UseRenderer<ThrowHelpRenderer>())
+            .Build();
+
+        var result = await TestAppHarness.RunAsync(app, ["run", "--help"]);
+
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains("<input-file>");
+        await Assert.That(result.Error).IsEmpty();
+    }
+
+    [Test]
     public async Task CommandHelp_ExposesArgumentTypes()
     {
         var app = ConsoleAppBuilder.Create()
@@ -199,6 +215,11 @@ public class HelpCommandTests
     private sealed class ThrowCommand : ICommand<ThrowParameters>
     {
         public int Execute(CommandContext context, ThrowParameters parameters) => 0;
+    }
+
+    private sealed class CustomNameCommand : ICommand<CustomNameParameters>
+    {
+        public int Execute(CommandContext context, CustomNameParameters parameters) => 0;
     }
 
     private sealed class TypeCommand : ICommand<TypeMetadataParameters>
@@ -331,6 +352,13 @@ public sealed partial class ThrowParameters
     [Argument(0)]
     [HelpDescription("Destination for HTTP traffic")]
     public string Upstream { get; set; } = "";
+}
+
+public sealed partial class CustomNameParameters
+{
+    [Argument(0, "input-file")]
+    [HelpDescription("The input file")]
+    public string Input { get; set; } = "";
 }
 
 public sealed partial class TypeMetadataParameters

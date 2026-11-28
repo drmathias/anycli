@@ -70,14 +70,14 @@ public sealed class OptionBuilder<T>
     /// Sets the default value provider used when the option is not supplied.
     /// </summary>
     /// <param name="providerType">The default value provider type.</param>
-    /// <returns>The current option builder.</returns>
+    /// <returns>A builder that does not allow the option to be required.</returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="providerType"/> is <see langword="null"/>.
     /// </exception>
-    public OptionBuilder<T> SetDefaultValueProvider(Type providerType)
+    public DefaultValueOptionBuilder<T> SetDefaultValueProvider(Type providerType)
     {
         _option.SetDefaultValueProvider(providerType);
-        return this;
+        return new DefaultValueOptionBuilder<T>(_option);
     }
 
     /// <summary>
@@ -185,6 +185,27 @@ public sealed class DefaultValueOptionBuilder<T>
     public DefaultValueOptionBuilder<T> SetDescription(HelpText description)
     {
         OptionBuilder<T>.SetDescriptionCore(_option, description);
+        return this;
+    }
+
+    /// <summary>
+    /// Sets the localized default value display text shown in help output.
+    /// </summary>
+    /// <param name="display">The default value display text.</param>
+    /// <returns>The current option builder.</returns>
+    public DefaultValueOptionBuilder<T> SetDefaultValueDisplay(HelpText display)
+    {
+        _option.SetDefaultValueDisplay(display);
+        return this;
+    }
+
+    /// <summary>
+    /// Marks the option as having a property initializer.
+    /// </summary>
+    /// <returns>The current option builder.</returns>
+    public DefaultValueOptionBuilder<T> SetHasInitializer()
+    {
+        _option.SetHasInitializer();
         return this;
     }
 }

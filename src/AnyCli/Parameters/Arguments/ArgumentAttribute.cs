@@ -13,8 +13,11 @@ public class ArgumentAttribute : ArgumentAttributeBase
     /// Initializes a new instance of the <see cref="ArgumentAttribute"/> class.
     /// </summary>
     /// <param name="position">The zero-based position of the argument.</param>
-    public ArgumentAttribute(int position)
-        : base(position)
+    /// <param name="name">
+    /// The argument name, or <see langword="null"/> to derive it from the property name.
+    /// </param>
+    public ArgumentAttribute(int position, string? name = null)
+        : base(position, name)
     {
     }
 }

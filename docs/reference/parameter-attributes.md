@@ -41,6 +41,20 @@ copy input.txt output.txt
 copy input.txt
 ```
 
+## Argument names
+
+By default, an argument's name is derived from its property name and shown in help output. Pass a custom name as the second constructor argument to override it:
+
+```csharp
+public sealed partial record CopyParameters
+{
+    [Argument(0, "source-file")]
+    public required string Source { get; init; }
+}
+```
+
+The generated help shows `<source-file>` instead of the derived `<source>`.
+
 ## Variadic arguments
 
 `[VariadicArgument]` accepts zero or more positional values by default. Use `MinimumCount` and `MaximumCount` to constrain the number of user-supplied values. A property initializer or `DefaultValueProvider` is used without applying those bounds when no values are supplied, and the argument is treated as optional if a default value is configured.

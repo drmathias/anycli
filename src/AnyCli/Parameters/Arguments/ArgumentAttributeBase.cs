@@ -14,9 +14,13 @@ public abstract class ArgumentAttributeBase : Attribute
     /// Initializes a new instance of the <see cref="ArgumentAttributeBase"/> class.
     /// </summary>
     /// <param name="position">The zero-based position of the argument.</param>
-    protected ArgumentAttributeBase(int position)
+    /// <param name="name">
+    /// The argument name, or <see langword="null"/> to derive it from the property name.
+    /// </param>
+    protected ArgumentAttributeBase(int position, string? name = null)
     {
         Position = position;
+        Name = name;
     }
 
     /// <summary>
@@ -25,9 +29,9 @@ public abstract class ArgumentAttributeBase : Attribute
     public int Position { get; }
 
     /// <summary>
-    /// Gets or sets the argument name. Defaults to the property name when not set.
+    /// Gets the argument name, or <see langword="null"/> to derive it from the property name.
     /// </summary>
-    public string? Name { get; set; }
+    public string? Name { get; }
 
     /// <summary>
     /// Gets or sets a custom parser type implementing
