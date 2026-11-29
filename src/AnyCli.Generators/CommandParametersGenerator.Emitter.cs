@@ -90,20 +90,6 @@ public sealed partial class CommandParametersGenerator
             EmitSetsRequiredMembersConstructor(source, indent, model);
         }
 
-        var hasInitOnlyProperties =
-            model.Arguments.Any(argument => argument.IsInitOnly) ||
-            model.GlobalOptions.Any(option => option.IsInitOnly) ||
-            model.Options.Any(option => option.IsInitOnly);
-        var useInitializerTargets = !model.IsRecord && hasInitOnlyProperties;
-        var initializerProperties = new List<string>();
-        var initializerLocals = new Dictionary<string, string>(StringComparer.Ordinal);
-        if (useInitializerTargets)
-        {
-            AddInitializerTargets(initializerProperties, initializerLocals, model.Arguments.Select(argument => argument.PropertyName));
-            AddInitializerTargets(initializerProperties, initializerLocals, model.GlobalOptions.Select(option => option.PropertyName));
-            AddInitializerTargets(initializerProperties, initializerLocals, model.Options.Select(option => option.PropertyName));
-        }
-
         if (model.IsGlobalOptions)
         {
             source.Append(indent).Append("    public static ");
@@ -111,60 +97,6 @@ public sealed partial class CommandParametersGenerator
             source.AppendLine("void Configure(global::AnyCli.Parameters.Options.GlobalOptionBuilder options)");
             source.Append(indent).AppendLine("    {");
             EmitOptionConfiguration(source, indent, model.Options, "options", 0);
-            source.Append(indent).AppendLine("    }");
-            source.AppendLine();
-
-            var hasGlobalAsyncWork = model.Options.Any(option =>
-                option.DefaultValueProviderKind == DefaultValueProviderKind.Async ||
-                option.ParsePlan.IsAsync);
-            source.Append(indent).Append("    public static ");
-            if (model.HidesBaseBindings) source.Append("new ");
-            if (hasGlobalAsyncWork)
-            {
-                source.Append("async ");
-            }
-
-            source.Append("global::System.Threading.Tasks.ValueTask<")
-                .Append(model.FullTypeName)
-                .AppendLine("> BindAsync(")
-                .Append(indent)
-                .AppendLine("        global::AnyCli.Parameters.Options.CommandOptionValues values,")
-                .Append(indent)
-                .AppendLine("        global::System.Threading.CancellationToken cancellationToken,")
-                .Append(indent)
-                .AppendLine("        global::System.IServiceProvider? services)");
-            source.Append(indent).AppendLine("    {");
-            if (useInitializerTargets)
-            {
-                EmitInitializerPreamble(
-                    source,
-                    indent,
-                    model,
-                    initializerProperties,
-                    initializerLocals);
-            }
-            else
-            {
-                source.Append(indent).Append("        var parameters = new ").Append(model.FullTypeName).AppendLine("();");
-            }
-
-            EmitOptionBindings(
-                source,
-                indent,
-                model.Options,
-                "values",
-                0,
-                "global::AnyCli.Errors.ParameterSource.GlobalOption",
-                useInitializerTargets ? initializerLocals : null);
-            EmitBindResult(
-                source,
-                indent,
-                model,
-                useInitializerTargets,
-                initializerProperties,
-                initializerLocals,
-                returnValueTask: true,
-                asyncMethod: hasGlobalAsyncWork);
             source.Append(indent).AppendLine("    }");
             source.Append(indent).AppendLine("}");
 
@@ -178,6 +110,20 @@ public sealed partial class CommandParametersGenerator
                 GetHintName(model.FullTypeName),
                 SourceText.From(source.ToString(), Encoding.UTF8));
             return;
+        }
+
+        var hasInitOnlyProperties =
+            model.Arguments.Any(argument => argument.IsInitOnly) ||
+            model.GlobalOptions.Any(option => option.IsInitOnly) ||
+            model.Options.Any(option => option.IsInitOnly);
+        var useInitializerTargets = !model.IsRecord && hasInitOnlyProperties;
+        var initializerProperties = new List<string>();
+        var initializerLocals = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (useInitializerTargets)
+        {
+            AddInitializerTargets(initializerProperties, initializerLocals, model.Arguments.Select(argument => argument.PropertyName));
+            AddInitializerTargets(initializerProperties, initializerLocals, model.GlobalOptions.Select(option => option.PropertyName));
+            AddInitializerTargets(initializerProperties, initializerLocals, model.Options.Select(option => option.PropertyName));
         }
 
         source.Append(indent).Append("    public static ");
@@ -445,11 +391,13 @@ public sealed partial class CommandParametersGenerator
             localIndex++;
         }
 
-        EmitGlobalOptionBindings(
+        EmitOptionBindings(
             source,
             indent,
-            model,
+            model.GlobalOptions,
+            "globalOptionValues",
             localIndex,
+            "global::AnyCli.Errors.ParameterSource.GlobalOption",
             useInitializerTargets ? initializerLocals : null);
         localIndex += model.GlobalOptions.Count;
         EmitOptionBindings(
@@ -762,58 +710,6 @@ public sealed partial class CommandParametersGenerator
                 .Append(valueExpression)
                 .AppendLine(";");
         }
-    }
-
-    private static void EmitGlobalOptionBindings(
-        StringBuilder source,
-        string indent,
-        ParametersModel model,
-        int localIndex,
-        IReadOnlyDictionary<string, string>? initializerLocals)
-    {
-        if (model.GlobalOptions.Count == 0 || model.GlobalOptionsBaseFullTypeName is null)
-        {
-            EmitOptionBindings(
-                source,
-                indent,
-                model.GlobalOptions,
-                "globalOptionValues",
-                localIndex,
-                "global::AnyCli.Errors.ParameterSource.GlobalOption",
-                initializerLocals);
-            return;
-        }
-
-        source.Append(indent)
-            .Append("        var __boundGlobalOptions = globalOptionValues.BoundGlobalOptions as ")
-            .Append(model.GlobalOptionsBaseFullTypeName)
-            .AppendLine(";");
-        source.Append(indent).AppendLine("        if (__boundGlobalOptions is not null)");
-        source.Append(indent).AppendLine("        {");
-
-        foreach (var option in model.GlobalOptions)
-        {
-            EmitAssignment(
-                source,
-                indent,
-                option.PropertyName,
-                option.IsInitOnly,
-                "__boundGlobalOptions." + option.PropertyName,
-                GetInitializerLocal(initializerLocals, option.PropertyName));
-        }
-
-        source.Append(indent).AppendLine("        }");
-        source.Append(indent).AppendLine("        else");
-        source.Append(indent).AppendLine("        {");
-        EmitOptionBindings(
-            source,
-            indent,
-            model.GlobalOptions,
-            "globalOptionValues",
-            localIndex,
-            "global::AnyCli.Errors.ParameterSource.GlobalOption",
-            initializerLocals);
-        source.Append(indent).AppendLine("        }");
     }
 
     private static void EmitOptionBindings(

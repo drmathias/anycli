@@ -135,7 +135,8 @@ public sealed class ConsoleAppBuilder
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
         var registration = new CommandRegistration(
-            (serviceProvider, context, _, _, _) =>
+            null,
+            (serviceProvider, context, _, _) =>
                 Task.FromResult(ResolveCommand<TCommand>(serviceProvider).Execute(context)),
             [],
             []);
@@ -168,7 +169,8 @@ public sealed class ConsoleAppBuilder
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
         var registration = new CommandRegistration(
-            (serviceProvider, context, _, _, cancellationToken) =>
+            null,
+            (serviceProvider, context, _, cancellationToken) =>
                 ResolveCommand<TCommand>(serviceProvider).ExecuteAsync(context, cancellationToken),
             [],
             []);
@@ -198,7 +200,8 @@ public sealed class ConsoleAppBuilder
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
         var registration = new CommandRegistration(
-            (serviceProvider, context, _, _, _) => Task.FromResult(
+            null,
+            (serviceProvider, context, _, _) => Task.FromResult(
                 Convert.ToInt32(
                     ResolveCommand<TCommand>(serviceProvider).Execute(context),
                     CultureInfo.InvariantCulture)),
@@ -230,7 +233,8 @@ public sealed class ConsoleAppBuilder
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
         var registration = new CommandRegistration(
-            (serviceProvider, context, _, _, cancellationToken) => ConvertExitCodeAsync(
+            null,
+            (serviceProvider, context, _, cancellationToken) => ConvertExitCodeAsync(
                 ResolveCommand<TCommand>(serviceProvider).ExecuteAsync(context, cancellationToken)),
             [],
             []);
@@ -261,16 +265,16 @@ public sealed class ConsoleAppBuilder
 
         var definitions = BuildParametersDefinitions<TParameters>();
         var registration = new CommandRegistration(
-            async (serviceProvider, context, commandArguments, globalOptionValues, cancellationToken) =>
-            {
-                var parameters = await TParameters.BindAsync(
+            (serviceProvider, commandArguments, globalOptionValues, cancellationToken) =>
+                BindParametersAsync<TParameters>(
+                    serviceProvider,
                     commandArguments,
                     globalOptionValues,
-                    cancellationToken,
-                    serviceProvider)
-                    .ConfigureAwait(false);
-                return ResolveCommand<TCommand>(serviceProvider).Execute(context, parameters);
-            },
+                    cancellationToken),
+            (serviceProvider, context, parameters, _) =>
+                Task.FromResult(
+                    ResolveCommand<TCommand>(serviceProvider)
+                        .Execute(context, (TParameters)parameters!)),
             definitions.Arguments,
             definitions.Options)
         {
@@ -306,16 +310,17 @@ public sealed class ConsoleAppBuilder
 
         var definitions = BuildParametersDefinitions<TParameters>();
         var registration = new CommandRegistration(
-            async (serviceProvider, context, commandArguments, globalOptionValues, cancellationToken) =>
-            {
-                var parameters = await TParameters.BindAsync(
+            (serviceProvider, commandArguments, globalOptionValues, cancellationToken) =>
+                BindParametersAsync<TParameters>(
+                    serviceProvider,
                     commandArguments,
                     globalOptionValues,
-                    cancellationToken,
-                    serviceProvider)
-                    .ConfigureAwait(false);
-                var exitCode = ResolveCommand<TCommand>(serviceProvider).Execute(context, parameters);
-                return Convert.ToInt32(exitCode, CultureInfo.InvariantCulture);
+                    cancellationToken),
+            (serviceProvider, context, parameters, _) =>
+            {
+                var exitCode = ResolveCommand<TCommand>(serviceProvider)
+                    .Execute(context, (TParameters)parameters!);
+                return Task.FromResult(Convert.ToInt32(exitCode, CultureInfo.InvariantCulture));
             },
             definitions.Arguments,
             definitions.Options)
@@ -349,18 +354,15 @@ public sealed class ConsoleAppBuilder
 
         var definitions = BuildParametersDefinitions<TParameters>();
         var registration = new CommandRegistration(
-            async (serviceProvider, context, commandArguments, globalOptionValues, cancellationToken) =>
-            {
-                var parameters = await TParameters.BindAsync(
+            (serviceProvider, commandArguments, globalOptionValues, cancellationToken) =>
+                BindParametersAsync<TParameters>(
+                    serviceProvider,
                     commandArguments,
                     globalOptionValues,
-                    cancellationToken,
-                    serviceProvider)
-                    .ConfigureAwait(false);
-                return await ResolveCommand<TCommand>(serviceProvider)
-                    .ExecuteAsync(context, parameters, cancellationToken)
-                    .ConfigureAwait(false);
-            },
+                    cancellationToken),
+            (serviceProvider, context, parameters, cancellationToken) =>
+                ResolveCommand<TCommand>(serviceProvider)
+                    .ExecuteAsync(context, (TParameters)parameters!, cancellationToken),
             definitions.Arguments,
             definitions.Options)
         {
@@ -396,18 +398,16 @@ public sealed class ConsoleAppBuilder
 
         var definitions = BuildParametersDefinitions<TParameters>();
         var registration = new CommandRegistration(
-            async (serviceProvider, context, commandArguments, globalOptionValues, cancellationToken) =>
-            {
-                var parameters = await TParameters.BindAsync(
+            (serviceProvider, commandArguments, globalOptionValues, cancellationToken) =>
+                BindParametersAsync<TParameters>(
+                    serviceProvider,
                     commandArguments,
                     globalOptionValues,
-                    cancellationToken,
-                    serviceProvider)
-                    .ConfigureAwait(false);
-                return await ConvertExitCodeAsync(
-                    ResolveCommand<TCommand>(serviceProvider).ExecuteAsync(context, parameters, cancellationToken))
-                    .ConfigureAwait(false);
-            },
+                    cancellationToken),
+            (serviceProvider, context, parameters, cancellationToken) =>
+                ConvertExitCodeAsync(
+                    ResolveCommand<TCommand>(serviceProvider)
+                        .ExecuteAsync(context, (TParameters)parameters!, cancellationToken)),
             definitions.Arguments,
             definitions.Options)
         {
@@ -582,7 +582,11 @@ public sealed class ConsoleAppBuilder
     {
         foreach (var (commandName, command) in EnumerateCommands(Root, string.Empty))
         {
-            if (command.ParametersType is null) continue;
+            if (command.ParametersType is null)
+            {
+                throw new InvalidOperationException(
+                    $"Command '{commandName}' must use typed parameters that derive from '{globalOptionsType.FullName}' when global options are configured.");
+            }
 
             if (!globalOptionsType.IsAssignableFrom(command.ParametersType))
             {
@@ -721,6 +725,19 @@ public sealed class ConsoleAppBuilder
         TParameters.Configure(builder);
         return new ParametersDefinitions(builder.Arguments.Build(), builder.Options.Build());
     }
+
+    private static async ValueTask<object?> BindParametersAsync<TParameters>(
+        IServiceProvider? serviceProvider,
+        ParsedCommandParameters parameters,
+        CommandOptionValues globalOptionValues,
+        CancellationToken cancellationToken)
+        where TParameters : class, ICommandParameters<TParameters> =>
+        await TParameters.BindAsync(
+                parameters,
+                globalOptionValues,
+                cancellationToken,
+                serviceProvider)
+            .ConfigureAwait(false);
 
     internal CommandNode Root { get; } = new(string.Empty, string.Empty);
 

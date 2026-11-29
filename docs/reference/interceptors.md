@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 # Interceptors reference
 
-Interceptors wrap command execution after command-line parsing and required-value validation succeed, before the command result is returned. For exact interfaces and members, use the API Reference in the top navigation.
+Interceptors wrap command execution after command-line parsing, required-value validation, and typed parameter binding succeed, before the command result is returned. For exact interfaces and members, use the API Reference in the top navigation.
 
 ## Interceptor kinds
 
@@ -18,7 +18,7 @@ The generic global-options variants require the application to configure global 
 
 `CommandInterceptorContext` inherits from `CommandContext` and adds the raw command display string plus raw parsed arguments and options. `CommandInterceptorContext<TGlobalOptions>` also exposes typed global options.
 
-The parsed dictionaries are intended for cross-cutting interceptor concerns. Use the command's typed parameters for normal command logic.
+When a command declares typed parameters, its bound parameter instance is also the typed global options instance exposed to interceptors. The parsed dictionaries are intended for cross-cutting interceptor concerns. Use the command's typed parameters for normal command logic.
 
 ### Parsed value shapes
 
@@ -59,18 +59,19 @@ The first registered interceptor is the outermost wrapper.
 
 ## Scope
 
-Interceptors run only when a command is selected and command-line parsing succeeds. They do not run for:
+Interceptors run only when a command is selected, command-line parsing succeeds, and typed parameters bind successfully. They do not run for:
 
 - help or version requests
 - unknown commands or options
 - missing or invalid parameters
+- parameter binding errors
 - other command-line parsing errors
 
-An interceptor can short-circuit by returning without calling `next`. Exceptions thrown by an interceptor or command propagate normally.
+Command parameters are bound before interceptors run, so a binding failure prevents interceptors from running. An interceptor can still short-circuit command execution by returning without calling `next`. Exceptions thrown by an interceptor or command propagate normally.
 
 ## Cancellation
 
-The cancellation token passed to `InterceptAsync` is forwarded to `next`. An interceptor may pass a linked token to add a timeout or other cancellation condition. See [Handle Cancellation](../guides/handle-cancellation.md).
+The cancellation token passed to `InterceptAsync` is forwarded to `next`. An interceptor may pass a linked token to add a timeout or other cancellation condition. Typed parameter binding occurs before interceptors run, so interceptor-driven cancellation does not affect parameter binding. See [Handle Cancellation](../guides/handle-cancellation.md).
 
 ## API reference
 
@@ -84,6 +85,7 @@ The cancellation token passed to `InterceptAsync` is forwarded to `next`. An int
 
 ## Related
 
+- [Order of execution](../explanation/order-of-execution.md)
 - [Write an interceptor](../guides/write-an-interceptor.md)
 - [Diagnostics reference](diagnostics.md)
 - [Logging With Interceptors](../getting-started/logging-with-interceptors.md)

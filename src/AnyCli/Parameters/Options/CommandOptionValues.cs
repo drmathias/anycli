@@ -9,35 +9,16 @@ namespace AnyCli.Parameters.Options;
 /// </summary>
 public sealed class CommandOptionValues
 {
-    private static readonly IReadOnlyDictionary<string, OptionValue> EmptyDefaults =
-        new Dictionary<string, OptionValue>(StringComparer.Ordinal);
-
-    private readonly IReadOnlyDictionary<string, OptionValue> _defaults;
     private readonly IReadOnlyDictionary<string, OptionValue> _values;
 
-    internal CommandOptionValues(
-        IReadOnlyDictionary<string, OptionValue> values,
-        IReadOnlyDictionary<string, OptionValue>? defaults = null)
+    internal CommandOptionValues(IReadOnlyDictionary<string, OptionValue> values)
     {
         _values = values;
-        _defaults = defaults ?? EmptyDefaults;
     }
-
-    /// <summary>
-    /// Gets the bound global options instance for the current invocation, when one is available.
-    /// </summary>
-    /// <remarks>
-    /// This value is populated by the framework and used by generated parameter binding.
-    /// </remarks>
-    public object? BoundGlobalOptions { get; internal set; }
 
     internal IReadOnlyDictionary<string, object?> ToDictionary()
     {
-        var values = new Dictionary<string, object?>(
-            _defaults.Count + _values.Count,
-            StringComparer.Ordinal);
-
-        foreach (var (name, option) in _defaults) values[name] = GetValue(option);
+        var values = new Dictionary<string, object?>(_values.Count, StringComparer.Ordinal);
 
         foreach (var (name, option) in _values) values[name] = GetValue(option);
 
@@ -55,22 +36,19 @@ public sealed class CommandOptionValues
     }
 
     /// <summary>
-    /// Attempts to get the effective value of an option.
+    /// Attempts to get the value of an option.
     /// </summary>
     /// <param name="name">The primary option name.</param>
     /// <param name="value">
-    /// The last supplied value or configured default, or <see langword="null"/> when the option
-    /// was supplied without a value or has a null default.
+    /// The last supplied value, or <see langword="null"/> when the option was supplied without a
+    /// value.
     /// </param>
     /// <returns>
-    /// <see langword="true"/> when the option was supplied or has a default; otherwise,
-    /// <see langword="false"/>.
+    /// <see langword="true"/> when the option was supplied; otherwise, <see langword="false"/>.
     /// </returns>
     public bool TryGetValue(string name, out string? value)
     {
-        var normalizedName = NormalizeName(name);
-        if (!_values.TryGetValue(normalizedName, out var option) &&
-            !_defaults.TryGetValue(normalizedName, out option))
+        if (!_values.TryGetValue(NormalizeName(name), out var option))
         {
             value = null;
             return false;
@@ -81,19 +59,15 @@ public sealed class CommandOptionValues
     }
 
     /// <summary>
-    /// Gets every effective value for a repeated option.
+    /// Gets every supplied value for a repeated option.
     /// </summary>
     /// <param name="name">The primary option name.</param>
-    /// <returns>
-    /// The supplied or default values, or an empty list when the option was not supplied and has
-    /// no default.
-    /// </returns>
+    /// <returns>The supplied values, or an empty list when the option was not supplied.</returns>
     public IReadOnlyList<string> GetValues(string name)
     {
-        var normalizedName = NormalizeName(name);
-        return _values.TryGetValue(normalizedName, out var option)
+        return _values.TryGetValue(NormalizeName(name), out var option)
             ? option.Values
-            : _defaults.TryGetValue(normalizedName, out option) ? option.Values : [];
+            : [];
     }
 
     private static object? GetValue(OptionValue option) =>

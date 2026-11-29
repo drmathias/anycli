@@ -912,11 +912,38 @@ public class GeneratorDiagnosticTests
         await Assert.That(result.GeneratedSourceCount).IsEqualTo(1);
         await Assert.That(generated).Contains("IGlobalOptions<");
         await Assert.That(generated).Contains("GlobalOptionBuilder options");
-        await Assert.That(generated).Contains(
-            "BindAsync(");
-        await Assert.That(generated).Contains(
-            "global::System.Threading.CancellationToken cancellationToken");
+        await Assert.That(generated).DoesNotContain("BindAsync(");
         await Assert.That(generated).DoesNotContain("ICommandParameters<");
+    }
+
+    [Test]
+    public async Task GeneratesAbstractGlobalOptions()
+    {
+        var result = RunGenerator(
+            """
+            using AnyCli.Parameters.Options;
+
+            [GlobalOptions]
+            public abstract partial record AppOptions
+            {
+                [Option("--log-level")]
+                public string LogLevel { get; set; } = "information";
+            }
+            """);
+
+        var errors = result.OutputCompilation
+            .GetDiagnostics()
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .ToArray();
+        var generated = result.GeneratedSourceTexts.Single();
+
+        await Assert.That(result.GeneratorDiagnostics.Length).IsEqualTo(0);
+        await Assert.That(errors.Length).IsEqualTo(0);
+        await Assert.That(result.GeneratedSourceCount).IsEqualTo(1);
+        await Assert.That(generated).Contains("partial record AppOptions");
+        await Assert.That(generated).Contains("IGlobalOptions<global::AppOptions>");
+        await Assert.That(generated).Contains("GlobalOptionBuilder options");
+        await Assert.That(generated).DoesNotContain("BindAsync(");
     }
 
     [Test]
@@ -1197,7 +1224,7 @@ public class GeneratorDiagnosticTests
         await Assert.That(generated).Contains(
             "SetDefaultValueProvider(typeof(global::LevelProvider))");
         await Assert.That(generated).Contains("LevelProvider");
-        await Assert.That(generated).Contains("CreateDefault()");
+        await Assert.That(generated).DoesNotContain("CreateDefault()");
     }
 
     [Test]

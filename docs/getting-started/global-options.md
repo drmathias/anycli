@@ -18,7 +18,7 @@ using AnyCli.Help;
 using Microsoft.Extensions.Logging;
 
 [GlobalOptions]
-public partial record TodoGlobalOptions
+public abstract partial record TodoGlobalOptions
 {
     [Option("--log-level", "-l")]
     [HelpDescription("Minimum log level")]

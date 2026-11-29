@@ -117,5 +117,7 @@
 - name: Explanation
   expanded: true
   items:
+    - name: Order of Execution
+      href: explanation/order-of-execution.md
     - name: Understanding Help and Error Handling
       href: explanation/understanding-help-and-errors.md

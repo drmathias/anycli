@@ -57,5 +57,9 @@ public sealed class CommandInterceptorContext<TGlobalOptions> : CommandIntercept
     /// <summary>
     /// Gets the parsed global options.
     /// </summary>
+    /// <remarks>
+    /// When the command has typed parameters, this is the bound parameter instance viewed as
+    /// <typeparamref name="TGlobalOptions"/>.
+    /// </remarks>
     public TGlobalOptions GlobalOptions { get; }
 }

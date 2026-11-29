@@ -97,7 +97,6 @@ public sealed partial class CommandParametersGenerator
             bool isRecord,
             bool needsSetsRequiredMembersConstructor,
             bool isGlobalOptions,
-            string? globalOptionsBaseFullTypeName,
             bool implementsGlobalOptionsInterface,
             bool implementsParametersInterface,
             IReadOnlyList<ContainingTypeModel> containingTypes,
@@ -115,7 +114,6 @@ public sealed partial class CommandParametersGenerator
             IsRecord = isRecord;
             NeedsSetsRequiredMembersConstructor = needsSetsRequiredMembersConstructor;
             IsGlobalOptions = isGlobalOptions;
-            GlobalOptionsBaseFullTypeName = globalOptionsBaseFullTypeName;
             ImplementsGlobalOptionsInterface = implementsGlobalOptionsInterface;
             ImplementsParametersInterface = implementsParametersInterface;
             ContainingTypes = containingTypes;
@@ -141,8 +139,6 @@ public sealed partial class CommandParametersGenerator
         public bool NeedsSetsRequiredMembersConstructor { get; }
 
         public bool IsGlobalOptions { get; }
-
-        public string? GlobalOptionsBaseFullTypeName { get; }
 
         public bool ImplementsGlobalOptionsInterface { get; }
 

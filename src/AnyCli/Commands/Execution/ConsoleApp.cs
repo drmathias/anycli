@@ -134,188 +134,70 @@ public sealed class ConsoleApp
     {
         var outputWriter = console.Output;
         var globalOptionValues = new Dictionary<string, OptionValue>(StringComparer.Ordinal);
-        var commandIndex = CommandParameterParser.ParseLeadingGlobalOptions(
-            _globalOptionLookup,
+        var resolution = CommandResolver.Resolve(
+            _root,
             args,
-            globalOptionValues,
-            true,
+            _globalOptionLookup,
             _version is not null,
-            out var leadingHelpRequested,
-            out var leadingVersionRequested);
+            globalOptionValues,
+            cancellationToken);
 
-        if (leadingVersionRequested)
+        switch (resolution.Kind)
         {
-            outputWriter.WriteLine(_version);
-            return 0;
-        }
-
-        if (leadingHelpRequested)
-        {
-            await WriteRootHelpAsync(console, cancellationToken).ConfigureAwait(false);
-            return 0;
-        }
-
-        if (commandIndex < 0)
-        {
-            return await HandleErrorAsync(
-                console,
-                [],
-                new NoCommandSpecifiedError(),
-                cancellationToken).ConfigureAwait(false);
-        }
-
-        var path = new List<string>();
-        var current = _root;
-        var index = commandIndex;
-
-        while (true)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            if (index >= args.Length)
-            {
-                return current.Command is not null
-                    ? await ExecuteCommandAsync(
-                        current,
-                        path,
-                        args,
-                        args.Length,
-                        console,
-                        globalOptionValues, cancellationToken).ConfigureAwait(false)
-                    : await HandleErrorAsync(
-                        console,
-                        path,
-                        new MissingSubcommandError(
-                            string.Join(' ', path),
-                            GetChildPaths(current, path)),
-                        cancellationToken).ConfigureAwait(false);
-            }
-
-            var token = args[index];
-            if (!current.TryGetChild(token, out var child))
-            {
-                var attemptedPath = new List<string>(path) { token };
-                return await HandleErrorAsync(
-                    console,
-                    attemptedPath,
-                    new UnknownCommandError(
-                        string.Join(' ', attemptedPath),
-                        GetChildPaths(current, path)),
-                    cancellationToken).ConfigureAwait(false);
-            }
-
-            path.Add(token);
-
-            if (child.Children.Count == 0)
-            {
-                return await ExecuteCommandAsync(
-                    child,
-                    path,
-                    args,
-                    index + 1,
-                    console,
-                    globalOptionValues, cancellationToken).ConfigureAwait(false);
-            }
-
-            if (child.Command is not null)
-            {
-                var childRelativeIndex = CommandParameterParser.FindFirstNonGlobalOption(
-                    _globalOptionLookup,
-                    args.AsSpan(index + 1),
-                    globalOptionValues,
-                    true,
-                    _version is not null,
-                    out var commandHelpRequested,
-                    out var commandVersionRequested);
-
-                if (commandVersionRequested)
-                {
-                    outputWriter.WriteLine(_version);
-                    return 0;
-                }
-
-                if (commandHelpRequested)
-                {
-                    await WriteCommandHelpAsync(console, child, path, cancellationToken).ConfigureAwait(false);
-                    return 0;
-                }
-
-                if (childRelativeIndex >= 0)
-                {
-                    var absoluteIndex = index + 1 + childRelativeIndex;
-                    var nextToken = args[absoluteIndex];
-
-                    if (child.TryGetChild(nextToken, out _))
-                    {
-                        current = child;
-                        index = absoluteIndex;
-                        continue;
-                    }
-
-                    if (nextToken.Length > 0 && nextToken[0] != '-')
-                    {
-                        var attemptedPath = new List<string>(path) { nextToken };
-                        return await HandleErrorAsync(
-                            console,
-                            attemptedPath,
-                            new UnknownCommandError(
-                                string.Join(' ', attemptedPath),
-                                GetChildPaths(child, path)),
-                            cancellationToken).ConfigureAwait(false);
-                    }
-
-                    return await ExecuteCommandAsync(
-                        child,
-                        path,
-                        args,
-                        absoluteIndex,
-                        console,
-                        globalOptionValues, cancellationToken).ConfigureAwait(false);
-                }
-
-                return await ExecuteCommandAsync(
-                    child,
-                    path,
-                    args,
-                    args.Length,
-                    console,
-                    globalOptionValues, cancellationToken).ConfigureAwait(false);
-            }
-
-            var relativeIndex = CommandParameterParser.ParseLeadingGlobalOptions(
-                _globalOptionLookup,
-                args.AsSpan(index + 1),
-                globalOptionValues,
-                true,
-                _version is not null,
-                out var groupHelpRequested,
-                out var groupVersionRequested);
-
-            if (groupVersionRequested)
-            {
+            case CommandResolutionKind.Version:
                 outputWriter.WriteLine(_version);
                 return 0;
-            }
 
-            if (groupHelpRequested)
-            {
-                await WriteCommandHelpAsync(console, child, path, cancellationToken).ConfigureAwait(false);
+            case CommandResolutionKind.RootHelp:
+                await WriteRootHelpAsync(console, cancellationToken).ConfigureAwait(false);
                 return 0;
-            }
 
-            if (relativeIndex < 0)
-            {
+            case CommandResolutionKind.CommandHelp:
+                await WriteCommandHelpAsync(
+                        console,
+                        resolution.Node!,
+                        resolution.Path,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                return 0;
+
+            case CommandResolutionKind.NoCommandSpecified:
                 return await HandleErrorAsync(
                     console,
-                    path,
-                    new MissingSubcommandError(
-                        string.Join(' ', path),
-                        GetChildPaths(child, path)),
+                    [],
+                    new NoCommandSpecifiedError(),
                     cancellationToken).ConfigureAwait(false);
-            }
 
-            current = child;
-            index = index + 1 + relativeIndex;
+            case CommandResolutionKind.UnknownCommand:
+                return await HandleErrorAsync(
+                    console,
+                    resolution.AttemptedPath!,
+                    new UnknownCommandError(
+                        string.Join(' ', resolution.AttemptedPath!),
+                        resolution.ChildPaths!),
+                    cancellationToken).ConfigureAwait(false);
+
+            case CommandResolutionKind.MissingSubcommand:
+                return await HandleErrorAsync(
+                    console,
+                    resolution.Path,
+                    new MissingSubcommandError(
+                        string.Join(' ', resolution.Path),
+                        resolution.ChildPaths!),
+                    cancellationToken).ConfigureAwait(false);
+
+            case CommandResolutionKind.ExecuteCommand:
+                return await ExecuteCommandAsync(
+                    resolution.Node!,
+                    resolution.Path,
+                    args,
+                    resolution.ArgumentStartIndex,
+                    console,
+                    globalOptionValues,
+                    cancellationToken).ConfigureAwait(false);
+
+            default:
+                throw new InvalidOperationException("Unknown command resolution.");
         }
     }
 
@@ -381,16 +263,22 @@ public sealed class ConsoleApp
         ValidateRequiredGlobalOptions(globalOptionValues);
 
         var suppliedGlobalOptionValues = new CommandOptionValues(globalOptionValues);
+        var boundParameters = command.BindParameters is null
+            ? null
+            : await command.BindParameters(
+                    _serviceProvider,
+                    arguments!,
+                    suppliedGlobalOptionValues,
+                    cancellationToken)
+                .ConfigureAwait(false);
+
         var context = _globalOptionsDefinition is null
             ? new CommandContext(path, console, _application)
-            : await _globalOptionsDefinition.CreateContextAsync(
-                    path,
-                    console,
-                    suppliedGlobalOptionValues,
-                    _application,
-                    cancellationToken,
-                    _serviceProvider)
-                .ConfigureAwait(false);
+            : _globalOptionsDefinition.CreateContext(
+                path,
+                console,
+                boundParameters!,
+                _application);
 
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -399,8 +287,7 @@ public sealed class ConsoleApp
             return await command.Execute.Invoke(
                 _serviceProvider,
                 context,
-                arguments!,
-                suppliedGlobalOptionValues,
+                boundParameters,
                 cancellationToken).ConfigureAwait(false);
         }
 
@@ -414,8 +301,7 @@ public sealed class ConsoleApp
                 token => command.Execute.Invoke(
                     _serviceProvider,
                     context,
-                    arguments!,
-                    suppliedGlobalOptionValues,
+                    boundParameters,
                     token),
                 cancellationToken)
             .ConfigureAwait(false);
@@ -533,11 +419,6 @@ public sealed class ConsoleApp
             Children = [.. node.Children.Select(child => CreateCommandInfo(child, path))],
         };
     }
-
-    private static IReadOnlyList<string> GetChildPaths(
-        CommandNode node,
-        IReadOnlyList<string> parentPath) =>
-        [.. node.Children.Select(child => string.Join(' ', parentPath.Append(child.Name)))];
 
     private async Task<int> HandleErrorAsync(
         IConsole console,

@@ -6,12 +6,13 @@ namespace AnyCli.Parameters.Parsing;
 
 internal static class CommandParameterParser
 {
-    public static int ParseLeadingGlobalOptions(
+    public static int ParseGlobalOptions(
         OptionLookup optionLookup,
         ReadOnlySpan<string> tokens,
         IDictionary<string, OptionValue> globalValues,
         bool hasHelp,
         bool hasVersion,
+        bool stopAtCommandOption,
         out bool helpRequested,
         out bool versionRequested)
     {
@@ -24,7 +25,9 @@ internal static class CommandParameterParser
 
             if (token == "--")
             {
-                return index + 1 < tokens.Length ? index + 1 : -1;
+                return stopAtCommandOption
+                    ? index
+                    : index + 1 < tokens.Length ? index + 1 : -1;
             }
 
             if (hasHelp && IsHelpFlag(token))
@@ -41,70 +44,7 @@ internal static class CommandParameterParser
 
             if (token.Length > 1 && token[0] == '-' && token[1] != '-')
             {
-                index = ParseShortOption(
-                    token,
-                    tokens,
-                    index,
-                    optionLookup,
-                    commandValues: null,
-                    globalValues);
-                continue;
-            }
-
-            if (token.Length > 2 && token[0] == '-' && token[1] == '-')
-            {
-                ParseLongOption(
-                    token,
-                    tokens,
-                    ref index,
-                    optionLookup,
-                    commandValues: null,
-                    globalValues);
-                continue;
-            }
-
-            return index;
-        }
-
-        return -1;
-    }
-
-    public static int FindFirstNonGlobalOption(
-        OptionLookup optionLookup,
-        ReadOnlySpan<string> tokens,
-        IDictionary<string, OptionValue> globalValues,
-        bool hasHelp,
-        bool hasVersion,
-        out bool helpRequested,
-        out bool versionRequested)
-    {
-        helpRequested = false;
-        versionRequested = false;
-
-        for (var index = 0; index < tokens.Length; index++)
-        {
-            var token = tokens[index];
-
-            if (token == "--")
-            {
-                return index;
-            }
-
-            if (hasHelp && IsHelpFlag(token))
-            {
-                helpRequested = true;
-                continue;
-            }
-
-            if (hasVersion && IsVersionFlag(token))
-            {
-                versionRequested = true;
-                continue;
-            }
-
-            if (token.Length > 1 && token[0] == '-' && token[1] != '-')
-            {
-                if (!IsShortGlobalOption(token, optionLookup))
+                if (stopAtCommandOption && !IsShortGlobalOption(token, optionLookup))
                 {
                     return index;
                 }
@@ -121,7 +61,7 @@ internal static class CommandParameterParser
 
             if (token.Length > 2 && token[0] == '-' && token[1] == '-')
             {
-                if (!IsLongGlobalOption(token, optionLookup))
+                if (stopAtCommandOption && !IsLongGlobalOption(token, optionLookup))
                 {
                     return index;
                 }

@@ -55,6 +55,7 @@ Use richer output when the audience is a person reading a terminal. Keep machine
 
 ## Related
 
+- [Order of execution](order-of-execution.md)
 - [Help reference](../reference/help.md)
 - [Errors reference](../reference/errors.md)
 - [Customize help output](../guides/customize-help-output.md)

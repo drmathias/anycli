@@ -455,62 +455,48 @@ public class GlobalOptionTests
     }
 
     [Test]
-    public async Task NoParametersCommand_CanBeRegisteredWithGlobalOptions()
+    public async Task AbstractGlobalOptions_AreBoundThroughCommandParameters()
     {
         var app = ConsoleAppBuilder.Create()
-            .AddGlobalOptions<TestGlobalOptions>()
-            .ConfigureCommands(commands => commands.AddCommand<GlobalNoParametersCommand>("run"))
+            .AddGlobalOptions<AbstractGlobalOptions>()
+            .ConfigureCommands(commands =>
+                commands.AddCommand<AbstractGlobalEchoCommand, AbstractGlobalEchoParameters>("run"))
             .Build();
 
-        var result = await TestAppHarness.RunAsync(app, ["--log-level", "debug", "run"]);
+        var result = await TestAppHarness.RunAsync(app, ["--level", "debug", "run", "hello"]);
 
         await Assert.That(result.ExitCode).IsEqualTo(0);
-        await Assert.That(result.Output).IsEqualTo("no-params");
+        await Assert.That(result.Output).IsEqualTo("debug|hello");
     }
 
     [Test]
-    public async Task NoParametersAsyncCommand_CanBeRegisteredWithGlobalOptions()
+    public async Task NoParametersCommand_CannotBeRegisteredWithGlobalOptions()
     {
-        var app = ConsoleAppBuilder.Create()
-            .AddGlobalOptions<TestGlobalOptions>()
-            .ConfigureCommands(commands => commands.AddAsyncCommand<GlobalNoParametersAsyncCommand>("run"))
-            .Build();
+        var builder = ConsoleAppBuilder.Create();
+        builder.ConfigureCommands(commands => commands.AddCommand<GlobalNoParametersCommand>("run"));
 
-        var result = await TestAppHarness.RunAsync(app, ["--log-level", "debug", "run"]);
+        InvalidOperationException? exception = null;
 
-        await Assert.That(result.ExitCode).IsEqualTo(0);
-        await Assert.That(result.Output).IsEqualTo("no-params-async");
+        try
+        {
+            _ = builder.AddGlobalOptions<TestGlobalOptions>().Build();
+        }
+        catch (InvalidOperationException ex)
+        {
+            exception = ex;
+        }
+
+        await Assert.That(exception).IsNotNull();
+        await Assert.That(exception!.Message).Contains("must use typed parameters");
     }
 
-    [Test]
-    public async Task NoParametersCommand_CanBeRegisteredInGroupWithGlobalOptions()
+    private sealed class AbstractGlobalEchoCommand : ICommand<AbstractGlobalEchoParameters>
     {
-        var app = ConsoleAppBuilder.Create()
-            .AddGlobalOptions<TestGlobalOptions>()
-            .ConfigureCommands(commands => commands.AddGroup(
-                "group",
-                "A group",
-                group => group.AddCommand<GlobalNoParametersCommand>("run")))
-            .Build();
-
-        var result = await TestAppHarness.RunAsync(app, ["--log-level", "debug", "group", "run"]);
-
-        await Assert.That(result.ExitCode).IsEqualTo(0);
-        await Assert.That(result.Output).IsEqualTo("no-params");
-    }
-
-    [Test]
-    public async Task NoParametersExitCodeCommand_CanBeRegisteredWithGlobalOptions()
-    {
-        var app = ConsoleAppBuilder.Create()
-            .AddGlobalOptions<TestGlobalOptions>()
-            .ConfigureCommands<GlobalExitCode>(commands => commands.AddCommand<GlobalNoParametersExitCodeCommand>("run"))
-            .Build();
-
-        var result = await TestAppHarness.RunAsync(app, ["--log-level", "debug", "run"]);
-
-        await Assert.That(result.ExitCode).IsEqualTo(3);
-        await Assert.That(result.Output).IsEqualTo("no-params-exit-code");
+        public int Execute(CommandContext context, AbstractGlobalEchoParameters parameters)
+        {
+            context.Console.Output.Write($"{parameters.Level}|{parameters.Name}");
+            return 0;
+        }
     }
 
     private sealed class GlobalEchoCommand : ICommand<TestGlobalEchoParameters>
@@ -566,24 +552,6 @@ public class GlobalOptionTests
         {
             context.Console.Output.Write("no-params");
             return 0;
-        }
-    }
-
-    private sealed class GlobalNoParametersAsyncCommand : NoParametersAsyncCommand
-    {
-        public override Task<int> ExecuteAsync(CommandContext context, CancellationToken cancellationToken)
-        {
-            context.Console.Output.Write("no-params-async");
-            return Task.FromResult(0);
-        }
-    }
-
-    private sealed class GlobalNoParametersExitCodeCommand : NoParametersCommand<GlobalExitCode>
-    {
-        public override GlobalExitCode Execute(CommandContext context)
-        {
-            context.Console.Output.Write("no-params-exit-code");
-            return GlobalExitCode.Failed;
         }
     }
 
@@ -683,6 +651,19 @@ public partial class TestGlobalOptions
 
     [Option("--quiet")]
     public bool Quiet { get; set; }
+}
+
+[GlobalOptions]
+public abstract partial class AbstractGlobalOptions
+{
+    [Option("--level")]
+    public string Level { get; set; } = "none";
+}
+
+public sealed partial class AbstractGlobalEchoParameters : AbstractGlobalOptions
+{
+    [Argument(0)]
+    public string Name { get; set; } = "";
 }
 
 [GlobalOptions]

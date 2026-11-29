@@ -6,13 +6,11 @@ namespace AnyCli.Commands.Registration;
 
 internal interface IGlobalOptionsDefinition
 {
-    ValueTask<CommandContext> CreateContextAsync(
+    CommandContext CreateContext(
         IReadOnlyList<string> commandPath,
         IConsole console,
-        CommandOptionValues values,
-        ApplicationInfo application,
-        CancellationToken cancellationToken,
-        IServiceProvider? services);
+        object globalOptions,
+        ApplicationInfo application);
 
     CommandInterceptorContext CreateInterceptorContext(
         CommandContext context,
@@ -24,22 +22,16 @@ internal interface IGlobalOptionsDefinition
 internal sealed class GlobalOptionsDefinition<TGlobalOptions> : IGlobalOptionsDefinition
     where TGlobalOptions : class, IGlobalOptions<TGlobalOptions>
 {
-    public async ValueTask<CommandContext> CreateContextAsync(
+    public CommandContext CreateContext(
         IReadOnlyList<string> commandPath,
         IConsole console,
-        CommandOptionValues values,
-        ApplicationInfo application,
-        CancellationToken cancellationToken,
-        IServiceProvider? services)
-    {
-        var globalOptions = await TGlobalOptions.BindAsync(
-                values,
-                cancellationToken,
-                services)
-            .ConfigureAwait(false);
-        values.BoundGlobalOptions = globalOptions;
-        return new CommandContext<TGlobalOptions>(commandPath, console, globalOptions, application);
-    }
+        object globalOptions,
+        ApplicationInfo application) =>
+        new CommandContext<TGlobalOptions>(
+            commandPath,
+            console,
+            (TGlobalOptions)globalOptions,
+            application);
 
     public CommandInterceptorContext CreateInterceptorContext(
         CommandContext context,

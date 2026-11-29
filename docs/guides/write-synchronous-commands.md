@@ -63,7 +63,7 @@ Register it with `AddCommand`:
 .ConfigureCommands(commands => commands.AddCommand<CleanCommand>("clean"))
 ```
 
-`NoParametersCommand` implements the no-parameter synchronous command shape. Use `NoParametersAsyncCommand` for the asynchronous equivalent.
+`NoParametersCommand` implements the no-parameter synchronous command shape. Use `NoParametersAsyncCommand` for the asynchronous equivalent. These overloads are not available when global options are configured; in this case register an empty parameter type that inherits from the global options type instead.
 
 ## Typed exit codes
 

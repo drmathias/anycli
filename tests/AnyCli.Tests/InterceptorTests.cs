@@ -189,6 +189,24 @@ public class InterceptorTests
     }
 
     [Test]
+    public async Task Interceptor_DoesNotRunWhenParameterBindingFails()
+    {
+        var app = ConsoleAppBuilder.Create()
+            .ConfigureCommands(commands => commands
+                .AddCommand<InterceptorContextCommand, InterceptorContextParameters>("run"))
+            .AddInterceptor<MarkerInterceptor>()
+            .Build();
+
+        var result = await TestAppHarness.RunAsync(
+            app,
+            ["run", "Ada Lovelace", "--count", "not-a-number"]);
+
+        await Assert.That(result.ExitCode).IsEqualTo(2);
+        await Assert.That(result.Output).DoesNotContain("intercepted");
+        await Assert.That(result.Error).Contains("--count");
+    }
+
+    [Test]
     public async Task Interceptors_DoNotRunForFrameworkLevelOutcomes()
     {
         var app = ConsoleAppBuilder.Create()

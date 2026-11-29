@@ -24,5 +24,9 @@ public sealed class CommandContext<TGlobalOptions> : CommandContext
     /// <summary>
     /// Gets the parsed global options that apply to every command.
     /// </summary>
+    /// <remarks>
+    /// When the command has typed parameters, this is the bound parameter instance viewed as
+    /// <typeparamref name="TGlobalOptions"/>.
+    /// </remarks>
     public TGlobalOptions GlobalOptions { get; }
 }

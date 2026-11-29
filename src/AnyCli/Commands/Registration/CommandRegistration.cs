@@ -4,25 +4,27 @@
 
 namespace AnyCli.Commands.Registration;
 
+internal delegate ValueTask<object?> CommandParameterBinder(
+    IServiceProvider? services,
+    ParsedCommandParameters parameters,
+    CommandOptionValues globalOptionValues,
+    CancellationToken cancellationToken);
+
+internal delegate Task<int> CommandExecutor(
+    IServiceProvider? services,
+    CommandContext context,
+    object? parameters,
+    CancellationToken cancellationToken);
+
 internal sealed class CommandRegistration(
-    Func<
-        IServiceProvider?,
-        CommandContext,
-        ParsedCommandParameters,
-        CommandOptionValues,
-        CancellationToken,
-        Task<int>> execute,
+    CommandParameterBinder? bindParameters,
+    CommandExecutor execute,
     IReadOnlyList<ArgumentDefinition> arguments,
     IReadOnlyList<OptionDefinition> options)
 {
-    public Func<
-        IServiceProvider?,
-        CommandContext,
-        ParsedCommandParameters,
-        CommandOptionValues,
-        CancellationToken,
-        Task<int>> Execute
-    { get; } = execute;
+    public CommandParameterBinder? BindParameters { get; } = bindParameters;
+
+    public CommandExecutor Execute { get; } = execute;
 
     public IReadOnlyList<ArgumentDefinition> Arguments { get; } = arguments;
 

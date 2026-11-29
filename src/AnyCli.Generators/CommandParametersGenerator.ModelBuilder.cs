@@ -24,7 +24,7 @@ public sealed partial class CommandParametersGenerator
         var isGlobalOptions = HasGlobalOptionsAttribute(type);
         if (type.TypeKind != TypeKind.Class ||
             type.IsStatic ||
-            type.IsAbstract ||
+            (type.IsAbstract && !isGlobalOptions) ||
             type.Arity > 0)
         {
             return null;
@@ -67,17 +67,19 @@ public sealed partial class CommandParametersGenerator
         var hasExplicitParameterlessConstructor = parameterlessConstructors.Any(
             constructor => !constructor.IsImplicitlyDeclared);
         var needsSetsRequiredMembersConstructor =
+            !isGlobalOptions &&
             hasRequiredMembers &&
             !hasSetsRequiredMembersConstructor &&
             !hasExplicitParameterlessConstructor;
-        if (hasRequiredMembers &&
+        if (!isGlobalOptions &&
+            hasRequiredMembers &&
             (!hasParameterlessConstructor ||
              (hasExplicitParameterlessConstructor && !hasSetsRequiredMembersConstructor)))
         {
             return null;
         }
 
-        var supportsInitOnly = hasParameterlessConstructor;
+        var supportsInitOnly = isGlobalOptions || hasParameterlessConstructor;
         if (isGlobalOptions && ImplementsParametersInterface(type))
         {
             diagnostics.Add(new DiagnosticModel(
@@ -363,7 +365,6 @@ public sealed partial class CommandParametersGenerator
                 type.IsRecord,
                 needsSetsRequiredMembersConstructor,
                 isGlobalOptions,
-                globalOptionsBase?.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
                 ImplementsGlobalOptionsInterface(type),
                 ImplementsParametersInterface(type),
                 containingTypes,

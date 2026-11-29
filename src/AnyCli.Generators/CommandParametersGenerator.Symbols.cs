@@ -179,7 +179,6 @@ public sealed partial class CommandParametersGenerator
             if (HasGlobalOptionsAttribute(current) &&
                 current.TypeKind == TypeKind.Class &&
                 !current.IsStatic &&
-                !current.IsAbstract &&
                 current.Arity == 0 &&
                 IsPartialType(current)) return true;
         }
