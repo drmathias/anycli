@@ -27,23 +27,30 @@ SPDX-License-Identifier: MIT
   </ItemGroup>
 
   <Target Name="PackAnyCliAnalyzers" Condition="'$(TargetFramework)' == 'net10.0'">
+    <MSBuild Condition="'$(NoBuild)' != 'true'"
+             Projects="..\AnyCli.Generators\AnyCli.Generators.csproj"
+             Targets="Build"
+             Properties="Configuration=$(Configuration)"
+             RemoveProperties="TargetFramework;TargetFrameworks" />
     <MSBuild Projects="..\AnyCli.Generators\AnyCli.Generators.csproj"
-             Targets="Build;GetTargetPath"
+             Targets="GetTargetPath"
              Properties="Configuration=$(Configuration)"
              RemoveProperties="TargetFramework;TargetFrameworks">
       <Output TaskParameter="TargetOutputs" ItemName="AnyCliAnalyzerOutput" />
     </MSBuild>
+    <MSBuild Condition="'$(NoBuild)' != 'true'"
+             Projects="..\AnyCli.CodeFixes\AnyCli.CodeFixes.csproj"
+             Targets="Build"
+             Properties="Configuration=$(Configuration)"
+             RemoveProperties="TargetFramework;TargetFrameworks" />
     <MSBuild Projects="..\AnyCli.CodeFixes\AnyCli.CodeFixes.csproj"
-             Targets="Build;GetTargetPath"
+             Targets="GetTargetPath"
              Properties="Configuration=$(Configuration)"
              RemoveProperties="TargetFramework;TargetFrameworks">
       <Output TaskParameter="TargetOutputs" ItemName="AnyCliAnalyzerOutput" />
     </MSBuild>
-    <RemoveDuplicates Inputs="@(AnyCliAnalyzerOutput)">
-      <Output TaskParameter="Filtered" ItemName="AnyCliAnalyzerFiles" />
-    </RemoveDuplicates>
     <ItemGroup>
-      <TfmSpecificPackageFile Include="@(AnyCliAnalyzerFiles)">
+      <TfmSpecificPackageFile Include="@(AnyCliAnalyzerOutput)">
         <PackagePath>analyzers/dotnet/cs</PackagePath>
       </TfmSpecificPackageFile>
     </ItemGroup>
