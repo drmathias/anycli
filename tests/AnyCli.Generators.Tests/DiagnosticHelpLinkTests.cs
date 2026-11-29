@@ -34,6 +34,7 @@ public class DiagnosticHelpLinkTests
             "ANYCLI023",
             "ANYCLI025",
             "ANYCLI026",
+            "ANYCLI027",
         };
 
         var descriptors = new[]

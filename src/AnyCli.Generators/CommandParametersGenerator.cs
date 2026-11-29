@@ -209,6 +209,16 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
         helpLinkUri: DiagnosticHelpLinks.For("ANYCLI016"),
         isEnabledByDefault: true);
 
+    private static readonly DiagnosticDescriptor NestedTypeRequiresPartialContainingTypeDiagnostic = new(
+        id: "ANYCLI027",
+        title: "Nested parameter type requires partial containing types",
+        messageFormat:
+            "Parameter type '{0}' is nested inside '{1}', which must be declared partial",
+        category: "AnyCli",
+        defaultSeverity: DiagnosticSeverity.Error,
+        helpLinkUri: DiagnosticHelpLinks.For("ANYCLI027"),
+        isEnabledByDefault: true);
+
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var models = context.SyntaxProvider
@@ -272,6 +282,63 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
                 return name is "GlobalOptions" or "GlobalOptionsAttribute";
             });
 
+    private static bool TryGetContainingTypes(
+        INamedTypeSymbol type,
+        out IReadOnlyList<ContainingTypeModel> containingTypes,
+        out string? nonPartialContainingType)
+    {
+        var stack = new List<INamedTypeSymbol>();
+        var current = type.ContainingType;
+        while (current is not null)
+        {
+            stack.Add(current);
+            current = current.ContainingType;
+        }
+
+        containingTypes = [];
+        nonPartialContainingType = null;
+        if (stack.Count == 0) return true;
+
+        stack.Reverse();
+        var models = new List<ContainingTypeModel>(stack.Count);
+        foreach (var containingType in stack)
+        {
+            if (!IsPartialType(containingType))
+            {
+                nonPartialContainingType = containingType.ToDisplayString();
+                return false;
+            }
+
+            models.Add(new ContainingTypeModel(
+                GetAccessibility(containingType.DeclaredAccessibility),
+                GetContainingTypeKeyword(containingType),
+                containingType.Name,
+                containingType.TypeParameters.Length == 0
+                    ? string.Empty
+                    : "<" + string.Join(
+                        ", ",
+                        containingType.TypeParameters.Select(parameter => parameter.Name)) + ">"));
+        }
+
+        containingTypes = models;
+        return true;
+    }
+
+    private static bool IsPartialType(INamedTypeSymbol type) =>
+        type.DeclaringSyntaxReferences.Length > 0 &&
+        type.DeclaringSyntaxReferences.All(reference =>
+            reference.GetSyntax() is TypeDeclarationSyntax declaration &&
+            declaration.Modifiers.Any(SyntaxKind.PartialKeyword));
+
+    private static string GetContainingTypeKeyword(INamedTypeSymbol type) =>
+        type.TypeKind switch
+        {
+            TypeKind.Interface => "interface",
+            TypeKind.Struct => type.IsRecord ? "record struct" : "struct",
+            TypeKind.Class => type.IsRecord ? "record" : "class",
+            _ => "class",
+        };
+
     private static ParametersModel? GetModel(
         GeneratorSyntaxContext context,
         CancellationToken cancellationToken)
@@ -287,10 +354,20 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
         if (type.TypeKind != TypeKind.Class ||
             type.IsStatic ||
             type.IsAbstract ||
-            type.Arity > 0 ||
-            type.ContainingType is not null)
+            type.Arity > 0)
         {
             return null;
+        }
+
+        if (!TryGetContainingTypes(type, out var containingTypes, out var nonPartialContainingType))
+        {
+            return CreateDiagnosticModel(
+                type,
+                new DiagnosticModel(
+                    NestedTypeRequiresPartialContainingTypeDiagnostic,
+                    type.Locations.FirstOrDefault() ?? Location.None,
+                    type.Name,
+                    nonPartialContainingType));
         }
 
         var compilation = context.SemanticModel.Compilation;
@@ -621,11 +698,32 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
                 globalOptionsBase?.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
                 ImplementsGlobalOptionsInterface(type),
                 ImplementsParametersInterface(type),
+                containingTypes,
                 [.. arguments.OrderBy(argument => argument.Position)],
                 [.. options],
                 [.. globalOptions],
                 [.. diagnostics]);
     }
+
+    private static ParametersModel CreateDiagnosticModel(
+        INamedTypeSymbol type,
+        DiagnosticModel diagnostic) =>
+        new(type.ContainingNamespace.IsGlobalNamespace ? string.Empty : type.ContainingNamespace.ToDisplayString(),
+            type.Name,
+            type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+            GetAccessibility(type.DeclaredAccessibility),
+            type.IsSealed,
+            type.IsRecord,
+            false,
+            false,
+            null,
+            false,
+            false,
+            [],
+            [],
+            [],
+            [],
+            [diagnostic]);
 
     private static void ValidateArgumentPositions(
         IReadOnlyList<(int Position, Location Location, string PropertyName)> positions,
@@ -1881,14 +1979,25 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
         }
 
         var indent = hasNamespace ? "    " : string.Empty;
+        foreach (var containingType in model.ContainingTypes)
+        {
+            source.Append(indent)
+                .Append(containingType.Accessibility)
+                .Append(" partial ")
+                .Append(containingType.Keyword)
+                .Append(' ')
+                .Append(containingType.Name)
+                .Append(containingType.TypeParameterList)
+                .AppendLine();
+            source.Append(indent).AppendLine("{");
+            indent += "    ";
+        }
+
         source.Append(indent)
             .Append(model.Accessibility)
             .Append(' ');
 
-        if (model.IsSealed)
-        {
-            source.Append("sealed ");
-        }
+        if (model.IsSealed) source.Append("sealed ");
 
         source.Append("partial ").Append(model.IsRecord ? "record" : "class").Append(' ').Append(model.TypeName);
 
@@ -1989,13 +2098,14 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
             source.Append(indent).AppendLine("    }");
             source.Append(indent).AppendLine("}");
 
-            if (hasNamespace)
-            {
-                source.AppendLine("}");
-            }
+            EmitContainingTypeClosures(
+                source,
+                indent,
+                model.ContainingTypes.Count,
+                hasNamespace);
 
             context.AddSource(
-                model.FullTypeName.Replace("global::", string.Empty).Replace('.', '_') + ".CommandParameters.g.cs",
+                GetHintName(model.FullTypeName),
                 SourceText.From(source.ToString(), Encoding.UTF8));
             return;
         }
@@ -2290,14 +2400,43 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
         source.Append(indent).AppendLine("    }");
         source.Append(indent).AppendLine("}");
 
-        if (hasNamespace)
-        {
-            source.AppendLine("}");
-        }
+        EmitContainingTypeClosures(
+            source,
+            indent,
+            model.ContainingTypes.Count,
+            hasNamespace);
 
         context.AddSource(
-            model.FullTypeName.Replace("global::", string.Empty).Replace('.', '_') + ".CommandParameters.g.cs",
+            GetHintName(model.FullTypeName),
             SourceText.From(source.ToString(), Encoding.UTF8));
+    }
+
+    private static string GetHintName(string fullTypeName)
+    {
+        var builder = new StringBuilder(fullTypeName.Length);
+        foreach (var character in fullTypeName.Replace("global::", string.Empty))
+        {
+            builder.Append(char.IsLetterOrDigit(character) || character == '_'
+                ? character
+                : '_');
+        }
+
+        return builder.Append(".CommandParameters.g.cs").ToString();
+    }
+
+    private static void EmitContainingTypeClosures(
+        StringBuilder source,
+        string indent,
+        int containingTypeCount,
+        bool hasNamespace)
+    {
+        for (var index = 0; index < containingTypeCount; index++)
+        {
+            indent = indent.Substring(0, indent.Length - 4);
+            source.Append(indent).AppendLine("}");
+        }
+
+        if (hasNamespace) source.AppendLine("}");
     }
 
     private static void EmitOptionConfiguration(
@@ -2920,6 +3059,21 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
         public ParsePlan ParsePlan { get; } = parsePlan;
     }
 
+    private sealed class ContainingTypeModel(
+        string accessibility,
+        string keyword,
+        string name,
+        string typeParameterList)
+    {
+        public string Accessibility { get; } = accessibility;
+
+        public string Keyword { get; } = keyword;
+
+        public string Name { get; } = name;
+
+        public string TypeParameterList { get; } = typeParameterList;
+    }
+
     private sealed class ParametersModel
     {
         public ParametersModel(
@@ -2934,6 +3088,7 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
             string? globalOptionsBaseFullTypeName,
             bool implementsGlobalOptionsInterface,
             bool implementsParametersInterface,
+            IReadOnlyList<ContainingTypeModel> containingTypes,
             IReadOnlyList<ArgumentModel> arguments,
             IReadOnlyList<OptionModel> options,
             IReadOnlyList<OptionModel> globalOptions,
@@ -2950,6 +3105,7 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
             GlobalOptionsBaseFullTypeName = globalOptionsBaseFullTypeName;
             ImplementsGlobalOptionsInterface = implementsGlobalOptionsInterface;
             ImplementsParametersInterface = implementsParametersInterface;
+            ContainingTypes = containingTypes;
             Arguments = arguments;
             Options = options;
             GlobalOptions = globalOptions;
@@ -2977,6 +3133,8 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
         public bool ImplementsGlobalOptionsInterface { get; }
 
         public bool ImplementsParametersInterface { get; }
+
+        public IReadOnlyList<ContainingTypeModel> ContainingTypes { get; }
 
         public IReadOnlyList<ArgumentModel> Arguments { get; }
 

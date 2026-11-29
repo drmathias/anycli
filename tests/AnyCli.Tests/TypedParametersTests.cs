@@ -6,7 +6,7 @@ using AnyCli.Tests.Fixtures;
 
 namespace AnyCli.Tests;
 
-public class TypedParametersTests
+public partial class TypedParametersTests
 {
     [Test]
     public async Task TypedParameters_BindRequiredAndOptionalArguments()
@@ -77,6 +77,70 @@ public class TypedParametersTests
 
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Output).IsEqualTo("hello");
+    }
+
+    [Test]
+    public async Task TypedParameters_WorkWithNestedParameters()
+    {
+        var app = ConsoleAppBuilder.Create()
+            .WithName("anycli")
+            .ConfigureCommands(commands => commands.AddCommand<NestedCommand, NestedCommand.Parameters>("nested"))
+            .Build();
+
+        var result = await TestAppHarness.RunAsync(app, ["nested", "hello"]);
+
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).IsEqualTo("hello");
+    }
+
+    [Test]
+    public async Task TypedParameters_WorkWithNestedParametersAndExitCode()
+    {
+        var app = ConsoleAppBuilder.Create()
+            .WithName("anycli")
+            .ConfigureCommands<ParametersExitCode>(commands => commands
+                .AddAsyncCommand<NestedAsyncCommand, NestedAsyncCommand.Parameters>("nested"))
+            .Build();
+
+        var result = await TestAppHarness.RunAsync(app, ["nested", "hello"]);
+
+        await Assert.That(result.ExitCode).IsEqualTo((int)ParametersExitCode.Success);
+        await Assert.That(result.Output).IsEqualTo("hello");
+    }
+
+    private sealed partial class NestedCommand : ICommand<NestedCommand.Parameters>
+    {
+        public int Execute(CommandContext context, Parameters parameters)
+        {
+            context.Console.Output.Write(parameters.Name);
+            return 0;
+        }
+
+        public sealed partial record Parameters
+        {
+            [Argument(0)]
+            public string Name { get; set; } = "";
+        }
+    }
+
+    private sealed partial class NestedAsyncCommand :
+        IAsyncCommand<NestedAsyncCommand.Parameters, ParametersExitCode>
+    {
+        public async Task<ParametersExitCode> ExecuteAsync(
+            CommandContext context,
+            Parameters parameters,
+            CancellationToken cancellationToken)
+        {
+            await Task.Yield();
+            context.Console.Output.Write(parameters.Name);
+            return ParametersExitCode.Success;
+        }
+
+        public sealed partial record Parameters
+        {
+            [Argument(0)]
+            public string Name { get; set; } = "";
+        }
     }
 
     private sealed class CopyCommand : ICommand<CopyParameters>

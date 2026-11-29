@@ -63,6 +63,132 @@ public class GeneratorDiagnosticTests
     }
 
     [Test]
+    public async Task GeneratesParametersForNestedType()
+    {
+        var result = RunGenerator(
+            """
+            using AnyCli.Parameters.Arguments;
+
+            public partial class ArmCommand
+            {
+                public sealed partial record Parameters
+                {
+                    [Argument(0)]
+                    public string Name { get; set; } = "";
+                }
+            }
+            """);
+
+        var errors = result.OutputCompilation
+            .GetDiagnostics()
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .ToArray();
+        var generated = result.GeneratedSourceTexts.Single();
+
+        await Assert.That(result.GeneratorDiagnostics.Length).IsEqualTo(0);
+        await Assert.That(result.GeneratedSourceCount).IsEqualTo(1);
+        await Assert.That(errors.Length).IsEqualTo(0);
+        await Assert.That(generated).Contains("public partial class ArmCommand");
+        await Assert.That(generated).Contains("public sealed partial record Parameters");
+        await Assert.That(generated).Contains(
+            "ICommandParameters<global::ArmCommand.Parameters>");
+    }
+
+    [Test]
+    public async Task GeneratesParametersForNestedGenericRecordType()
+    {
+        var result = RunGenerator(
+            """
+            using AnyCli.Parameters.Arguments;
+
+            public partial class Outer
+            {
+                public partial record ArmCommand<T>(T Value)
+                {
+                    public sealed partial record Parameters
+                    {
+                        [Argument(0)]
+                        public string Name { get; set; } = "";
+                    }
+                }
+            }
+            """);
+
+        var errors = result.OutputCompilation
+            .GetDiagnostics()
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .ToArray();
+        var generated = result.GeneratedSourceTexts.Single();
+
+        await Assert.That(result.GeneratorDiagnostics.Length).IsEqualTo(0);
+        await Assert.That(result.GeneratedSourceCount).IsEqualTo(1);
+        await Assert.That(errors.Length).IsEqualTo(0);
+        await Assert.That(generated).Contains("public partial class Outer");
+        await Assert.That(generated).Contains("public partial record ArmCommand<T>");
+        await Assert.That(generated).Contains(
+            "ICommandParameters<global::Outer.ArmCommand<T>.Parameters>");
+    }
+
+    [Test]
+    public async Task GeneratesNestedGlobalOptions()
+    {
+        var result = RunGenerator(
+            """
+            using AnyCli.Parameters.Options;
+
+            public partial class Outer
+            {
+                [GlobalOptions]
+                public sealed partial class AppOptions
+                {
+                    [Option("--name")]
+                    public string Name { get; set; } = "";
+                }
+            }
+            """);
+
+        var errors = result.OutputCompilation
+            .GetDiagnostics()
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .ToArray();
+        var generated = result.GeneratedSourceTexts.Single();
+
+        await Assert.That(result.GeneratorDiagnostics.Length).IsEqualTo(0);
+        await Assert.That(result.GeneratedSourceCount).IsEqualTo(1);
+        await Assert.That(errors.Length).IsEqualTo(0);
+        await Assert.That(generated).Contains("public partial class Outer");
+        await Assert.That(generated).Contains("public sealed partial class AppOptions");
+        await Assert.That(generated).Contains(
+            "IGlobalOptions<global::Outer.AppOptions>");
+    }
+
+    [Test]
+    public async Task ReportsNestedTypeWithNonPartialContainingType()
+    {
+        var result = RunGenerator(
+            """
+            using AnyCli.Parameters.Arguments;
+
+            public sealed class ArmCommand
+            {
+                public sealed partial record Parameters
+                {
+                    [Argument(0)]
+                    public string Name { get; set; } = "";
+                }
+            }
+            """);
+
+        var diagnostic = result.GeneratorDiagnostics.Single(diagnostic => diagnostic.Id == "ANYCLI027");
+
+        await Assert.That(diagnostic.Severity).IsEqualTo(DiagnosticSeverity.Error);
+        await Assert.That(diagnostic.GetMessage()).Contains("Parameters");
+        await Assert.That(diagnostic.GetMessage()).Contains("ArmCommand");
+        await Assert.That(diagnostic.GetMessage()).Contains("partial");
+        await Assert.That(result.GeneratedSourceCount).IsEqualTo(0);
+    }
+
+    [Test]
     public async Task ReportsInvalidParameterParser()
     {
         var result = RunGenerator(
