@@ -13,6 +13,10 @@ SPDX-License-Identifier: MIT
 [![AOT Ready](https://shieldcn.dev/badge/AOT%20Ready-00AF00.svg?variant=secondary&size=xs)](https://learn.microsoft.com/dotnet/core/deploying/native-aot/)
 [![GitHub Stars](https://shieldcn.dev/github/stars/drmathias/anycli.svg?gradient=5F5FFF%2CAF00AF&logoColor=fff&size=xs&mode=light)](https://github.com/drmathias/anycli)
 
+AnyCli is a source-generated, AOT-friendly command-line framework for .NET with typed command parameters.
+
+Read the [documentation](https://drmathias.github.io/anycli/) for getting started, guides, and the API reference.
+
 ## Philosophy
 
 AnyCli is optimised for both utility and extensibility. It is mildly opinionated and suitable for building almost all types of CLI apps. If your use case isn't supported, please open an issue.
@@ -21,8 +25,8 @@ AnyCli is optimised for both utility and extensibility. It is mildly opinionated
 
 | Package | Version | Description |
 | --- | --- | --- |
-| [`AnyCli`](https://www.nuget.org/packages/AnyCli) | [![NuGet](https://shieldcn.dev/nuget/AnyCli.svg?variant=branded)](https://www.nuget.org/packages/AnyCli) | Core framework for building CLI applications. |
-| [`AnyCli.SpectreConsole`](https://www.nuget.org/packages/AnyCli.SpectreConsole) | [![NuGet](https://shieldcn.dev/nuget/AnyCli.SpectreConsole.svg?variant=branded)](https://www.nuget.org/packages/AnyCli.SpectreConsole) | Styled output, tables, markup, and rich rendering capabilities. |
+| [`AnyCli`](https://www.nuget.org/packages/AnyCli) | [![NuGet](https://shieldcn.dev/nuget/AnyCli.svg?variant=branded&size=xs)](https://www.nuget.org/packages/AnyCli) | Core framework for building CLI applications. |
+| [`AnyCli.SpectreConsole`](https://www.nuget.org/packages/AnyCli.SpectreConsole) | [![NuGet](https://shieldcn.dev/nuget/AnyCli.SpectreConsole.svg?variant=branded&size=xs)](https://www.nuget.org/packages/AnyCli.SpectreConsole) | Styled output, tables, markup, and rich rendering capabilities. |
 
 ## Features
 
