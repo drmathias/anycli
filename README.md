@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 SPDX-License-Identifier: MIT
 -->
 
-![AnyCli](branding/anycli-readme.png)
+![AnyCli](https://raw.githubusercontent.com/drmathias/anycli/main/branding/anycli-readme.png)
 
 
 [![License: MIT](https://shieldcn.dev/badge/license-MIT-5F5FFF.svg?variant=secondary&size=xs)](https://github.com/drmathias/anycli/blob/main/LICENSES/MIT.txt)
