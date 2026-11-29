@@ -6,11 +6,12 @@ SPDX-License-Identifier: MIT
 
 # AnyCLI
 
-[![Tests](https://github.com/drmathias/anycli/actions/workflows/test.yml/badge.svg)](https://github.com/drmathias/anycli/actions/workflows/test.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/drmathias/anycli/blob/main/LICENSES/MIT.txt)
-[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/)
-[![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](https://dotnet.microsoft.com/)
-[![AOT ready](https://img.shields.io/badge/AOT-ready-brightgreen)](https://learn.microsoft.com/dotnet/core/deploying/native-aot/)
+
+[![License: MIT](https://shieldcn.dev/badge/license-MIT-5F5FFF.svg?variant=secondary&size=xs)](https://github.com/drmathias/anycli/blob/main/LICENSES/MIT.txt)
+[![.NET 10](https://shieldcn.dev/badge/.NET-10-5F00D7.svg?variant=secondary&size=xs)](https://dotnet.microsoft.com/)
+[![.NET 11](https://shieldcn.dev/badge/.NET-11-5F00D7.svg?variant=secondary&size=xs)](https://dotnet.microsoft.com/)
+[![AOT Ready](https://shieldcn.dev/badge/AOT%20Ready-00AF00.svg?variant=secondary&size=xs)](https://learn.microsoft.com/dotnet/core/deploying/native-aot/)
+[![GitHub Stars](https://shieldcn.dev/github/stars/drmathias/anycli.svg?gradient=5F5FFF%2CAF00AF&logoColor=fff&size=xs&mode=light)](https://github.com/drmathias/anycli)
 
 AnyCLI is a typed, performant and Native-AOT ready command-line framework for .NET 10 and 11. At its core it provides command, argument and option parsing, built-in help and structured errors, first-class localization support with out-of-the-box translations for seven languages, provider-agnostic DI support, and so much more.
 
@@ -27,8 +28,8 @@ AnyCLI is a typed, performant and Native-AOT ready command-line framework for .N
 
 | Package | Version | What it provides |
 | --- | --- | --- |
-| [`AnyCli`](https://www.nuget.org/packages/AnyCli) | [![NuGet](https://img.shields.io/nuget/vpre/AnyCli?logo=nuget)](https://www.nuget.org/packages/AnyCli) | Core framework for building CLI applications. |
-| [`AnyCli.SpectreConsole`](https://www.nuget.org/packages/AnyCli.SpectreConsole) | [![NuGet](https://img.shields.io/nuget/vpre/AnyCli.SpectreConsole?logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole) | Styled output, tables, markup, and rich rendering capabilities. |
+| [`AnyCli`](https://www.nuget.org/packages/AnyCli) | [![NuGet](https://shieldcn.dev/nuget/AnyCli.svg?variant=branded)](https://www.nuget.org/packages/AnyCli) | Core framework for building CLI applications. |
+| [`AnyCli.SpectreConsole`](https://www.nuget.org/packages/AnyCli.SpectreConsole) | [![NuGet](https://shieldcn.dev/nuget/AnyCli.SpectreConsole.svg?variant=branded)](https://www.nuget.org/packages/AnyCli.SpectreConsole) | Styled output, tables, markup, and rich rendering capabilities. |
 
 Install the core package:
 

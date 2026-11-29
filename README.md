@@ -6,15 +6,12 @@ SPDX-License-Identifier: MIT
 
 ![AnyCli](branding/anycli-readme.png)
 
-AnyCli is a source-generated, AOT-friendly command-line framework for .NET with typed command parameters.
 
-Read the [documentation](https://drmathias.github.io/anycli/) for getting started, guides, and the API reference.
-
-[![Tests](https://github.com/drmathias/anycli/actions/workflows/test.yml/badge.svg)](https://github.com/drmathias/anycli/actions/workflows/test.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/drmathias/anycli/blob/main/LICENSES/MIT.txt)
-[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/)
-[![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](https://dotnet.microsoft.com/)
-[![AOT ready](https://img.shields.io/badge/AOT-ready-brightgreen)](https://learn.microsoft.com/dotnet/core/deploying/native-aot/)
+[![License: MIT](https://shieldcn.dev/badge/license-MIT-5F5FFF.svg?variant=secondary&size=xs)](https://github.com/drmathias/anycli/blob/main/LICENSES/MIT.txt)
+[![.NET 10](https://shieldcn.dev/badge/.NET-10-5F00D7.svg?variant=secondary&size=xs)](https://dotnet.microsoft.com/)
+[![.NET 11](https://shieldcn.dev/badge/.NET-11-5F00D7.svg?variant=secondary&size=xs)](https://dotnet.microsoft.com/)
+[![AOT Ready](https://shieldcn.dev/badge/AOT%20Ready-00AF00.svg?variant=secondary&size=xs)](https://learn.microsoft.com/dotnet/core/deploying/native-aot/)
+[![GitHub Stars](https://shieldcn.dev/github/stars/drmathias/anycli.svg?gradient=5F5FFF%2CAF00AF&logoColor=fff&size=xs&mode=light)](https://github.com/drmathias/anycli)
 
 ## Philosophy
 
@@ -24,8 +21,8 @@ AnyCli is optimised for both utility and extensibility. It is mildly opinionated
 
 | Package | Version | Description |
 | --- | --- | --- |
-| `AnyCli` | [![NuGet](https://img.shields.io/nuget/vpre/AnyCli?logo=nuget)](https://www.nuget.org/packages/AnyCli) | Core command-line framework and source generator. |
-| `AnyCli.SpectreConsole` | [![NuGet](https://img.shields.io/nuget/vpre/AnyCli.SpectreConsole?logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole) | Spectre.Console integration for ANSI command output. |
+| [`AnyCli`](https://www.nuget.org/packages/AnyCli) | [![NuGet](https://shieldcn.dev/nuget/AnyCli.svg?variant=branded)](https://www.nuget.org/packages/AnyCli) | Core framework for building CLI applications. |
+| [`AnyCli.SpectreConsole`](https://www.nuget.org/packages/AnyCli.SpectreConsole) | [![NuGet](https://shieldcn.dev/nuget/AnyCli.SpectreConsole.svg?variant=branded)](https://www.nuget.org/packages/AnyCli.SpectreConsole) | Styled output, tables, markup, and rich rendering capabilities. |
 
 ## Features
 
