@@ -44,6 +44,8 @@
       href: guides/write-synchronous-commands.md
     - name: Write an Interceptor
       href: guides/write-an-interceptor.md
+    - name: Expose Consoles to Services
+      href: guides/expose-consoles-to-services.md
     - name: Test a CLI Application
       href: guides/test-a-cli-application.md
     - name: Handle Cancellation

@@ -62,5 +62,6 @@ Use `SpectreConsoleOptions.ForTesting` when asserting rendered output. The adapt
 
 - [Help reference](help.md)
 - [Errors reference](errors.md)
+- [Expose consoles to services](../guides/expose-consoles-to-services.md)
 - [Understanding help and error handling](../explanation/understanding-help-and-errors.md)
 - [Styled output with Spectre.Console](../getting-started/styled-output-with-spectreconsole.md)
