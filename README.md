@@ -68,33 +68,33 @@ _Environment: macOS Tahoe 26.2, Intel Core i7-9750H, 12 logical cores, .NET SDK 
 
 | Rank | Framework | Mean | Median | Ratio | Allocated |
 | ---: | --- | ---: | ---: | ---: | ---: |
-| 1 | ConsoleAppFramework | 8.539 ns | 8.540 ns | 0.009 | 0 B |
-| **2** | **AnyCli** | **930.922 ns** | **931.141 ns** | **1.000** | **1344 B** |
-| 3 | XenoAtom.CommandLine | 2,080.266 ns | 2,079.963 ns | 2.235 | 2992 B |
-| 4 | System.CommandLine | 3,404.509 ns | 3,400.459 ns | 3.657 | 4848 B |
-| 5 | CliFx | 3,766.440 ns | 3,756.121 ns | 4.046 | 4392 B |
-| 6 | Spectre.Console.Cli | 104,557.853 ns | 104,247.123 ns | 112.318 | 45649 B |
+| 1 | ConsoleAppFramework | 8.377 ns | 8.300 ns | 0.009 | 0 B |
+| **2** | **AnyCli** | **932.061 ns** | **932.669 ns** | **1.000** | **1344 B** |
+| 3 | XenoAtom.CommandLine | 2,159.895 ns | 2,111.589 ns | 2.317 | 2992 B |
+| 4 | System.CommandLine | 3,482.085 ns | 3,455.190 ns | 3.736 | 4848 B |
+| 5 | CliFx | 4,168.235 ns | 4,006.054 ns | 4.472 | 4392 B |
+| 6 | Spectre.Console.Cli | 110,691.478 ns | 105,789.148 ns | 118.761 | 45646 B |
 
 ### Cold start (JIT)
 
 | Rank | Framework | Mean | Median | Ratio |
 | ---: | --- | ---: | ---: | ---: |
-| 1 | ConsoleAppFramework | 58.70 ms | 58.61 ms | 0.55 |
-| 2 | XenoAtom.CommandLine | 91.60 ms | 91.36 ms | 0.86 |
-| 3 | System.CommandLine | 97.45 ms | 97.39 ms | 0.92 |
-| 4 | CliFx | 103.91 ms | 103.73 ms | 0.98 |
-| **4** | **AnyCli** | **106.12 ms** | **106.22 ms** | **1.00** |
-| 5 | Spectre.Console.Cli | 203.76 ms | 203.31 ms | 1.92 |
+| 1 | ConsoleAppFramework | 58.62 ms | 58.54 ms | 0.54 |
+| 2 | XenoAtom.CommandLine | 92.02 ms | 91.33 ms | 0.85 |
+| 3 | System.CommandLine | 98.79 ms | 98.42 ms | 0.92 |
+| 4 | CliFx | 104.14 ms | 103.95 ms | 0.97 |
+| **4** | **AnyCli** | **107.85 ms** | **107.66 ms** | **1.00** |
+| 5 | Spectre.Console.Cli | 205.97 ms | 204.18 ms | 1.91 |
 
 ### Cold start (NativeAOT)
 
 | Rank | Framework | Mean | Median | Ratio |
 | ---: | --- | ---: | ---: | ---: |
-| 1 | XenoAtom.CommandLine | 9.881 ms | 9.843 ms | 0.90 |
-| 2 | ConsoleAppFramework | 10.532 ms | 10.378 ms | 0.96 |
-| **2** | **AnyCli** | **10.968 ms** | **10.886 ms** | **1.00** |
-| 2 | CliFx | 11.315 ms | 11.274 ms | 1.03 |
-| 3 | System.CommandLine | 12.032 ms | 12.003 ms | 1.10 |
+| 1 | XenoAtom.CommandLine | 10.23 ms | 10.22 ms | 0.90 |
+| 2 | ConsoleAppFramework | 10.60 ms | 10.59 ms | 0.94 |
+| **3** | **AnyCli** | **11.33 ms** | **11.35 ms** | **1.00** |
+| 3 | CliFx | 11.57 ms | 11.56 ms | 1.02 |
+| 4 | System.CommandLine | 12.28 ms | 12.28 ms | 1.09 |
 
 _Ranks are BenchmarkDotNet statistical ranks; ties indicate statistically similar results._
 <!-- benchmarks:end -->
