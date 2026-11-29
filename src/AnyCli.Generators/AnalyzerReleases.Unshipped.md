@@ -25,3 +25,5 @@ ANYCLI023 | AnyCli | Warning | Help default value without default value
 ANYCLI025 | AnyCli | Warning | Ambiguous default value provider
 ANYCLI026 | AnyCli | Warning | Ambiguous parameter parser
 ANYCLI027 | AnyCli | Error | Nested parameter type requires partial containing types
+ANYCLI028 | AnyCli | Error | Parameter type must be partial
+ANYCLI029 | AnyCli | Error | Global options type must be partial

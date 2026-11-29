@@ -209,16 +209,6 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
         helpLinkUri: DiagnosticHelpLinks.For("ANYCLI016"),
         isEnabledByDefault: true);
 
-    private static readonly DiagnosticDescriptor NestedTypeRequiresPartialContainingTypeDiagnostic = new(
-        id: "ANYCLI027",
-        title: "Nested parameter type requires partial containing types",
-        messageFormat:
-            "Parameter type '{0}' is nested inside '{1}', which must be declared partial",
-        category: "AnyCli",
-        defaultSeverity: DiagnosticSeverity.Error,
-        helpLinkUri: DiagnosticHelpLinks.For("ANYCLI027"),
-        isEnabledByDefault: true);
-
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var models = context.SyntaxProvider
@@ -359,15 +349,9 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
             return null;
         }
 
-        if (!TryGetContainingTypes(type, out var containingTypes, out var nonPartialContainingType))
+        if (!TryGetContainingTypes(type, out var containingTypes, out _))
         {
-            return CreateDiagnosticModel(
-                type,
-                new DiagnosticModel(
-                    NestedTypeRequiresPartialContainingTypeDiagnostic,
-                    type.Locations.FirstOrDefault() ?? Location.None,
-                    type.Name,
-                    nonPartialContainingType));
+            return null;
         }
 
         var compilation = context.SemanticModel.Compilation;
@@ -704,26 +688,6 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
                 [.. globalOptions],
                 [.. diagnostics]);
     }
-
-    private static ParametersModel CreateDiagnosticModel(
-        INamedTypeSymbol type,
-        DiagnosticModel diagnostic) =>
-        new(type.ContainingNamespace.IsGlobalNamespace ? string.Empty : type.ContainingNamespace.ToDisplayString(),
-            type.Name,
-            type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
-            GetAccessibility(type.DeclaredAccessibility),
-            type.IsSealed,
-            type.IsRecord,
-            false,
-            false,
-            null,
-            false,
-            false,
-            [],
-            [],
-            [],
-            [],
-            [diagnostic]);
 
     private static void ValidateArgumentPositions(
         IReadOnlyList<(int Position, Location Location, string PropertyName)> positions,

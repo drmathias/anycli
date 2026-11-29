@@ -18,14 +18,14 @@ SPDX-License-Identifier: MIT
 
 ## Cause
 
-A parameter type is nested inside a type that is not declared `partial`. The source generator needs to emit a partial declaration of every containing type to add the parameter binding implementation.
+A parameter or global options type is nested inside a type that is not declared `partial`. The source generator needs to emit a partial declaration of every containing type to add the binding implementation.
 
 ## Resolution
 
 Declare every containing type as `partial`:
 
 ```csharp
-public partial class ArmCommand
+public partial class GreetCommand
 {
     public sealed partial record Parameters
     {

@@ -163,32 +163,6 @@ public class GeneratorDiagnosticTests
     }
 
     [Test]
-    public async Task ReportsNestedTypeWithNonPartialContainingType()
-    {
-        var result = RunGenerator(
-            """
-            using AnyCli.Parameters.Arguments;
-
-            public sealed class ArmCommand
-            {
-                public sealed partial record Parameters
-                {
-                    [Argument(0)]
-                    public string Name { get; set; } = "";
-                }
-            }
-            """);
-
-        var diagnostic = result.GeneratorDiagnostics.Single(diagnostic => diagnostic.Id == "ANYCLI027");
-
-        await Assert.That(diagnostic.Severity).IsEqualTo(DiagnosticSeverity.Error);
-        await Assert.That(diagnostic.GetMessage()).Contains("Parameters");
-        await Assert.That(diagnostic.GetMessage()).Contains("ArmCommand");
-        await Assert.That(diagnostic.GetMessage()).Contains("partial");
-        await Assert.That(result.GeneratedSourceCount).IsEqualTo(0);
-    }
-
-    [Test]
     public async Task ReportsInvalidParameterParser()
     {
         var result = RunGenerator(

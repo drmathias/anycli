@@ -35,12 +35,15 @@ public class DiagnosticHelpLinkTests
             "ANYCLI025",
             "ANYCLI026",
             "ANYCLI027",
+            "ANYCLI028",
+            "ANYCLI029",
         };
 
         var descriptors = new[]
         {
             typeof(CommandParametersGenerator),
             typeof(InterceptorUsageAnalyzer),
+            typeof(PartialTypeAnalyzer),
         }
         .SelectMany(type => type
             .GetFields(BindingFlags.NonPublic | BindingFlags.Static)
