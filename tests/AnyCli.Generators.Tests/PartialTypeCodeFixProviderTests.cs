@@ -68,6 +68,24 @@ public class PartialTypeCodeFixProviderTests
     }
 
     [Test]
+    public async Task MakesSealedRecordParameterTypePartial()
+    {
+        var text = await ApplyCodeFixAsync(
+            """
+            using AnyCli.Parameters.Arguments;
+
+            public sealed record ArmParameters
+            {
+                [Argument(0)]
+                public int Value { get; init; }
+            }
+            """,
+            "ANYCLI028");
+
+        await Assert.That(text).Contains("public sealed partial record ArmParameters");
+    }
+
+    [Test]
     public async Task MakesGlobalOptionsTypePartial()
     {
         var text = await ApplyCodeFixAsync(
