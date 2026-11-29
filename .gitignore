@@ -490,3 +490,6 @@ docs/obj/
 
 # Generated Docfx API metadata
 docs/api/
+
+# Benchmark .NET
+.bdn/
