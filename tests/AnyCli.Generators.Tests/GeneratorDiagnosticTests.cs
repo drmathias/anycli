@@ -130,6 +130,38 @@ public class GeneratorDiagnosticTests
     }
 
     [Test]
+    public async Task GeneratesNewModifierForDerivedParameterType()
+    {
+        var result = RunGenerator(
+            """
+            using AnyCli.Parameters.Arguments;
+
+            public partial class BaseParameters
+            {
+                [Argument(0)]
+                public string Name { get; set; } = "";
+            }
+
+            public sealed partial class DerivedParameters : BaseParameters
+            {
+            }
+            """);
+
+        var errors = result.OutputCompilation
+            .GetDiagnostics()
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .ToArray();
+        var derived = result.GeneratedSourceTexts
+            .Single(source => source.Contains("class DerivedParameters"));
+
+        await Assert.That(result.GeneratorDiagnostics.Length).IsEqualTo(0);
+        await Assert.That(result.GeneratedSourceCount).IsEqualTo(2);
+        await Assert.That(errors.Length).IsEqualTo(0);
+        await Assert.That(derived).Contains("public static new void Configure");
+        await Assert.That(derived).Contains("public static new ");
+    }
+
+    [Test]
     public async Task GeneratesNestedGlobalOptions()
     {
         var result = RunGenerator(

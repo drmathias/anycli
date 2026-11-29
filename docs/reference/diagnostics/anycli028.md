@@ -18,7 +18,7 @@ SPDX-License-Identifier: MIT
 
 ## Cause
 
-A command uses a parameter type that the source generator needs to extend, but the type is not declared `partial` and does not implement `ICommandParameters<T>` manually.
+A type that defines command parameters, or inherits them from a parameter base type, is not declared `partial` and does not implement `ICommandParameters<T>` manually.
 
 ## Resolution
 

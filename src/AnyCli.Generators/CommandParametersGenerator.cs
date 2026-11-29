@@ -361,6 +361,9 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
         }
 
         var globalOptionsBase = isGlobalOptions ? null : GetGlobalOptionsBase(type);
+        var hidesBaseBindings = isGlobalOptions
+            ? HasGeneratedGlobalOptionsBase(type)
+            : HasGeneratedParameterBase(type);
         var registrations = GetParameterParserRegistrations(
             compilation,
             cancellationToken);
@@ -683,6 +686,7 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
                 ImplementsGlobalOptionsInterface(type),
                 ImplementsParametersInterface(type),
                 containingTypes,
+                hidesBaseBindings,
                 [.. arguments.OrderBy(argument => argument.Position)],
                 [.. options],
                 [.. globalOptions],
@@ -1881,6 +1885,74 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
         return null;
     }
 
+    private static bool HasGeneratedParameterBase(INamedTypeSymbol type)
+    {
+        for (var current = type.BaseType;
+             current is not null && current.SpecialType != SpecialType.System_Object;
+             current = current.BaseType)
+        {
+            if (HasGlobalOptionsAttribute(current) ||
+                current.TypeKind != TypeKind.Class ||
+                current.IsStatic ||
+                current.IsAbstract ||
+                current.Arity > 0 ||
+                !IsPartialType(current))
+            {
+                continue;
+            }
+
+            if (HasParameterAttributes(current) || GetGlobalOptionsBase(current) is not null)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasGeneratedGlobalOptionsBase(INamedTypeSymbol type)
+    {
+        for (var current = type.BaseType;
+             current is not null && current.SpecialType != SpecialType.System_Object;
+             current = current.BaseType)
+        {
+            if (HasGlobalOptionsAttribute(current) &&
+                current.TypeKind == TypeKind.Class &&
+                !current.IsStatic &&
+                !current.IsAbstract &&
+                current.Arity == 0 &&
+                IsPartialType(current)) return true;
+        }
+
+        return false;
+    }
+
+    private static bool HasParameterAttributes(INamedTypeSymbol type)
+    {
+        for (var current = type;
+             current is not null && current.SpecialType != SpecialType.System_Object;
+             current = current.BaseType)
+        {
+            foreach (var property in current.GetMembers().OfType<IPropertySymbol>())
+            {
+                foreach (var attribute in property.GetAttributes())
+                {
+                    var name = attribute.AttributeClass?.ToDisplayString();
+                    if (name == ArgumentAttributeName ||
+                        name == OptionalArgumentAttributeName ||
+                        name == VariadicArgumentAttributeName ||
+                        name == OptionAttributeName ||
+                        name == RequiredOptionAttributeName)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
     private static bool IsDeclaredInTypeOrBase(
         INamedTypeSymbol baseType,
         INamedTypeSymbol containingType)
@@ -2003,7 +2075,9 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
 
         if (model.IsGlobalOptions)
         {
-            source.Append(indent).AppendLine("    public static void Configure(global::AnyCli.Parameters.Options.GlobalOptionBuilder options)");
+            source.Append(indent).Append("    public static ");
+            if (model.HidesBaseBindings) source.Append("new ");
+            source.AppendLine("void Configure(global::AnyCli.Parameters.Options.GlobalOptionBuilder options)");
             source.Append(indent).AppendLine("    {");
             EmitOptionConfiguration(source, indent, model.Options, "options", 0);
             source.Append(indent).AppendLine("    }");
@@ -2013,6 +2087,7 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
                 option.DefaultValueProviderKind == DefaultValueProviderKind.Async ||
                 option.ParsePlan.IsAsync);
             source.Append(indent).Append("    public static ");
+            if (model.HidesBaseBindings) source.Append("new ");
             if (hasGlobalAsyncWork)
             {
                 source.Append("async ");
@@ -2074,7 +2149,9 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
             return;
         }
 
-        source.Append(indent).AppendLine("    public static void Configure(global::AnyCli.Parameters.Binding.CommandParameterDefinitionBuilder parameters)");
+        source.Append(indent).Append("    public static ");
+        if (model.HidesBaseBindings) source.Append("new ");
+        source.AppendLine("void Configure(global::AnyCli.Parameters.Binding.CommandParameterDefinitionBuilder parameters)");
         source.Append(indent).AppendLine("    {");
         foreach (var argument in model.Arguments)
         {
@@ -2158,6 +2235,7 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
                 option.ParsePlan.IsAsync);
         source.Append(indent)
             .Append("    public static ");
+        if (model.HidesBaseBindings) source.Append("new ");
         if (hasAsyncWork)
         {
             source.Append("async ");
@@ -3053,6 +3131,7 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
             bool implementsGlobalOptionsInterface,
             bool implementsParametersInterface,
             IReadOnlyList<ContainingTypeModel> containingTypes,
+            bool hidesBaseBindings,
             IReadOnlyList<ArgumentModel> arguments,
             IReadOnlyList<OptionModel> options,
             IReadOnlyList<OptionModel> globalOptions,
@@ -3070,6 +3149,7 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
             ImplementsGlobalOptionsInterface = implementsGlobalOptionsInterface;
             ImplementsParametersInterface = implementsParametersInterface;
             ContainingTypes = containingTypes;
+            HidesBaseBindings = hidesBaseBindings;
             Arguments = arguments;
             Options = options;
             GlobalOptions = globalOptions;
@@ -3099,6 +3179,8 @@ public sealed class CommandParametersGenerator : IIncrementalGenerator
         public bool ImplementsParametersInterface { get; }
 
         public IReadOnlyList<ContainingTypeModel> ContainingTypes { get; }
+
+        public bool HidesBaseBindings { get; }
 
         public IReadOnlyList<ArgumentModel> Arguments { get; }
 

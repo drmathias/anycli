@@ -155,7 +155,7 @@ public class PartialTypeAnalyzerTests
     }
 
     [Test]
-    public async Task IgnoresNonPartialBaseParameterType()
+    public async Task ReportsNonPartialBaseParameterType()
     {
         var diagnostics = await RunAnalyzerAsync(
             """
@@ -178,7 +178,71 @@ public class PartialTypeAnalyzerTests
             }
             """);
 
-        await Assert.That(diagnostics.Length).IsEqualTo(0);
+        var diagnostic = diagnostics.Single(diagnostic => diagnostic.Id == "ANYCLI028");
+
+        await Assert.That(diagnostic.GetMessage()).Contains("BaseParameters");
+        await Assert.That(diagnostic.GetMessage()).Contains("partial");
+    }
+
+    [Test]
+    public async Task ReportsNonPartialUnusedParameterType()
+    {
+        var diagnostics = await RunAnalyzerAsync(
+            """
+            using AnyCli.Parameters.Arguments;
+
+            public record ArmParameters
+            {
+                [Argument(0)]
+                public int Value { get; init; }
+            }
+            """);
+
+        var diagnostic = diagnostics.Single(diagnostic => diagnostic.Id == "ANYCLI028");
+
+        await Assert.That(diagnostic.GetMessage()).Contains("ArmParameters");
+        await Assert.That(diagnostic.GetMessage()).Contains("partial");
+    }
+
+    [Test]
+    public async Task ReportsNonPartialAbstractParameterType()
+    {
+        var diagnostics = await RunAnalyzerAsync(
+            """
+            using AnyCli.Parameters.Arguments;
+
+            public abstract record BaseParameters
+            {
+                [Argument(0)]
+                public int Value { get; init; }
+            }
+            """);
+
+        var diagnostic = diagnostics.Single(diagnostic => diagnostic.Id == "ANYCLI028");
+
+        await Assert.That(diagnostic.GetMessage()).Contains("BaseParameters");
+        await Assert.That(diagnostic.GetMessage()).Contains("partial");
+    }
+
+    [Test]
+    public async Task ReportsNonPartialAbstractGlobalOptionsType()
+    {
+        var diagnostics = await RunAnalyzerAsync(
+            """
+            using AnyCli.Parameters.Options;
+
+            [GlobalOptions]
+            public abstract record AppOptions
+            {
+                [Option("--value")]
+                public int Value { get; init; }
+            }
+            """);
+
+        var diagnostic = diagnostics.Single(diagnostic => diagnostic.Id == "ANYCLI029");
+
+        await Assert.That(diagnostic.GetMessage()).Contains("AppOptions");
+        await Assert.That(diagnostic.GetMessage()).Contains("partial");
     }
 
     [Test]

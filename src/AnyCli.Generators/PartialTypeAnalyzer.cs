@@ -19,9 +19,13 @@ namespace AnyCli.Generators;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class PartialTypeAnalyzer : DiagnosticAnalyzer
 {
-    private const string CommandNamespace = "AnyCli.Commands.Execution";
     private const string BindingNamespace = "AnyCli.Parameters.Binding";
     private const string OptionsNamespace = "AnyCli.Parameters.Options";
+    private const string ArgumentAttributeName = "AnyCli.Parameters.Arguments.ArgumentAttribute";
+    private const string OptionalArgumentAttributeName = "AnyCli.Parameters.Arguments.OptionalArgumentAttribute";
+    private const string VariadicArgumentAttributeName = "AnyCli.Parameters.Arguments.VariadicArgumentAttribute";
+    private const string OptionAttributeName = "AnyCli.Parameters.Options.OptionAttribute";
+    private const string RequiredOptionAttributeName = "AnyCli.Parameters.Options.RequiredOptionAttribute";
     private const string GlobalOptionsAttributeName = "AnyCli.Parameters.Options.GlobalOptionsAttribute";
 
     private static readonly DiagnosticDescriptor NestedTypeRequiresPartialContainingTypeDiagnostic = new(
@@ -79,43 +83,17 @@ public sealed class PartialTypeAnalyzer : DiagnosticAnalyzer
         SymbolAnalysisContext context,
         ConcurrentDictionary<INamedTypeSymbol, byte> reported)
     {
-        if (context.Symbol is not INamedTypeSymbol type) return;
-
-        if (HasAttribute(type, GlobalOptionsAttributeName))
-        {
-            AnalyzeParameterType(
-                context,
-                type,
-                isGlobalOptions: true,
-                reported);
-        }
-
-        if (type.TypeKind != TypeKind.Class) return;
-
-        foreach (var parameterType in GetCommandParameterTypes(type))
-        {
-            AnalyzeParameterType(
-                context,
-                parameterType,
-                isGlobalOptions: false,
-                reported);
-        }
-    }
-
-    private static void AnalyzeParameterType(
-        SymbolAnalysisContext context,
-        INamedTypeSymbol type,
-        bool isGlobalOptions,
-        ConcurrentDictionary<INamedTypeSymbol, byte> reported)
-    {
-        if (type.TypeKind != TypeKind.Class ||
+        if (context.Symbol is not INamedTypeSymbol type ||
+            type.TypeKind != TypeKind.Class ||
             type.IsStatic ||
-            type.IsAbstract ||
             type.Arity > 0 ||
             !type.Locations.Any(location => location.IsInSource))
         {
             return;
         }
+
+        var isGlobalOptions = HasAttribute(type, GlobalOptionsAttributeName);
+        if (!isGlobalOptions && !NeedsGeneratedParameters(type)) return;
 
         if (isGlobalOptions)
         {
@@ -151,15 +129,42 @@ public sealed class PartialTypeAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    private static IEnumerable<INamedTypeSymbol> GetCommandParameterTypes(INamedTypeSymbol commandType)
+    private static bool NeedsGeneratedParameters(INamedTypeSymbol type) =>
+        HasParameterAttributes(type) || InheritsGlobalOptions(type);
+
+    private static bool HasParameterAttributes(INamedTypeSymbol type)
     {
-        foreach (var @interface in commandType.AllInterfaces)
+        for (var current = type;
+             current is not null && current.SpecialType != SpecialType.System_Object;
+             current = current.BaseType)
         {
-            if (@interface.ContainingNamespace.ToDisplayString() != CommandNamespace) continue;
-            if (@interface.Name is not ("ICommand" or "IAsyncCommand")) continue;
-            if (@interface.Arity is not (1 or 2)) continue;
-            if (@interface.TypeArguments[0] is INamedTypeSymbol parameters) yield return parameters;
+            foreach (var property in current.GetMembers().OfType<IPropertySymbol>())
+            {
+                foreach (var attribute in property.GetAttributes())
+                {
+                    var name = attribute.AttributeClass?.ToDisplayString();
+                    if (name == ArgumentAttributeName ||
+                        name == OptionalArgumentAttributeName ||
+                        name == VariadicArgumentAttributeName ||
+                        name == OptionAttributeName ||
+                        name == RequiredOptionAttributeName) return true;
+                }
+            }
         }
+
+        return false;
+    }
+
+    private static bool InheritsGlobalOptions(INamedTypeSymbol type)
+    {
+        for (var current = type.BaseType;
+             current is not null && current.SpecialType != SpecialType.System_Object;
+             current = current.BaseType)
+        {
+            if (HasAttribute(current, GlobalOptionsAttributeName)) return true;
+        }
+
+        return false;
     }
 
     private static bool HasAttribute(INamedTypeSymbol type, string attributeName) =>

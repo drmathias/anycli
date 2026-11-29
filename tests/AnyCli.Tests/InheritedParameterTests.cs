@@ -106,7 +106,7 @@ public class InheritedParameterTests
     }
 }
 
-public class InheritedBaseParameters
+public partial class InheritedBaseParameters
 {
     [Argument(0)]
     public string Name { get; set; } = "";
@@ -125,7 +125,7 @@ public sealed partial class InheritedParameters : InheritedBaseParameters
 {
 }
 
-public class OverriddenInheritedBaseParameters
+public partial class OverriddenInheritedBaseParameters
 {
     [Argument(0)]
     public virtual string Name { get; set; } = "";

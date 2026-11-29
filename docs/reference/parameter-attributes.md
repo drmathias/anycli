@@ -19,7 +19,7 @@ This page describes how parameter attributes are declared and how their values a
 | `[RequiredOption(name, aliases...)]` | Named option that must be supplied | One |
 | `[GlobalOptions]` | Marks a type as global options | Not applicable |
 
-Parameter types must be declared `partial` and be either a `class` or class-based `record`. They can be top-level or nested. When a parameter type is nested, every containing type must also be declared `partial` so the generator can add the binding implementation.
+Parameter types, including base parameter types that declare inherited arguments or options, must be declared `partial` and be either a `class` or class-based `record`. They can be top-level or nested. When a parameter type is nested, every containing type must also be declared `partial` so the generator can add the binding implementation.
 
 ## Argument positions
 
