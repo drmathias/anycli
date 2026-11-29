@@ -14,7 +14,7 @@ SPDX-License-Identifier: MIT
 | Diagnostic type | Analyzer |
 | Enabled by default | Yes |
 | Default severity | Error |
-| Code fix available | No |
+| Code fix available | Yes |
 
 ## Cause
 

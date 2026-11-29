@@ -16,7 +16,7 @@ SPDX-License-Identifier: MIT
     <Nullable>enable</Nullable>
     <IsAotCompatible>true</IsAotCompatible>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackAnyCliGenerator</TargetsForTfmSpecificContentInPackage>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackAnyCliAnalyzers</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
 
   <ItemGroup>
@@ -26,15 +26,24 @@ SPDX-License-Identifier: MIT
                       PrivateAssets="all" />
   </ItemGroup>
 
-  <Target Name="PackAnyCliGenerator" Condition="'$(TargetFramework)' == 'net10.0'">
+  <Target Name="PackAnyCliAnalyzers" Condition="'$(TargetFramework)' == 'net10.0'">
     <MSBuild Projects="..\AnyCli.Generators\AnyCli.Generators.csproj"
-             Targets="GetTargetPath"
+             Targets="Build;GetTargetPath"
              Properties="Configuration=$(Configuration)"
              RemoveProperties="TargetFramework;TargetFrameworks">
-      <Output TaskParameter="TargetOutputs" ItemName="AnyCliGeneratorOutput" />
+      <Output TaskParameter="TargetOutputs" ItemName="AnyCliAnalyzerOutput" />
     </MSBuild>
+    <MSBuild Projects="..\AnyCli.CodeFixes\AnyCli.CodeFixes.csproj"
+             Targets="Build;GetTargetPath"
+             Properties="Configuration=$(Configuration)"
+             RemoveProperties="TargetFramework;TargetFrameworks">
+      <Output TaskParameter="TargetOutputs" ItemName="AnyCliAnalyzerOutput" />
+    </MSBuild>
+    <RemoveDuplicates Inputs="@(AnyCliAnalyzerOutput)">
+      <Output TaskParameter="Filtered" ItemName="AnyCliAnalyzerFiles" />
+    </RemoveDuplicates>
     <ItemGroup>
-      <TfmSpecificPackageFile Include="@(AnyCliGeneratorOutput)">
+      <TfmSpecificPackageFile Include="@(AnyCliAnalyzerFiles)">
         <PackagePath>analyzers/dotnet/cs</PackagePath>
       </TfmSpecificPackageFile>
     </ItemGroup>
