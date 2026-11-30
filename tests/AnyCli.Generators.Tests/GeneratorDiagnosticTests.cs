@@ -69,7 +69,7 @@ public class GeneratorDiagnosticTests
             """
             using AnyCli.Parameters.Arguments;
 
-            public partial class ArmCommand
+            public partial class MyCommand
             {
                 public sealed partial record Parameters
                 {
@@ -88,10 +88,10 @@ public class GeneratorDiagnosticTests
         await Assert.That(result.GeneratorDiagnostics.Length).IsEqualTo(0);
         await Assert.That(result.GeneratedSourceCount).IsEqualTo(1);
         await Assert.That(errors.Length).IsEqualTo(0);
-        await Assert.That(generated).Contains("public partial class ArmCommand");
+        await Assert.That(generated).Contains("public partial class MyCommand");
         await Assert.That(generated).Contains("public sealed partial record Parameters");
         await Assert.That(generated).Contains(
-            "ICommandParameters<global::ArmCommand.Parameters>");
+            "ICommandParameters<global::MyCommand.Parameters>");
     }
 
     [Test]
@@ -103,7 +103,7 @@ public class GeneratorDiagnosticTests
 
             public partial class Outer
             {
-                public partial record ArmCommand<T>(T Value)
+                public partial record MyCommand<T>(T Value)
                 {
                     public sealed partial record Parameters
                     {
@@ -124,9 +124,9 @@ public class GeneratorDiagnosticTests
         await Assert.That(result.GeneratedSourceCount).IsEqualTo(1);
         await Assert.That(errors.Length).IsEqualTo(0);
         await Assert.That(generated).Contains("public partial class Outer");
-        await Assert.That(generated).Contains("public partial record ArmCommand<T>");
+        await Assert.That(generated).Contains("public partial record MyCommand<T>");
         await Assert.That(generated).Contains(
-            "ICommandParameters<global::Outer.ArmCommand<T>.Parameters>");
+            "ICommandParameters<global::Outer.MyCommand<T>.Parameters>");
     }
 
     [Test]
@@ -1013,6 +1013,263 @@ public class GeneratorDiagnosticTests
     }
 
     [Test]
+    public async Task GeneratesEmptyParametersInheritingEmptyGlobalOptions()
+    {
+        var result = RunGenerator(
+            """
+            using AnyCli.Parameters.Options;
+
+            [GlobalOptions]
+            public abstract partial record AppOptions
+            {
+            }
+
+            public sealed partial record Parameters : AppOptions
+            {
+            }
+            """);
+
+        var errors = result.OutputCompilation
+            .GetDiagnostics()
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .ToArray();
+        var generated = result.GeneratedSourceTexts
+            .Single(source => source.Contains("partial record Parameters"));
+
+        await Assert.That(result.GeneratorDiagnostics.Length).IsEqualTo(0);
+        await Assert.That(errors.Length).IsEqualTo(0);
+        await Assert.That(result.GeneratedSourceCount).IsEqualTo(2);
+        await Assert.That(generated).Contains("ICommandParameters<global::Parameters>");
+        await Assert.That(generated).Contains("public static void Configure");
+        await Assert.That(generated).Contains("BindAsync(");
+    }
+
+    [Test]
+    public async Task GeneratesNestedEmptyParametersInheritingAbstractGlobalOptionsWithOption()
+    {
+        var result = RunGenerator(
+            """
+            using System.Threading;
+            using System.Threading.Tasks;
+            using AnyCli.Commands.Execution;
+            using AnyCli.Help;
+            using AnyCli.Parameters.Options;
+
+            [GlobalOptions]
+            public abstract partial record AppOptions
+            {
+                [Option("--log-level")]
+                [HelpDescription("Configure the log level")]
+                public LogVerbosityLevel LogLevel { get; init; } = LogVerbosityLevel.Info;
+            }
+
+            public enum LogVerbosityLevel
+            {
+                Info,
+                Debug,
+            }
+
+            public enum ExitCode
+            {
+                Success,
+            }
+
+            public sealed partial class MyCommand()
+                : IAsyncCommand<MyCommand.Parameters, ExitCode>
+            {
+                public sealed partial record Parameters : AppOptions;
+
+                public Task<ExitCode> ExecuteAsync(
+                    CommandContext context,
+                    Parameters parameters,
+                    CancellationToken cancellationToken) =>
+                    Task.FromResult(ExitCode.Success);
+            }
+            """);
+
+        var errors = result.OutputCompilation
+            .GetDiagnostics()
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .ToArray();
+        var generated = result.GeneratedSourceTexts
+            .Single(source => source.Contains("partial record Parameters"));
+
+        await Assert.That(result.GeneratorDiagnostics.Length).IsEqualTo(0);
+        await Assert.That(errors.Length).IsEqualTo(0);
+        await Assert.That(result.GeneratedSourceCount).IsEqualTo(2);
+        await Assert.That(generated).Contains("ICommandParameters<global::MyCommand.Parameters>");
+        await Assert.That(generated).Contains("globalOptionValues.TryGetValue(\"--log-level\"");
+    }
+
+    [Test]
+    public async Task GeneratesParametersInheritingGlobalOptionsFromMetadata()
+    {
+        var baseReference = CompileToMetadataReference(
+            """
+            using AnyCli.Help;
+            using AnyCli.Parameters.Options;
+
+            namespace MyCli;
+
+            [GlobalOptions]
+            public abstract partial record AppOptions
+            {
+                [Option("--log-level")]
+                [HelpDescription("Configure the log level")]
+                public LogVerbosityLevel LogLevel { get; init; } = LogVerbosityLevel.Info;
+            }
+
+            public enum LogVerbosityLevel
+            {
+                Info,
+                Debug,
+            }
+            """);
+
+        var result = RunGenerator(
+            """
+            using MyCli;
+
+            public sealed partial record Parameters : AppOptions;
+            """,
+            baseReference);
+
+        var errors = result.OutputCompilation
+            .GetDiagnostics()
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .ToArray();
+        var generated = result.GeneratedSourceTexts
+            .Single(source => source.Contains("partial record Parameters"));
+
+        await Assert.That(result.GeneratorDiagnostics.Length).IsEqualTo(0);
+        await Assert.That(errors.Length).IsEqualTo(0);
+        await Assert.That(generated).Contains("ICommandParameters<global::Parameters>");
+        await Assert.That(generated).Contains("globalOptionValues.TryGetValue(\"--log-level\"");
+    }
+
+    [Test]
+    public async Task GeneratesParametersCombiningOwnAndInheritedParametersFromMetadata()
+    {
+        var baseReference = CompileToMetadataReference(
+            """
+            using AnyCli.Help;
+            using AnyCli.Parameters.Options;
+
+            namespace MyCli;
+
+            [GlobalOptions]
+            public abstract partial record AppOptions
+            {
+                [Option("--log-level")]
+                [HelpDescription("Configure the log level")]
+                public LogVerbosityLevel LogLevel { get; init; } = LogVerbosityLevel.Info;
+            }
+
+            public enum LogVerbosityLevel
+            {
+                Info,
+                Debug,
+            }
+            """);
+
+        var result = RunGenerator(
+            """
+            using AnyCli.Parameters.Arguments;
+            using AnyCli.Parameters.Options;
+
+            using MyCli;
+
+            public sealed partial record Parameters : AppOptions
+            {
+                [Argument(0)]
+                public string Name { get; set; } = "";
+
+                [Option("--verbose")]
+                public bool Verbose { get; set; }
+            }
+            """,
+            baseReference);
+
+        var errors = result.OutputCompilation
+            .GetDiagnostics()
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .ToArray();
+        var generated = result.GeneratedSourceTexts
+            .Single(source => source.Contains("partial record Parameters"));
+
+        await Assert.That(result.GeneratorDiagnostics.Length).IsEqualTo(0);
+        await Assert.That(errors.Length).IsEqualTo(0);
+        await Assert.That(generated).Contains("ICommandParameters<global::Parameters>");
+        await Assert.That(generated).Contains("Arguments.Add<string>(\"name\")");
+        await Assert.That(generated).Contains("Options.AddFlag(\"--verbose\")");
+        await Assert.That(generated).Contains("globalOptionValues.TryGetValue(\"--log-level\"");
+    }
+
+    [Test]
+    public async Task GeneratesParametersInheritingOptionFromGlobalOptionsBaseChain()
+    {
+        var result = RunGenerator(
+            """
+            using AnyCli.Parameters.Options;
+
+            public abstract partial record CommonOptions
+            {
+                [Option("--log-level")]
+                public string LogLevel { get; init; } = "information";
+            }
+
+            [GlobalOptions]
+            public abstract partial record AppOptions : CommonOptions
+            {
+            }
+
+            public sealed partial record Parameters : AppOptions;
+            """);
+
+        var errors = result.OutputCompilation
+            .GetDiagnostics()
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .ToArray();
+        var generated = result.GeneratedSourceTexts
+            .Single(source => source.Contains("partial record Parameters"));
+
+        await Assert.That(result.GeneratorDiagnostics.Length).IsEqualTo(0);
+        await Assert.That(errors.Length).IsEqualTo(0);
+        await Assert.That(generated).Contains("ICommandParameters<global::Parameters>");
+        await Assert.That(generated).Contains("globalOptionValues.TryGetValue(\"--log-level\"");
+    }
+
+    [Test]
+    public async Task GeneratesParametersInheritingAbstractClassGlobalOptionsWithOption()
+    {
+        var result = RunGenerator(
+            """
+            using AnyCli.Parameters.Options;
+
+            [GlobalOptions]
+            public abstract partial class AppOptions
+            {
+                [Option("--log-level")]
+                public string LogLevel { get; init; } = "information";
+            }
+
+            public sealed partial class Parameters : AppOptions;
+            """);
+
+        var errors = result.OutputCompilation
+            .GetDiagnostics()
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .ToArray();
+        var generated = result.GeneratedSourceTexts
+            .Single(source => source.Contains("partial class Parameters"));
+
+        await Assert.That(result.GeneratorDiagnostics.Length).IsEqualTo(0);
+        await Assert.That(errors.Length).IsEqualTo(0);
+        await Assert.That(generated).Contains("ICommandParameters<global::Parameters>");
+        await Assert.That(generated).Contains("globalOptionValues.TryGetValue(\"--log-level\"");
+    }
+
+    [Test]
     public async Task GeneratesGlobalOptionsWithoutProperties()
     {
         var result = RunGenerator(
@@ -1481,13 +1738,15 @@ public class GeneratorDiagnosticTests
             "DefaultValueProviderResolver.Resolve<global::NameProvider>(services)");
     }
 
-    private static GeneratorResult RunGenerator(string source)
+    private static GeneratorResult RunGenerator(
+        string source,
+        params MetadataReference[] additionalReferences)
     {
         var syntaxTree = CSharpSyntaxTree.ParseText(source);
         var compilation = CSharpCompilation.Create(
             "GeneratorTests",
             [syntaxTree],
-            References,
+            References.AddRange(additionalReferences),
             new CSharpCompilationOptions(
                 OutputKind.DynamicallyLinkedLibrary,
                 nullableContextOptions: NullableContextOptions.Enable));
@@ -1510,6 +1769,27 @@ public class GeneratorDiagnosticTests
             generatorDiagnostics,
             generatedSources.Length,
             generatedSourceTexts);
+    }
+
+    private static MetadataReference CompileToMetadataReference(string source)
+    {
+        var syntaxTree = CSharpSyntaxTree.ParseText(source);
+        var compilation = CSharpCompilation.Create(
+            "GeneratorTests.Base",
+            [syntaxTree],
+            References,
+            new CSharpCompilationOptions(
+                OutputKind.DynamicallyLinkedLibrary,
+                nullableContextOptions: NullableContextOptions.Enable));
+        using var stream = new MemoryStream();
+        var emitResult = compilation.Emit(stream);
+        if (!emitResult.Success)
+        {
+            throw new InvalidOperationException(
+                string.Join(Environment.NewLine, emitResult.Diagnostics));
+        }
+
+        return MetadataReference.CreateFromImage(stream.ToArray());
     }
 
     private static ImmutableArray<MetadataReference> CreateReferences()

@@ -354,6 +354,7 @@ public sealed partial class CommandParametersGenerator
                arguments.Count == 0 &&
                options.Count == 0 &&
                globalOptions.Count == 0 &&
+               globalOptionsBase is null &&
                diagnostics.Count == 0
             ? null
             : new ParametersModel(
