@@ -53,12 +53,12 @@ export default {
         activePath: '/api/'
       });
 
-      // addNavLink(menu, {
-      //   key: 'changelog',
-      //   text: 'Changelog',
-      //   href: 'changelog.html',
-      //   activePath: '/changelog'
-      // });
+      addNavLink(menu, {
+        key: 'changelog',
+        text: 'Changelog',
+        href: 'changelog.html',
+        activePath: '/changelog'
+      });
     };
 
     new MutationObserver(addNavLinks).observe(
