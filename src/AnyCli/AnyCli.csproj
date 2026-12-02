@@ -12,6 +12,7 @@ SPDX-License-Identifier: MIT
     <Description>A source-generated, AOT-friendly command-line framework for .NET</Description>
     <PackageTags>cli;command-line;parser;source-generator;aot;roslyn;dependency-injection</PackageTags>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <Features Condition="'$(TargetFramework)' == 'net11.0'">$(Features);runtime-async=on</Features>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsAotCompatible>true</IsAotCompatible>
