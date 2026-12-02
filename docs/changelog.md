@@ -12,6 +12,11 @@ SPDX-License-Identifier: MIT
 
 All notable changes to AnyCli are documented here. Only stable releases are listed.
 
+## v1.0.1
+**02 December 2026**
+
+- Enabled runtime async when targeting .NET 11
+
 ## v1.0.0
 **01 December 2026**
 
