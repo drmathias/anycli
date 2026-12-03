@@ -30,21 +30,34 @@ var frameworkNames = new Dictionary<string, string>(StringComparer.Ordinal)
     ["XenoAtomCommandLine"] = "XenoAtom.CommandLine",
 };
 
-var readme = File.ReadAllText(readmePath);
 const string startMarker = "<!-- benchmarks:start -->";
 const string endMarker = "<!-- benchmarks:end -->";
 
-var startIndex = readme.IndexOf(startMarker, StringComparison.Ordinal);
-var endIndex = readme.IndexOf(endMarker, StringComparison.Ordinal);
-if (startIndex < 0 || endIndex < startIndex)
-{
-    throw new InvalidOperationException("README benchmark markers were not found.");
-}
+var section = BuildSection();
+UpdateBenchmarkSection(readmePath, section);
 
-startIndex += startMarker.Length;
-var replacement = $"\n{BuildSection()}\n";
-readme = string.Concat(readme.AsSpan(0, startIndex), replacement, readme.AsSpan(endIndex));
-File.WriteAllText(readmePath, readme, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+var benchmarksDocPath = Path.Combine(
+    repoRoot,
+    "docs",
+    "comparison",
+    "benchmarks.md");
+if (File.Exists(benchmarksDocPath)) UpdateBenchmarkSection(benchmarksDocPath, section);
+
+void UpdateBenchmarkSection(string path, string replacementSection)
+{
+    var content = File.ReadAllText(path);
+    var startIndex = content.IndexOf(startMarker, StringComparison.Ordinal);
+    var endIndex = content.IndexOf(endMarker, StringComparison.Ordinal);
+    if (startIndex < 0 || endIndex < startIndex)
+    {
+        throw new InvalidOperationException($"Benchmark markers were not found in '{path}'.");
+    }
+
+    startIndex += startMarker.Length;
+    var replacement = $"\n{replacementSection}\n";
+    content = string.Concat(content.AsSpan(0, startIndex), replacement, content.AsSpan(endIndex));
+    File.WriteAllText(path, content, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+}
 
 string BuildSection()
 {

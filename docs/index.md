@@ -43,11 +43,40 @@ Add the Spectre.Console adaptor when you want rich rendering:
 dotnet add package AnyCli.SpectreConsole
 ```
 
+### Minimal Example
+
+```csharp
+using AnyCli.Commands.Execution;
+using AnyCli.Commands.Registration;
+using AnyCli.Parameters.Arguments;
+
+var app = ConsoleAppBuilder.Create()
+    .WithName("demo")
+    .ConfigureCommands(commands => commands
+        .AddCommand<GreetCommand, GreetParameters>("greet"))
+    .Build();
+
+return await app.RunAsync(args);
+
+public sealed partial record GreetParameters
+{
+    [Argument(0)]
+    public required string Name { get; init; }
+}
+
+public sealed class GreetCommand : ICommand<GreetParameters>
+{
+    public int Execute(CommandContext context, GreetParameters parameters)
+    {
+        context.Console.Output.WriteLine($"Hello, {parameters.Name}!");
+        return 0;
+    }
+}
+```
+
 ## Why use AnyCLI?
 
 AnyCLI is built around a deliberate balance between performance and utility. Common operations stay small and predictable, while help, errors, parameter binding, localization, and output rendering are available out the box.
-
-It was created because the other available packages were either too verbose, too opinionated, or simply lacking in features.
 
 With AnyCLI, every major behavior is extensible. The help renderer, error handler, message provider, console writer, parameter parsers, interceptors, and service resolution can be replaced to fit the application.
 
@@ -130,3 +159,5 @@ The optional Spectre.Console adaptor adds rich output, tables, panels, markup, a
 ## Next
 
 - [Getting Started](getting-started/your-first-cli-app.md)
+- [Comparison with other CLI frameworks](comparison/other-cli-frameworks.md)
+- [Benchmarks](comparison/benchmarks.md)

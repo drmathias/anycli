@@ -123,3 +123,10 @@
       href: explanation/order-of-execution.md
     - name: Understanding Help and Error Handling
       href: explanation/understanding-help-and-errors.md
+- name: Comparison
+  expanded: true
+  items:
+    - name: Other CLI Frameworks
+      href: comparison/other-cli-frameworks.md
+    - name: Benchmarks
+      href: comparison/benchmarks.md
