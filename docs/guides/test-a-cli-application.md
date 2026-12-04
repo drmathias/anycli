@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 # Test a CLI application
 
-It is preferrable to test the whole `ConsoleApp`, not just the command class. That exercises parsing, dependency injection, help and error handling, and the process exit code.
+It is preferable to test the whole `ConsoleApp`, not just the command class. That exercises parsing, dependency injection, help and error handling, and the process exit code.
 
 The examples use TUnit. Replace the attributes and assertions with your test framework's equivalents if needed.
 
@@ -17,7 +17,9 @@ This example builds on the app from [Dependency Injection](../getting-started/de
 ```csharp
 public static class TodoApp
 {
-    public static ConsoleApp Create(ITodoStore store)
+    public static ConsoleApp Create(
+        ITodoStore store,
+        SpectreConsoleOptions? spectreOptions = null)
     {
         var services = new ServiceCollection();
         services.AddSingleton<ITodoStore>(store);
@@ -27,14 +29,21 @@ public static class TodoApp
 
         var provider = services.BuildServiceProvider();
 
-        return ConsoleAppBuilder.Create()
+        var builder = ConsoleAppBuilder.Create()
             .UseServiceProvider(provider)
             .WithName("todo")
             .ConfigureHelp(help => help
                 .UseSpectreHelpRenderer())
             .ConfigureErrorHandling(errors => errors
                 .UseSpectreErrorWriter()
-                .UseExitCode(TodoExitCode.CommandLineError))
+                .UseExitCode(TodoExitCode.CommandLineError));
+
+        if (spectreOptions is not null)
+        {
+            builder = builder.ConfigureSpectreConsole(spectreOptions);
+        }
+
+        return builder
             .ConfigureCommands<TodoExitCode>(commands => commands
                 .AddAsyncCommand<ListCommand, ListParameters>("list", "List all tasks")
                 .AddAsyncCommand<AddCommand, AddParameters>("add", "Add a task")
@@ -44,18 +53,28 @@ public static class TodoApp
 }
 ```
 
-Production passes the JSON store for the current user; tests pass a fake:
+Production passes the JSON store for the current user and keeps Spectre detection enabled:
 
 ```csharp
 var app = TodoApp.Create(new JsonTodoStore(JsonTodoStore.DataPath));
 ```
 
+Tests pass a fake and use deterministic Spectre settings:
+
 ```csharp
 var store = new InMemoryTodoStore();
-var app = TodoApp.Create(store);
+var app = TodoApp.Create(store, SpectreConsoleOptions.ForTesting);
 ```
 
 Add other dependencies as parameters as the application grows.
+
+## Configure Spectre.Console for tests
+
+Spectre.Console detects ANSI, color-system, and interaction support by default. Detection can depend on the environment running the tests.
+
+`SpectreConsoleOptions.ForTesting` forces ANSI output, the standard color system, and non-interactive mode. 
+
+Use it whenever a test asserts styled or ANSI output. For ordinary behavioural tests, assert visible text rather than exact escape sequences.
 
 ## Create a fake store
 
@@ -118,7 +137,7 @@ public static class AppRunner
 [Test]
 public async Task Done_WithUnknownId_ReturnsTaskNotFound()
 {
-    var app = TodoApp.Create(new InMemoryTodoStore());
+    var app = TodoApp.Create(new InMemoryTodoStore(), SpectreConsoleOptions.ForTesting);
 
     var result = await AppRunner.RunAsync(app, "done", "99");
 
@@ -135,7 +154,7 @@ Use the same pattern for command-line errors:
 [Test]
 public async Task Add_WithoutTitle_ReturnsCommandLineError()
 {
-    var app = TodoApp.Create(new InMemoryTodoStore());
+    var app = TodoApp.Create(new InMemoryTodoStore(), SpectreConsoleOptions.ForTesting);
 
     var result = await AppRunner.RunAsync(app, "add");
 
@@ -154,7 +173,7 @@ Use the fake store above, or another fake that records saved tasks. Inspect it t
 public async Task Add_PersistsTask()
 {
     var store = new InMemoryTodoStore();
-    var app = TodoApp.Create(store);
+    var app = TodoApp.Create(store, SpectreConsoleOptions.ForTesting);
 
     var result = await AppRunner.RunAsync(
         app,
@@ -178,7 +197,7 @@ For commands that read input, pass a `StringReader` as the `TextConsole` input i
 - Keep the factory as the single composition point; vary dependencies and console streams instead of changing the app composition in tests.
 - Assert exit codes as well as output.
 - Prefer assertions on visible text over exact ANSI sequences.
-- For deterministic ANSI assertions, configure the app with `.ConfigureSpectreConsole(SpectreConsoleOptions.ForTesting)`.
+- Use `ConfigureSpectreConsole(SpectreConsoleOptions.ForTesting)` for deterministic ANSI output.
 - Test interceptors through the application so their ordering and short-circuit behavior are exercised.
 
 ## Related
