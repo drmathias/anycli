@@ -24,7 +24,7 @@ public sealed record SpectreConsoleOptions
     /// <summary>
     /// Gets the interaction mode.
     /// </summary>
-    public InteractionSupport Interactive { get; init; } = InteractionSupport.No;
+    public InteractionSupport Interactive { get; init; } = InteractionSupport.Detect;
 
     /// <summary>
     /// Gets options that force deterministic ANSI output for tests.

@@ -15,4 +15,7 @@ public sealed record ApplicationInfo(
     string AppName,
     IReadOnlyList<OptionInfo> GlobalOptions,
     IReadOnlyList<FrameworkOptionInfo> FrameworkOptions,
-    IReadOnlyList<CommandInfo> Commands);
+    IReadOnlyList<CommandInfo> Commands)
+{
+    internal ApplicationFeatures Features { get; init; } = ApplicationFeatures.Empty;
+}

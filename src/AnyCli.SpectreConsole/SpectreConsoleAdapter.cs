@@ -2,7 +2,10 @@
 //
 // SPDX-License-Identifier: MIT
 
+using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
+
+using AnyCli.Commands.Metadata;
 
 using Spectre.Console;
 
@@ -13,9 +16,18 @@ namespace AnyCli.SpectreConsole;
 /// </summary>
 public static class SpectreConsoleAdapter
 {
-    private static readonly ConditionalWeakTable<CommandContext, IAnsiConsoleWriter> CommandContextConsoles = [];
-    private static readonly ConditionalWeakTable<CommandErrorContext, IAnsiConsoleErrorWriter> CommandErrorContextConsoles = [];
-    private static readonly ConditionalWeakTable<HelpContext, IAnsiConsoleWriter> HelpContextConsoles = [];
+    private static readonly ConditionalWeakTable<
+        IConsoleWriter,
+        ConcurrentDictionary<SpectreConsoleOptions, IAnsiConsoleWriter>> ConsoleWriters = [];
+    private static readonly ConditionalWeakTable<
+        IOutputWriter,
+        ConcurrentDictionary<SpectreConsoleOptions, IAnsiConsoleErrorWriter>> ErrorWriters = [];
+    private static readonly ConditionalWeakTable<
+        IOutputWriter,
+        ConcurrentDictionary<SpectreConsoleOptions, IAnsiConsole>> OutputConsoles = [];
+    private static readonly ConditionalWeakTable<
+        IOutputWriter,
+        ConcurrentDictionary<SpectreConsoleOptions, IAnsiConsole>> ErrorConsoles = [];
 
     /// <summary>
     /// Creates an ANSI console that writes to the specified output writer.
@@ -45,71 +57,92 @@ public static class SpectreConsoleAdapter
         });
     }
 
-    /// <summary>
-    /// Creates an ANSI console that writes to the standard output of a console.
-    /// </summary>
-    /// <param name="console">The console.</param>
-    /// <param name="options">The console options, or <see langword="null"/> to use defaults.</param>
-    /// <returns>A new <see cref="IAnsiConsole"/>.</returns>
-    /// <exception cref="ArgumentNullException">
-    /// <paramref name="console"/> is <see langword="null"/>.
-    /// </exception>
-    public static IAnsiConsole Create(IConsole console, SpectreConsoleOptions? options = null)
-    {
-        ArgumentNullException.ThrowIfNull(console);
-        return Create(console.Output, options);
-    }
-
-    /// <summary>
-    /// Creates an ANSI console that writes to the standard error of a console.
-    /// </summary>
-    /// <param name="console">The console.</param>
-    /// <param name="options">The console options, or <see langword="null"/> to use defaults.</param>
-    /// <returns>A new <see cref="IAnsiConsole"/>.</returns>
-    /// <exception cref="ArgumentNullException">
-    /// <paramref name="console"/> is <see langword="null"/>.
-    /// </exception>
-    public static IAnsiConsole CreateError(IConsole console, SpectreConsoleOptions? options = null)
-    {
-        ArgumentNullException.ThrowIfNull(console);
-        return Create(console.Error, options);
-    }
-
     extension(CommandContext context)
     {
         /// <summary>
-        /// Gets the cached ANSI consoles for the command's standard output and error.
+        /// Gets the ANSI consoles for the command's standard output and error.
         /// </summary>
         /// <remarks>
-        /// The consoles are created once for the command context and reused on later accesses.
+        /// The console instances and writer wrapper are shared by the underlying writers and
+        /// configured application options.
         /// </remarks>
-        public IAnsiConsoleWriter AnsiConsole => CommandContextConsoles.GetValue(context, static commandContext => CreateConsoles(commandContext.Console));
+        public IAnsiConsoleWriter AnsiConsole =>
+            GetConsoleWriter(context.Console, context.Application);
     }
 
     extension(HelpContext context)
     {
         /// <summary>
-        /// Gets the cached ANSI consoles for the help context's standard output and error.
+        /// Gets the ANSI consoles for the help context's standard output and error.
         /// </summary>
         /// <remarks>
-        /// The consoles are created once for the help context and reused on later accesses.
+        /// The console instances and writer wrapper are shared by the underlying writers and
+        /// configured application options.
         /// </remarks>
-        public IAnsiConsoleWriter AnsiConsole => HelpContextConsoles.GetValue(context, static helpContext => CreateConsoles(helpContext.Console));
+        public IAnsiConsoleWriter AnsiConsole =>
+            GetConsoleWriter(context.Console, context.Application);
     }
 
     extension(CommandErrorContext context)
     {
         /// <summary>
-        /// Gets the cached ANSI console for the error context's standard error.
+        /// Gets the ANSI console for the error context's standard error.
         /// </summary>
         /// <remarks>
-        /// The console is created once for the context and reused on later accesses.
+        /// The console instance and writer wrapper are shared by the underlying writer and
+        /// configured application options.
         /// </remarks>
-        public IAnsiConsoleErrorWriter AnsiConsole => CommandErrorContextConsoles.GetValue(
-            context,
-            static errorContext => new AnsiConsoleErrorWriter(
-                Create(errorContext.Console.Error)));
+        public IAnsiConsoleErrorWriter AnsiConsole =>
+            GetErrorWriter(context.Console.Error, context.Application);
     }
 
-    private static AnsiConsoleWriter CreateConsoles(IConsoleWriter console) => new(Create(console.Output), Create(console.Error));
+    private static IAnsiConsoleWriter GetConsoleWriter(
+        IConsoleWriter console,
+        ApplicationInfo application)
+    {
+        var options = GetOptions(application);
+
+        return ConsoleWriters
+            .GetValue(console, static _ => new())
+            .GetOrAdd(
+                options,
+                static (consoleOptions, consoleWriter) => new AnsiConsoleWriter(
+                    GetOutputConsole(consoleWriter.Output, consoleOptions),
+                    GetErrorConsole(consoleWriter.Error, consoleOptions)),
+                console);
+    }
+
+    private static IAnsiConsoleErrorWriter GetErrorWriter(
+        IOutputWriter errorWriter,
+        ApplicationInfo application)
+    {
+        var options = GetOptions(application);
+
+        return ErrorWriters
+            .GetValue(errorWriter, static _ => new())
+            .GetOrAdd(
+                options,
+                static (consoleOptions, writer) => new AnsiConsoleErrorWriter(
+                    GetErrorConsole(writer, consoleOptions)),
+                errorWriter);
+    }
+
+    private static SpectreConsoleOptions GetOptions(ApplicationInfo application) =>
+        application.Features.Get<SpectreConsoleOptions>() ?? new SpectreConsoleOptions();
+
+    private static IAnsiConsole GetOutputConsole(
+        IOutputWriter writer,
+        SpectreConsoleOptions options) =>
+        OutputConsoles
+            .GetValue(writer, static _ => new())
+            .GetOrAdd(options, static (consoleOptions, outputWriter) =>
+                Create(outputWriter, consoleOptions), writer);
+
+    private static IAnsiConsole GetErrorConsole(
+        IOutputWriter writer,
+        SpectreConsoleOptions options) =>
+        ErrorConsoles
+            .GetValue(writer, static _ => new())
+            .GetOrAdd(options, static (consoleOptions, errorWriter) =>
+                Create(errorWriter, consoleOptions), writer);
 }

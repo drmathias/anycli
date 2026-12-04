@@ -20,6 +20,10 @@ public sealed class ConsoleAppBuilder<TGlobalOptions>
         _builder = builder;
     }
 
+    internal void SetApplicationFeature<TFeature>(TFeature feature)
+        where TFeature : class =>
+        _builder.SetApplicationFeature(feature);
+
     /// <summary>
     /// Sets the application name.
     /// </summary>

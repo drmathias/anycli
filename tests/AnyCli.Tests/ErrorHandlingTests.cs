@@ -336,14 +336,14 @@ public class ErrorHandlingTests
         using var error = new StringWriter();
         var console = new TextConsole(new StringReader(string.Empty), new StringWriter(), error);
         var context = new CommandErrorContext(
-            new ApplicationInfo("anycli", [], [], []),
+            new ApplicationInfo("anycli", [], [], [])
+            {
+                Features = ApplicationFeatures.Create(SpectreConsoleOptions.ForTesting),
+            },
             [],
             new UnknownCommandError("nope", []),
             console);
-        var writer = new SpectreCommandErrorWriter(new SpectreErrorOptions
-        {
-            ConsoleOptions = SpectreConsoleOptions.ForTesting,
-        });
+        var writer = new SpectreCommandErrorWriter();
 
         await writer.WriteAsync(context, "Unknown command 'nope'.", CancellationToken.None);
 

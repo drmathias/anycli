@@ -40,15 +40,40 @@ Help rendering uses only the output stream. The underlying help context also exp
 
 ## Error behavior
 
-`SpectreCommandErrorWriter` renders the plain error message with Spectre styling. `SpectreErrorOptions` controls the error style and optional console options. The default error style is red, and a `null` console options value uses the error context console.
+`SpectreCommandErrorWriter` renders the plain error message with Spectre styling. `SpectreErrorOptions` controls the error style. The default error style is red. Error output uses the application-level Spectre console configuration, the same as command and help output.
 
 ## Console options
 
-`SpectreConsoleOptions` controls ANSI output, color-system detection, and interaction detection. By default, ANSI and color support are detected and interaction is disabled. `SpectreConsoleOptions.ForTesting` forces deterministic ANSI output with the standard color system.
+`SpectreConsoleOptions` controls ANSI output, color-system detection, and interaction detection. ANSI, color-system, and interaction support are detected by default.
+
+Configure the options before `Build()` with `ConfigureSpectreConsole`:
+
+```csharp
+var app = ConsoleAppBuilder.Create()
+    .WithName("todo")
+    .ConfigureSpectreConsole(new SpectreConsoleOptions
+    {
+        Interactive = InteractionSupport.Detect,
+    })
+    .ConfigureCommands(...)
+    .Build();
+```
+
+The settings apply to command, interceptor, help, and error contexts. The adapter shares one output console and one error console across contexts that use the same writers and application options.
 
 ## Testing
 
-Use `SpectreConsoleOptions.ForTesting` when asserting rendered output. The adapter also supports direct console creation through `SpectreConsoleAdapter.Create` for services that do not receive a command context.
+Use `SpectreConsoleOptions.ForTesting` when asserting rendered output:
+
+```csharp
+var app = ConsoleAppBuilder.Create()
+    .WithName("todo")
+    .ConfigureSpectreConsole(SpectreConsoleOptions.ForTesting)
+    .ConfigureCommands(...)
+    .Build();
+```
+
+`ForTesting` forces ANSI output, the standard color system, and non-interactive mode. The adapter also supports direct console creation through `SpectreConsoleAdapter.Create` for services that do not receive a command context.
 
 ## API reference
 

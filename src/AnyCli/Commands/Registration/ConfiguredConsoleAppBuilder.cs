@@ -11,14 +11,16 @@ namespace AnyCli.Commands.Registration;
 /// </summary>
 public class ConfiguredConsoleAppBuilder
 {
-    private readonly ConsoleAppBuilder _builder;
-
     internal ConfiguredConsoleAppBuilder(ConsoleAppBuilder builder)
     {
-        _builder = builder;
+        Builder = builder;
     }
 
-    internal ConsoleAppBuilder Builder => _builder;
+    internal ConsoleAppBuilder Builder { get; }
+
+    internal void SetApplicationFeature<TFeature>(TFeature feature)
+        where TFeature : class =>
+        Builder.SetApplicationFeature(feature);
 
     /// <summary>
     /// Sets the application name.
@@ -30,7 +32,7 @@ public class ConfiguredConsoleAppBuilder
     /// </exception>
     public virtual ConfiguredConsoleAppBuilder WithName(string name)
     {
-        _builder.WithName(name);
+        Builder.WithName(name);
         return this;
     }
 
@@ -44,7 +46,7 @@ public class ConfiguredConsoleAppBuilder
     /// </exception>
     public virtual ConfiguredConsoleAppBuilder WithVersion(string version)
     {
-        _builder.WithVersion(version);
+        Builder.WithVersion(version);
         return this;
     }
 
@@ -58,7 +60,7 @@ public class ConfiguredConsoleAppBuilder
     /// </exception>
     public virtual ConfiguredConsoleAppBuilder UseServiceProvider(IServiceProvider serviceProvider)
     {
-        _builder.UseServiceProvider(serviceProvider);
+        Builder.UseServiceProvider(serviceProvider);
         return this;
     }
 
@@ -76,7 +78,7 @@ public class ConfiguredConsoleAppBuilder
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TInterceptor>()
         where TInterceptor : class, ICommandInterceptor
     {
-        _builder.AddInterceptor<TInterceptor>();
+        Builder.AddInterceptor<TInterceptor>();
         return this;
     }
 
@@ -88,7 +90,7 @@ public class ConfiguredConsoleAppBuilder
     public virtual ConfiguredConsoleAppBuilder ConfigureLocalization(
         LocalizationOptions localization)
     {
-        _builder.ConfigureLocalization(localization);
+        Builder.ConfigureLocalization(localization);
         return this;
     }
 
@@ -100,7 +102,7 @@ public class ConfiguredConsoleAppBuilder
     public virtual ConfiguredConsoleAppBuilder ConfigureHelp(
         Action<HelpConfigurationBuilder> configure)
     {
-        _builder.ConfigureHelp(configure);
+        Builder.ConfigureHelp(configure);
         return this;
     }
 
@@ -112,7 +114,7 @@ public class ConfiguredConsoleAppBuilder
     public virtual ConfiguredConsoleAppBuilder ConfigureErrorHandling(
         Action<CommandErrorHandlingBuilder> configure)
     {
-        _builder.ConfigureErrorHandling(configure);
+        Builder.ConfigureErrorHandling(configure);
         return this;
     }
 
@@ -120,5 +122,5 @@ public class ConfiguredConsoleAppBuilder
     /// Creates the configured application.
     /// </summary>
     /// <returns>A new <see cref="ConsoleApp"/> instance.</returns>
-    public ConsoleApp Build() => _builder.Build();
+    public ConsoleApp Build() => Builder.Build();
 }

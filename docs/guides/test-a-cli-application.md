@@ -178,7 +178,7 @@ For commands that read input, pass a `StringReader` as the `TextConsole` input i
 - Keep the factory as the single composition point; vary dependencies and console streams instead of changing the app composition in tests.
 - Assert exit codes as well as output.
 - Prefer assertions on visible text over exact ANSI sequences.
-- For deterministic ANSI assertions, test Spectre output through `SpectreConsoleAdapter` with `SpectreConsoleOptions.ForTesting`.
+- For deterministic ANSI assertions, configure the app with `.ConfigureSpectreConsole(SpectreConsoleOptions.ForTesting)`.
 - Test interceptors through the application so their ordering and short-circuit behavior are exercised.
 
 ## Related

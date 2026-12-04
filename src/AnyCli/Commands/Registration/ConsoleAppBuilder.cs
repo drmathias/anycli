@@ -14,6 +14,7 @@ namespace AnyCli.Commands.Registration;
 /// </summary>
 public sealed class ConsoleAppBuilder
 {
+    private readonly Dictionary<Type, object> _applicationFeatures = [];
     private readonly GlobalOptionBuilder _globalOptions = new();
     private readonly List<Func<IServiceProvider?, ICommandInterceptor>> _interceptorFactories = [];
     private Func<CommandError, int> _errorExitCodeProvider = static _ => 2;
@@ -31,6 +32,13 @@ public sealed class ConsoleAppBuilder
 
     private ConsoleAppBuilder()
     {
+    }
+
+    internal void SetApplicationFeature<TFeature>(TFeature feature)
+        where TFeature : class
+    {
+        ArgumentNullException.ThrowIfNull(feature);
+        _applicationFeatures[typeof(TFeature)] = feature;
     }
 
     /// <summary>
@@ -618,7 +626,8 @@ public sealed class ConsoleAppBuilder
             CreateHelpRendererFactory(),
             CreateErrorHandlerFactory(),
             _errorExitCodeProvider,
-            [.. _interceptorFactories]);
+            [.. _interceptorFactories],
+            new ApplicationFeatures(_applicationFeatures));
     }
 
     private void ConfigureOptionLookups(IReadOnlyList<OptionDefinition> globalOptions)

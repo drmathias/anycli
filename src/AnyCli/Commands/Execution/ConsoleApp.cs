@@ -35,7 +35,8 @@ public sealed class ConsoleApp
         Func<IServiceProvider?, IHelpRenderer> helpRendererFactory,
         Func<IServiceProvider?, ICommandErrorHandler> errorHandlerFactory,
         Func<CommandError, int> errorExitCodeProvider,
-        IReadOnlyList<Func<IServiceProvider?, ICommandInterceptor>> interceptorFactories)
+        IReadOnlyList<Func<IServiceProvider?, ICommandInterceptor>> interceptorFactories,
+        ApplicationFeatures applicationFeatures)
     {
         _name = name;
         _version = version;
@@ -52,7 +53,10 @@ public sealed class ConsoleApp
             name ?? string.Empty,
             GetGlobalOptions(),
             GetFrameworkOptions(),
-            [.. root.Children.Select(child => CreateCommandInfo(child, []))]);
+            [.. root.Children.Select(child => CreateCommandInfo(child, []))])
+        {
+            Features = applicationFeatures,
+        };
     }
 
     /// <summary>

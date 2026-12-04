@@ -22,10 +22,27 @@ public class SpectreConsoleAdapterTests
     }
 
     [Test]
-    public async Task Command_AnsiConsolePropertyIsCached()
+    public async Task Command_AnsiConsoleAccessIsCachedAndShared()
     {
         var result = await Run<CachingCommand>("caching");
 
+        await Assert.That(result.Output).IsEqualTo("same");
+    }
+
+    [Test]
+    public async Task AnsiConsole_IsSharedBetweenInterceptorAndCommand()
+    {
+        ConsoleCapture.Output = null;
+
+        var app = ConsoleAppBuilder.Create()
+            .WithName("anycli")
+            .ConfigureCommands(commands => commands.AddCommand<SharedConsoleCommand>("shared"))
+            .AddInterceptor<CaptureConsoleInterceptor>()
+            .Build();
+
+        var result = await TestAppHarness.RunAsync(app, ["shared"]);
+
+        await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Output).IsEqualTo("same");
     }
 
@@ -82,6 +99,22 @@ public class SpectreConsoleAdapterTests
     }
 
     [Test]
+    public async Task ConfigureSpectreConsole_AppliesOptionsAfterCommandConfiguration()
+    {
+        var app = ConsoleAppBuilder.Create()
+            .WithName("anycli")
+            .ConfigureCommands(commands => commands.AddCommand<MarkupCommand>("markup"))
+            .ConfigureSpectreConsole(SpectreConsoleOptions.ForTesting)
+            .Build();
+
+        var result = await TestAppHarness.RunAsync(app, ["markup"]);
+
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains("\u001b[");
+        await Assert.That(result.Output).Contains("ok");
+    }
+
+    [Test]
     public async Task Create_CanForceAnsiForTesting()
     {
         using var output = new StringWriter();
@@ -121,7 +154,47 @@ public class SpectreConsoleAdapterTests
         {
             var first = context.AnsiConsole;
             var second = context.AnsiConsole;
-            context.Console.Output.Write(ReferenceEquals(first, second) ? "same" : "different");
+            var sameWrapper = ReferenceEquals(first, second);
+            var sameOutput = ReferenceEquals(first.Output, second.Output);
+            context.Console.Output.Write(sameWrapper && sameOutput ? "same" : "different");
+            return 0;
+        }
+    }
+
+    private static class ConsoleCapture
+    {
+        public static IAnsiConsole? Output { get; set; }
+    }
+
+    private sealed class CaptureConsoleInterceptor : ICommandInterceptor
+    {
+        public Task<int> InterceptAsync(
+            CommandInterceptorContext context,
+            Func<CancellationToken, Task<int>> next,
+            CancellationToken cancellationToken)
+        {
+            ConsoleCapture.Output = context.AnsiConsole.Output;
+            return next.Invoke(cancellationToken);
+        }
+    }
+
+    private sealed class SharedConsoleCommand : NoParametersCommand
+    {
+        public override int Execute(CommandContext context)
+        {
+            context.Console.Output.Write(
+                ReferenceEquals(ConsoleCapture.Output, context.AnsiConsole.Output)
+                    ? "same"
+                    : "different");
+            return 0;
+        }
+    }
+
+    private sealed class MarkupCommand : NoParametersCommand
+    {
+        public override int Execute(CommandContext context)
+        {
+            context.AnsiConsole.Output.Markup("[green]ok[/]");
             return 0;
         }
     }

@@ -32,10 +32,7 @@ public sealed class SpectreCommandErrorWriter(SpectreErrorOptions? options = nul
         ArgumentNullException.ThrowIfNull(context);
         cancellationToken.ThrowIfCancellationRequested();
 
-        var console = _options.ConsoleOptions is null
-            ? context.AnsiConsole.Error
-            : SpectreConsoleAdapter.Create(context.Console.Error, _options.ConsoleOptions);
-
+        var console = context.AnsiConsole.Error;
         console.Write(new Text(message, _options.ErrorStyle));
         console.WriteLine();
 

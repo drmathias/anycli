@@ -21,6 +21,11 @@ SPDX-License-Identifier: MIT
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="AnyCli.SpectreConsole" />
+    <InternalsVisibleTo Include="AnyCli.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\AnyCli.Generators\AnyCli.Generators.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false"
