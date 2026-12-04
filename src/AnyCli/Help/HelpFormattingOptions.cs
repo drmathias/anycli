@@ -13,8 +13,8 @@ namespace AnyCli.Help;
 /// </summary>
 internal sealed class HelpFormattingOptions
 {
-    private Func<HelpRendererContext, IHelpTextProvider>? _textProviderFactory;
-    private Func<HelpRendererContext, IHelpValueFormatter>? _valueFormatterFactory;
+    private Func<HelpFormattingContext, IHelpTextProvider>? _textProviderFactory;
+    private Func<HelpFormattingContext, IHelpValueFormatter>? _valueFormatterFactory;
 
     /// <summary>
     /// Uses the specified help text provider type.
@@ -52,7 +52,7 @@ internal sealed class HelpFormattingOptions
         ArgumentNullException.ThrowIfNull(descriptionResources);
         _textProviderFactory = context => new LocalizedHelpTextProvider(
             descriptionResources,
-            context.Localization);
+            context.Help.Localization);
         return this;
     }
 
@@ -86,21 +86,21 @@ internal sealed class HelpFormattingOptions
     /// </summary>
     /// <param name="context">The help renderer context.</param>
     /// <returns>The help text provider.</returns>
-    internal IHelpTextProvider CreateTextProvider(HelpRendererContext context)
+    internal IHelpTextProvider CreateTextProvider(HelpFormattingContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return _textProviderFactory?.Invoke(context) ?? context.TextProvider;
+        return _textProviderFactory?.Invoke(context) ?? context.Help.TextProvider;
     }
 
     /// <summary>
     /// Creates the configured default value formatter.
     /// </summary>
-    /// <param name="context">The help renderer context.</param>
+    /// <param name="context">The help formatting context.</param>
     /// <returns>The default value formatter.</returns>
-    internal IHelpValueFormatter CreateValueFormatter(HelpRendererContext context)
+    internal IHelpValueFormatter CreateValueFormatter(HelpFormattingContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return _valueFormatterFactory?.Invoke(context) ?? context.ValueFormatter;
+        return _valueFormatterFactory?.Invoke(context) ?? context.Help.ValueFormatter;
     }
 
     private static TProvider ResolveTextProvider<

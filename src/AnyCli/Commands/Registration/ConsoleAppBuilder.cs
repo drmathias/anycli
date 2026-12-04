@@ -18,13 +18,13 @@ public sealed class ConsoleAppBuilder
     private readonly GlobalOptionBuilder _globalOptions = new();
     private readonly List<Func<IServiceProvider?, ICommandInterceptor>> _interceptorFactories = [];
     private Func<CommandError, int> _errorExitCodeProvider = static _ => 2;
-    private Func<CommandErrorHandlerContext, ICommandErrorHandler>? _errorHandlerFactory;
+    private Func<IServiceProvider?, CommandErrorHandlerContext, ICommandErrorHandler>? _errorHandlerFactory;
     private Func<IServiceProvider?, ICommandErrorMessageProvider>? _errorMessageProviderFactory;
     private Func<IServiceProvider?, ICommandErrorWriter> _errorWriterFactory =
         static _ => new PlainCommandErrorWriter();
     private readonly HelpFormattingOptions _helpFormatting = new();
     private IGlobalOptionsDefinition? _globalOptionsDefinition;
-    private Func<HelpRendererContext, IHelpRenderer>? _helpRendererFactory;
+    private Func<IServiceProvider?, HelpRendererContext, IHelpRenderer>? _helpRendererFactory;
     private LocalizationOptions _localization = LocalizationOptions.Default;
     private IServiceProvider? _serviceProvider;
     private string? _name;
@@ -513,12 +513,26 @@ public sealed class ConsoleAppBuilder
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] THelpRenderer>()
         where THelpRenderer : class, IHelpRenderer
     {
-        _helpRendererFactory = context => ResolveHelpRenderer<THelpRenderer>(context.ServiceProvider);
+        _helpRendererFactory = (serviceProvider, _) =>
+            ResolveHelpRenderer<THelpRenderer>(serviceProvider);
     }
 
     internal void UseHelpRendererCore(Func<HelpRendererContext, IHelpRenderer> factory)
     {
-        _helpRendererFactory = factory;
+        _helpRendererFactory = (_, context) => factory(context);
+    }
+
+    internal void UseHelpRendererFactoryCore<
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TFactory>()
+        where TFactory : class, IHelpRendererFactory
+    {
+        _helpRendererFactory = (serviceProvider, context) =>
+            ResolveHelpRendererFactory<TFactory>(serviceProvider).Create(context);
+    }
+
+    internal void UseHelpRendererFactoryCore(IHelpRendererFactory factory)
+    {
+        _helpRendererFactory = (_, context) => factory.Create(context);
     }
 
     /// <summary>
@@ -541,12 +555,26 @@ public sealed class ConsoleAppBuilder
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] THandler>()
         where THandler : class, ICommandErrorHandler
     {
-        _errorHandlerFactory = context => ResolveErrorHandler<THandler>(context.ServiceProvider);
+        _errorHandlerFactory = (serviceProvider, _) =>
+            ResolveErrorHandler<THandler>(serviceProvider);
     }
 
     internal void UseErrorHandlerCore(Func<CommandErrorHandlerContext, ICommandErrorHandler> factory)
     {
-        _errorHandlerFactory = factory;
+        _errorHandlerFactory = (_, context) => factory(context);
+    }
+
+    internal void UseErrorHandlerFactoryCore<
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TFactory>()
+        where TFactory : class, ICommandErrorHandlerFactory
+    {
+        _errorHandlerFactory = (serviceProvider, context) =>
+            ResolveErrorHandlerFactory<TFactory>(serviceProvider).Create(context);
+    }
+
+    internal void UseErrorHandlerFactoryCore(ICommandErrorHandlerFactory factory)
+    {
+        _errorHandlerFactory = (_, context) => factory.Create(context);
     }
 
     internal void UseErrorMessageProviderCore<
@@ -642,28 +670,27 @@ public sealed class ConsoleAppBuilder
         serviceProvider =>
         {
             var defaultContext = new HelpRendererContext(
-                serviceProvider,
                 new LocalizedHelpTextProvider(
                     descriptionResources: null,
                     _localization),
                 new DefaultHelpValueFormatter(),
                 _localization);
+            var formattingContext = new HelpFormattingContext(serviceProvider, defaultContext);
             var context = defaultContext with
             {
-                TextProvider = _helpFormatting.CreateTextProvider(defaultContext),
-                ValueFormatter = _helpFormatting.CreateValueFormatter(defaultContext),
+                TextProvider = _helpFormatting.CreateTextProvider(formattingContext),
+                ValueFormatter = _helpFormatting.CreateValueFormatter(formattingContext),
             };
 
             return _helpRendererFactory is null
                 ? new DefaultHelpRenderer(context.TextProvider, context.ValueFormatter)
-                : _helpRendererFactory(context);
+                : _helpRendererFactory(serviceProvider, context);
         };
 
     private Func<IServiceProvider?, ICommandErrorHandler> CreateErrorHandlerFactory() =>
         serviceProvider =>
         {
             var context = new CommandErrorHandlerContext(
-                serviceProvider,
                 _errorMessageProviderFactory?.Invoke(serviceProvider) ??
                 new LocalizedCommandErrorMessageProvider(
                     messageResources: null,
@@ -673,7 +700,7 @@ public sealed class ConsoleAppBuilder
 
             return _errorHandlerFactory is null
                 ? context.DefaultHandler
-                : _errorHandlerFactory(context);
+                : _errorHandlerFactory(serviceProvider, context);
         };
 
     private static void ValidateCommandTree(CommandNode parent)
@@ -801,11 +828,23 @@ public sealed class ConsoleAppBuilder
         where THelpRenderer : class =>
         ServiceResolver.Resolve<THelpRenderer>(serviceProvider, "help renderer");
 
+    private static TFactory ResolveHelpRendererFactory<
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TFactory>(
+        IServiceProvider? serviceProvider)
+        where TFactory : class, IHelpRendererFactory =>
+        ServiceResolver.Resolve<TFactory>(serviceProvider, "help renderer factory");
+
     private static THandler ResolveErrorHandler<
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] THandler>(
         IServiceProvider? serviceProvider)
         where THandler : class, ICommandErrorHandler =>
         ResolveErrorService<THandler>(serviceProvider, "command error handler");
+
+    private static TFactory ResolveErrorHandlerFactory<
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TFactory>(
+        IServiceProvider? serviceProvider)
+        where TFactory : class, ICommandErrorHandlerFactory =>
+        ResolveErrorService<TFactory>(serviceProvider, "command error handler factory");
 
     private static TProvider ResolveErrorMessageProvider<
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TProvider>(

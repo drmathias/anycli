@@ -7,12 +7,10 @@ namespace AnyCli.Errors;
 /// <summary>
 /// Provides the configured services used to create a command-line error handler.
 /// </summary>
-/// <param name="ServiceProvider">The application service provider, when one is configured.</param>
 /// <param name="MessageProvider">The configured command-line error message provider.</param>
 /// <param name="Writer">The configured command-line error writer.</param>
 /// <param name="Localization">The configured localization options.</param>
 public sealed record CommandErrorHandlerContext(
-    IServiceProvider? ServiceProvider,
     ICommandErrorMessageProvider MessageProvider,
     ICommandErrorWriter Writer,
     LocalizationOptions Localization)

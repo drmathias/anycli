@@ -54,6 +54,38 @@ public sealed class CommandErrorHandlingBuilder
     }
 
     /// <summary>
+    /// Registers the factory used to create the command-line error handler.
+    /// </summary>
+    /// <typeparam name="TFactory">The error handler factory type.</typeparam>
+    /// <returns>The current builder.</returns>
+    /// <remarks>
+    /// When the factory is registered in the configured service provider, that instance is used;
+    /// otherwise, a public parameterless constructor is used.
+    /// </remarks>
+    public CommandErrorHandlingBuilder UseHandlerFactory<
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TFactory>()
+        where TFactory : class, ICommandErrorHandlerFactory
+    {
+        _builder.UseErrorHandlerFactoryCore<TFactory>();
+        return this;
+    }
+
+    /// <summary>
+    /// Registers the factory used to create the command-line error handler.
+    /// </summary>
+    /// <param name="factory">The error handler factory.</param>
+    /// <returns>The current builder.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="factory"/> is <see langword="null"/>.
+    /// </exception>
+    public CommandErrorHandlingBuilder UseHandlerFactory(ICommandErrorHandlerFactory factory)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        _builder.UseErrorHandlerFactoryCore(factory);
+        return this;
+    }
+
+    /// <summary>
     /// Registers the provider used to create command-line error messages.
     /// </summary>
     /// <typeparam name="TProvider">The message provider type.</typeparam>

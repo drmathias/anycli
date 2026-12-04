@@ -114,4 +114,36 @@ public sealed class HelpConfigurationBuilder
         _builder.UseHelpRendererCore(factory);
         return this;
     }
+
+    /// <summary>
+    /// Registers the factory used to create the help renderer.
+    /// </summary>
+    /// <typeparam name="TFactory">The help renderer factory type.</typeparam>
+    /// <returns>The current builder.</returns>
+    /// <remarks>
+    /// When the factory is registered in the configured service provider, that instance is used;
+    /// otherwise, a public parameterless constructor is used.
+    /// </remarks>
+    public HelpConfigurationBuilder UseRendererFactory<
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TFactory>()
+        where TFactory : class, IHelpRendererFactory
+    {
+        _builder.UseHelpRendererFactoryCore<TFactory>();
+        return this;
+    }
+
+    /// <summary>
+    /// Registers the factory used to create the help renderer.
+    /// </summary>
+    /// <param name="factory">The help renderer factory.</param>
+    /// <returns>The current builder.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="factory"/> is <see langword="null"/>.
+    /// </exception>
+    public HelpConfigurationBuilder UseRendererFactory(IHelpRendererFactory factory)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        _builder.UseHelpRendererFactoryCore(factory);
+        return this;
+    }
 }

@@ -133,6 +133,51 @@ public class DependencyInjectionTests
         await Assert.That(result.Output).IsEqualTo("plain-help");
     }
 
+    [Test]
+    public async Task HelpRendererFactory_ReceivesConfiguredProviderAndInjectedDependency()
+    {
+        var serviceProvider = new StubServiceProvider();
+        serviceProvider.Add(() => new FactoryHelpRendererFactory(new GreetingService("factory")));
+
+        var app = ConsoleAppBuilder.Create()
+            .WithName("anycli")
+            .UseServiceProvider(serviceProvider)
+            .ConfigureHelp(help => help
+                .UseTextProvider<FactoryHelpTextProvider>()
+                .UseRendererFactory<FactoryHelpRendererFactory>())
+            .ConfigureCommands(_ => { })
+            .Build();
+
+        var result = await TestAppHarness.RunAsync(app, ["--help"]);
+
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).IsEqualTo("factory:FactoryDescription");
+        await Assert.That(result.Error).IsEmpty();
+    }
+
+    [Test]
+    public async Task ErrorHandlerFactory_ReceivesConfiguredHandlerAndInjectedDependency()
+    {
+        var serviceProvider = new StubServiceProvider();
+        serviceProvider.Add(() => new FactoryErrorHandlerFactory(new GreetingService("factory")));
+
+        var app = ConsoleAppBuilder.Create()
+            .WithName("anycli")
+            .UseServiceProvider(serviceProvider)
+            .ConfigureErrorHandling(errors => errors
+                .UseHandlerFactory<FactoryErrorHandlerFactory>()
+                .UseMessageProvider(new FactoryMessageProvider()))
+            .ConfigureCommands(_ => { })
+            .Build();
+
+        var result = await TestAppHarness.RunAsync(app, ["nope"]);
+
+        await Assert.That(result.ExitCode).IsEqualTo(2);
+        await Assert.That(result.Output).IsEmpty();
+        await Assert.That(result.Error).IsEqualTo(
+            $"factory:factory-message{Environment.NewLine}");
+    }
+
     private sealed class PlainCommand : NoParametersCommand
     {
         public override int Execute(CommandContext context)
@@ -195,6 +240,64 @@ public class DependencyInjectionTests
             context.Console.Output.Write(greeting.Greeting);
             return ValueTask.CompletedTask;
         }
+    }
+
+    private sealed class FactoryHelpRendererFactory(GreetingService greeting) : IHelpRendererFactory
+    {
+        public IHelpRenderer Create(HelpRendererContext context) =>
+            new FactoryHelpRenderer(greeting.Greeting, context.TextProvider);
+    }
+
+    private sealed class FactoryHelpRenderer(
+        string greeting,
+        IHelpTextProvider textProvider) : IHelpRenderer
+    {
+        public ValueTask WriteRootHelpAsync(
+            RootHelpContext context,
+            CancellationToken cancellationToken)
+        {
+            context.Console.Output.Write(
+                $"{greeting}:{textProvider.GetDescription(new HelpDescriptionContext(null, HelpText.Empty))}");
+            return ValueTask.CompletedTask;
+        }
+
+        public ValueTask WriteCommandHelpAsync(
+            CommandHelpContext context,
+            CancellationToken cancellationToken)
+        {
+            context.Console.Output.Write(
+                $"{greeting}:{textProvider.GetDescription(new HelpDescriptionContext(null, HelpText.Empty))}");
+            return ValueTask.CompletedTask;
+        }
+    }
+
+    private sealed class FactoryHelpTextProvider : LocalizedHelpTextProvider
+    {
+        public override string GetDescription(HelpDescriptionContext context) => "FactoryDescription";
+    }
+
+    private sealed class FactoryErrorHandlerFactory(GreetingService greeting) : ICommandErrorHandlerFactory
+    {
+        public ICommandErrorHandler Create(CommandErrorHandlerContext context) =>
+            new FactoryErrorHandler(context.DefaultHandler, greeting.Greeting);
+    }
+
+    private sealed class FactoryErrorHandler(
+        ICommandErrorHandler handler,
+        string prefix) : ICommandErrorHandler
+    {
+        public async ValueTask HandleAsync(
+            CommandErrorContext context,
+            CancellationToken cancellationToken)
+        {
+            context.Console.Error.Write($"{prefix}:");
+            await handler.HandleAsync(context, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private sealed class FactoryMessageProvider : ICommandErrorMessageProvider
+    {
+        public string GetMessage(CommandErrorContext context) => "factory-message";
     }
 
     private sealed class GreetCommand(GreetingService greeting) : NoParametersCommand
