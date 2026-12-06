@@ -107,7 +107,7 @@ jobs:
           v2_main=".versions/preview/docs/template/public/main.js"
           selector_source=""
           for candidate in "$v2_main" "$v1_main" "$main_js"; do
-            if [ -f "$candidate" ] && grep -qE "versions[[:space:]]*:" "$candidate"; then
+            if [ -f "$candidate" ] && grep -qE "versions[[:space:]]*[,:]" "$candidate"; then
               selector_source="$candidate"
               break
             fi
@@ -115,7 +115,7 @@ jobs:
 
           if [ -n "$selector_source" ]; then
             for target in "$main_js" "$v1_main" "$v2_main"; do
-              if [ -f "$target" ] && ! grep -qE "versions[[:space:]]*:" "$target"; then
+              if [ -f "$target" ] && ! grep -qE "versions[[:space:]]*[,:]" "$target"; then
                 cp "$selector_source" "$target"
               fi
             done
