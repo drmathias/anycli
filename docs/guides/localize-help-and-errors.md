@@ -10,6 +10,10 @@ AnyCLI localizes built-in help headings, standard option descriptions, and comma
 
 Use this guide when the application needs its own translated text, a language that AnyCLI does not ship, or a custom culture selection policy.
 
+## See it in action
+
+![Terminal recording showing localized help and error output](../images/recordings/guides/localize-help-and-errors.gif)
+
 ## Configure the cultures
 
 By default, AnyCLI uses `CultureInfo.CurrentUICulture` for help and error text and `CultureInfo.CurrentCulture` for formatting values. These are the defaults from `LocalizationOptions.Default`.

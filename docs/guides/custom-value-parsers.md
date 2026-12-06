@@ -10,6 +10,10 @@ Use this guide when a command parameter type is not already parsed by AnyCLI.
 
 If you control the type, prefer implementing `IParsable<T>` or `ISpanParsable<T>` before writing a separate parser. AnyCLI discovers those interfaces automatically.
 
+## See it in action
+
+![Terminal recording showing custom type parsing](../images/recordings/guides/custom-value-parsers.gif)
+
 ## Use a standard parsing interface
 
 For a type you own, implement `IParsable<T>`:

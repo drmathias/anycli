@@ -8,6 +8,10 @@ SPDX-License-Identifier: MIT
 
 Command-line errors are separate from exceptions thrown by command bodies. This guide covers changing how parsing errors are worded, rendered, handled, and returned as exit codes.
 
+## See it in action
+
+![Terminal recording showing a custom command-line error](../images/recordings/guides/customize-command-line-errors.gif)
+
 ## Change error messages
 
 The default message provider is localized. Put replacements for built-in messages in a separate `ErrorOverrides.resx` file and register it with `UseLocalizedMessageResources`:
@@ -114,7 +118,6 @@ To wrap the configured message provider and writer, use the handler factory:
 
 The handler factory receives `CommandErrorHandlerContext`, which exposes:
 
-- `ServiceProvider`
 - `MessageProvider`
 - `Writer`
 - `Localization`

@@ -28,6 +28,8 @@ Configure Spectre.Console using the harness options:
 using AnyCli.SpectreConsole;
 using AnyCli.SpectreConsole.Testing;
 
+using Spectre.Console;
+
 using var harness = new SpectreCliTestHarness();
 
 var app = ConsoleAppBuilder.Create()
@@ -81,7 +83,7 @@ var app = ConsoleAppBuilder.Create()
     .ConfigureCommands(commands => commands.AddCommand<OutputCommand>("write"))
     .Build();
 
-var exitCode = await harness.RunAsync(app, "write");
+var exitCode = await harness.RunAsync(app, ["write"]);
 
 await Assert.That(exitCode).IsEqualTo(0);
 await Assert.That(harness.OutputText).Contains("output");
@@ -106,7 +108,7 @@ public async Task Confirm_WritesResult()
         .ConfigureCommands(commands => commands.AddCommand<ConfirmCommand>("confirm"))
         .Build();
 
-    var runTask = harness.RunAsync(app, "confirm");
+    var runTask = harness.RunAsync(app, ["confirm"]);
 
     await harness.WaitForOutputAsync("Continue?");
     harness.AnsiInput.PushTextWithEnter("y");
@@ -148,7 +150,7 @@ using var harness = new SpectreCliTestHarness
     FailOnInputRead = true,
 };
 
-var exitCode = await harness.RunAsync(app, "write");
+var exitCode = await harness.RunAsync(app, ["write"]);
 
 await Assert.That(exitCode).IsEqualTo(0);
 await Assert.That(harness.InputReadCount).IsEqualTo(0);

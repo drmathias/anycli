@@ -8,6 +8,10 @@ SPDX-License-Identifier: MIT
 
 Async commands and interceptors receive a `CancellationToken`. Use it to stop work when the user presses `Ctrl+C` or when another part of the application requests cancellation.
 
+## See it in action
+
+![Terminal recording showing a Spectre.Console spinner and cancellation](../images/recordings/guides/handle-cancellation.gif)
+
 ## Wire Ctrl+C to a token
 
 Create a `CancellationTokenSource`, cancel it from `Console.CancelKeyPress`, and pass its token to `RunAsync`:
@@ -27,7 +31,7 @@ try
 }
 catch (OperationCanceledException)
 {
-    Console.Error.WriteLine("Operation canceled.");
+    Console.Error.WriteLine("Operation cancelled");
     return 130;
 }
 finally
@@ -70,6 +74,22 @@ public sealed class ImportCommand
         Task.Delay(TimeSpan.FromMilliseconds(100), cancellationToken);
 }
 ```
+
+If the app uses the Spectre.Console adapter, run cancellable work inside a status spinner:
+
+```csharp
+var console = context.GetAnsiConsole(WritingTo.Output);
+
+await console.Status().StartAsync(
+    "Waiting for cancellation...",
+    async status =>
+    {
+        status.Spinner(Spinner.Known.Dots);
+        await Task.Delay(TimeSpan.FromSeconds(30), cancellationToken);
+    });
+```
+
+This requires the `AnyCli.SpectreConsole` package and the `AnyCli.SpectreConsole` and `Spectre.Console` namespaces. The spinner stops when the work completes or the token is canceled.
 
 Cancellation is cooperative: a command keeps running until it observes the token. Use `ThrowIfCancellationRequested` for synchronous checks and pass the token to async APIs such as file, network, and input operations:
 

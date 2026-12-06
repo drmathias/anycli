@@ -8,6 +8,10 @@ SPDX-License-Identifier: MIT
 
 Use a collection-typed property to accept an option multiple times.
 
+## See it in action
+
+![Terminal recording showing repeated collection options and a rejected repeated scalar option](../images/recordings/guides/repeated-options.gif)
+
 ```csharp
 public sealed partial record AddParameters
 {

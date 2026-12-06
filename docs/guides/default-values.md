@@ -8,6 +8,10 @@ SPDX-License-Identifier: MIT
 
 Use property initializers for defaults, and default value providers when the default must be computed at runtime.
 
+## See it in action
+
+![Terminal recording showing default and overridden parameter values](../images/recordings/guides/default-values.gif)
+
 ## Options
 
 ```csharp

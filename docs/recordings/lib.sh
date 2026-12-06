@@ -22,9 +22,10 @@ record_pack_anycli() {
 
 record_new_app() {
     local app_dir="$1"
+    local project_name="${2:-TodoCli}"
 
     dotnet new console \
-        --name TodoCli \
+        --name "$project_name" \
         --output "$app_dir" \
         --framework net11.0 \
         --no-restore >/dev/null
@@ -93,9 +94,9 @@ new = """    public static string DataPath { get; } =
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "TodoCli",
             "todo.json");"""
-if old not in text:
-    raise SystemExit(f"DataPath pattern not found in {source}")
-Path(destination).write_text(text.replace(old, new, 1))
+if old in text:
+    text = text.replace(old, new, 1)
+Path(destination).write_text(text)
 PY
 
     if [[ -f "$fixture_dir/HelpDescriptions.resx" ]]; then
@@ -223,6 +224,15 @@ expect -re {\$ }
 after 500
 
 foreach command $commands {
+    if {[regexp {^\^C([0-9]+):(.*)$} $command whole delay real_command]} {
+        type $real_command
+        after [expr {$delay * 1000}]
+        send -- "\003"
+        expect -re {\$ }
+        after 1500
+        continue
+    }
+
     type $command
     expect -re {\$ }
     after 1500

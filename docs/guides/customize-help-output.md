@@ -14,6 +14,10 @@ Help customization has three levels:
 
 Choose the smallest level that solves the problem.
 
+## See it in action
+
+![Terminal recording showing custom help output](../images/recordings/guides/customize-help-output.gif)
+
 ## Change help text and localization
 
 Parameter descriptions use `[HelpDescription]`:

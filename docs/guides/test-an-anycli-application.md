@@ -52,7 +52,7 @@ using AnyCli.Testing;
 
 using var harness = new CliTestHarness();
 
-var exitCode = await harness.RunAsync(app, "greet");
+var exitCode = await harness.RunAsync(app, ["greet"]);
 
 await Assert.That(exitCode).IsEqualTo(0);
 await Assert.That(harness.OutputText).Contains("Hello!");
@@ -68,7 +68,7 @@ public async Task UnknownCommand_ReturnsCommandLineError()
 {
     using var harness = new CliTestHarness();
 
-    var exitCode = await harness.RunAsync(app, "unknown");
+    var exitCode = await harness.RunAsync(app, ["unknown"]);
 
     await Assert.That(exitCode).IsEqualTo(2);
     await Assert.That(harness.OutputText).IsEmpty();
@@ -104,7 +104,7 @@ public async Task ReadName_WritesGreeting()
         .ConfigureCommands(commands => commands.AddCommand<ReadNameCommand>("read"))
         .Build();
 
-    var runTask = harness.RunAsync(app, "read");
+    var runTask = harness.RunAsync(app, ["read"]);
     await harness.WaitForOutputAsync("Name:");
 
     harness.Input.PushLine("Susan");
@@ -126,7 +126,7 @@ using var harness = new CliTestHarness
     FailOnInputRead = true,
 };
 
-var exitCode = await harness.RunAsync(app, "list");
+var exitCode = await harness.RunAsync(app, ["list"]);
 
 await Assert.That(exitCode).IsEqualTo(0);
 await Assert.That(harness.InputReadCount).IsEqualTo(0);

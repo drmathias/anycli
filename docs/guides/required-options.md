@@ -8,6 +8,10 @@ SPDX-License-Identifier: MIT
 
 Use `[RequiredOption]` when a command cannot run without a named option.
 
+## See it in action
+
+![Terminal recording showing a required option](../images/recordings/guides/required-options.gif)
+
 ```csharp
 public sealed partial record DeployParameters
 {

@@ -15,6 +15,8 @@ Usage: scripts/record-docs.sh <scenario>
 Available scenarios:
   your-first-cli-app
   your-first-cli-app-final
+  optional-and-variadic-arguments
+  guides
 
 Requirements:
   asciinema, agg, expect, dotnet, python3
@@ -24,6 +26,9 @@ On macOS, install asciinema and agg with:
 
 Set RECORDING_STEPS to record selected tutorial steps, for example:
   RECORDING_STEPS="03 08" scripts/record-docs.sh your-first-cli-app
+
+Set RECORDING_GUIDES to record selected how-to guides, for example:
+  RECORDING_GUIDES="required-options default-values" scripts/record-docs.sh guides
 USAGE
 }
 

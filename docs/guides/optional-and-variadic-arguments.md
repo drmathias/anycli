@@ -8,6 +8,10 @@ SPDX-License-Identifier: MIT
 
 Use `[OptionalArgument]` when a positional value can be omitted and `[VariadicArgument]` when a command accepts multiple positional values.
 
+## See it in action
+
+![Terminal recording showing optional and variadic arguments](../images/recordings/guides/optional-and-variadic-arguments.gif)
+
 ## Optional arguments
 
 Declare an optional positional argument with its position:

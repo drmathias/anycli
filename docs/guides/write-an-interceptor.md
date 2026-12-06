@@ -8,6 +8,10 @@ SPDX-License-Identifier: MIT
 
 Interceptors wrap command execution. Use them for cross-cutting behavior such as logging, timing, validation, setup, and telemetry.
 
+## See it in action
+
+![Terminal recording showing interceptor before and after output](../images/recordings/guides/write-an-interceptor.gif)
+
 ## Implement an interceptor
 
 Implement `ICommandInterceptor` and call `next` to continue the pipeline:
