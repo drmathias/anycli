@@ -15,6 +15,10 @@ on:
         description: Branch, tag, or commit SHA to build preview docs from (default v2)
         required: false
         type: string
+      v1_ref:
+        description: Branch, tag, or commit SHA to build v1 docs from (default v1)
+        required: false
+        type: string
   workflow_call:
     inputs:
       ref:
@@ -23,6 +27,10 @@ on:
         type: string
       preview_ref:
         description: Branch, tag, or commit SHA to build preview docs from
+        required: false
+        type: string
+      v1_ref:
+        description: Branch, tag, or commit SHA to build v1 docs from
         required: false
         type: string
 
@@ -42,6 +50,13 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || 'main' }}
+          fetch-depth: 0
+
+      - name: Checkout v1 docs
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.v1_ref || 'v1' }}
+          path: .versions/v1
           fetch-depth: 0
 
       - name: Checkout preview docs
@@ -87,30 +102,37 @@ jobs:
 
       - name: Share version selector across docs versions
         run: |
-          stable_main="docs/template/public/main.js"
-          preview_main=".versions/preview/docs/template/public/main.js"
+          main_js="docs/template/public/main.js"
+          v1_main=".versions/v1/docs/template/public/main.js"
+          v2_main=".versions/preview/docs/template/public/main.js"
           selector_source=""
-          if [ -f "$preview_main" ] && grep -qE "versions[[:space:]]*:" "$preview_main"; then
-            selector_source="$preview_main"
-          elif [ -f "$stable_main" ] && grep -qE "versions[[:space:]]*:" "$stable_main"; then
-            selector_source="$stable_main"
-          fi
+          for candidate in "$v2_main" "$v1_main" "$main_js"; do
+            if [ -f "$candidate" ] && grep -qE "versions[[:space:]]*:" "$candidate"; then
+              selector_source="$candidate"
+              break
+            fi
+          done
 
           if [ -n "$selector_source" ]; then
-            if ! grep -qE "versions[[:space:]]*:" "$stable_main"; then cp "$selector_source" "$stable_main"; fi
-            if ! grep -qE "versions[[:space:]]*:" "$preview_main"; then cp "$selector_source" "$preview_main"; fi
+            for target in "$main_js" "$v1_main" "$v2_main"; do
+              if [ -f "$target" ] && ! grep -qE "versions[[:space:]]*:" "$target"; then
+                cp "$selector_source" "$target"
+              fi
+            done
           fi
 
           versions_source=""
-          if [ -f ".versions/preview/docs/versions.json" ]; then
-            versions_source=".versions/preview/docs/versions.json"
-          elif [ -f "docs/versions.json" ]; then
-            versions_source="docs/versions.json"
-          fi
+          for candidate in ".versions/preview/docs/versions.json" ".versions/v1/docs/versions.json" "docs/versions.json"; do
+            if [ -f "$candidate" ]; then
+              versions_source="$candidate"
+              break
+            fi
+          done
 
           if [ -n "$versions_source" ]; then
-            if [ ! -f "docs/versions.json" ]; then cp "$versions_source" "docs/versions.json"; fi
-            if [ ! -f ".versions/preview/docs/versions.json" ]; then cp "$versions_source" ".versions/preview/docs/versions.json"; fi
+            for target in "docs/versions.json" ".versions/v1/docs/versions.json" ".versions/preview/docs/versions.json"; do
+              if [ ! -f "$target" ]; then cp "$versions_source" "$target"; fi
+            done
           fi
 
       - name: Build stable documentation
@@ -144,12 +166,46 @@ jobs:
             fi
           done
 
+      - name: Restore v1 API projects
+        working-directory: .versions/v1
+        run: |
+          projects=(
+            src/AnyCli/AnyCli.csproj
+            src/AnyCli.Testing/AnyCli.Testing.csproj
+            src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj
+            src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj
+          )
+          for project in "${projects[@]}"; do
+            if [ -f "$project" ]; then dotnet restore "$project"; fi
+          done
+
+      - name: Build v1 API assemblies
+        working-directory: .versions/v1
+        run: |
+          projects=(
+            src/AnyCli/AnyCli.csproj
+            src/AnyCli.Testing/AnyCli.Testing.csproj
+            src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj
+            src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj
+          )
+          for project in "${projects[@]}"; do
+            if [ -f "$project" ]; then
+              dotnet build "$project" --configuration Release --framework net11.0 --no-restore --nologo
+            fi
+          done
+
+      - name: Build v1 documentation
+        run: dotnet tool run docfx .versions/v1/docs/docfx.json
+
       - name: Build preview documentation
         run: dotnet tool run docfx .versions/preview/docs/docfx.json
 
       - name: Assemble versioned site
         run: |
           cp docs/versions.json docs/_site/versions.json
+          mkdir -p docs/_site/v1
+          cp -R .versions/v1/docs/_site/. docs/_site/v1/
+          rm -f docs/_site/v1/versions.json
           mkdir -p docs/_site/v2
           cp -R .versions/preview/docs/_site/. docs/_site/v2/
           rm -f docs/_site/v2/versions.json

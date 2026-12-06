@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: MIT
 
 const siteRoot = document.querySelector('meta[name="docfx:rel"]')?.content ?? '';
-const isPreviewDocs = window.location.pathname.includes('/v2/');
-const versions = `${siteRoot}${isPreviewDocs ? '../' : ''}versions.json`;
+const isVersionDocs = /\/v\d+\//.test(window.location.pathname);
+const versions = `${siteRoot}${isVersionDocs ? '../' : ''}versions.json`;
 
 export default {
   versions,
