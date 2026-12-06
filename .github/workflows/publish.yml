@@ -20,9 +20,45 @@ permissions:
   id-token: write
 
 jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      prerelease: ${{ steps.release.outputs.prerelease }}
+
+    steps:
+      - name: Resolve release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          if [ -z "$RELEASE_TAG" ]; then
+            echo "::error::No release tag was provided."
+            exit 1
+          fi
+
+          info=$(gh release view "$RELEASE_TAG" \
+            --repo "${{ github.repository }}" \
+            --json tagName,isDraft,isPrerelease,assets)
+          echo "$info" | jq '{tagName, isDraft, isPrerelease, assets: [.assets[].name]}'
+
+          prerelease=$(echo "$info" | jq -r '.isPrerelease')
+          if [[ "$RELEASE_TAG" == *-* ]]; then
+            prerelease=true
+          fi
+
+          echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+
   # Publish packages only after the docs are live so diagnostic help links resolve.
+  # Pre-release packages publish without deploying docs.
   publish:
-    needs: docs
+    needs: [metadata, docs]
+    if: |
+      always() &&
+      needs.metadata.result == 'success' &&
+      (needs.docs.result == 'success' || needs.docs.result == 'skipped')
     runs-on: ubuntu-latest
     environment: release
 
@@ -34,24 +70,16 @@ jobs:
 
       - name: Validate release
         env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          RELEASE_TAG: ${{ needs.metadata.outputs.tag }}
+          PRE_RELEASE: ${{ needs.metadata.outputs.prerelease }}
         run: |
-          if [ -z "$RELEASE_TAG" ]; then
-            echo "::error::No release tag was provided."
-            exit 1
-          fi
-
           echo "Release tag: $RELEASE_TAG"
-          gh release view "$RELEASE_TAG" \
-            --repo "${{ github.repository }}" \
-            --json tagName,isDraft,assets \
-            --jq '{tagName, isDraft, assets: [.assets[].name]}'
+          echo "Pre-release: $PRE_RELEASE"
 
       - name: Download release packages
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          RELEASE_TAG: ${{ needs.metadata.outputs.tag }}
         run: |
           mkdir -p artifacts/packages
           gh release download "$RELEASE_TAG" \
@@ -85,9 +113,11 @@ jobs:
           done
 
   docs:
+    needs: metadata
+    if: needs.metadata.outputs.prerelease != 'true'
     uses: ./.github/workflows/docs.yml
     with:
-      ref: ${{ github.event.release.tag_name || inputs.tag }}
+      ref: ${{ needs.metadata.outputs.tag }}
     permissions:
       contents: read
       pages: write
