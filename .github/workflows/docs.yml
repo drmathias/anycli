@@ -8,13 +8,21 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Branch, tag, or commit SHA to build docs from
+        description: Branch, tag, or commit SHA to build stable docs from (default main)
+        required: false
+        type: string
+      preview_ref:
+        description: Branch, tag, or commit SHA to build preview docs from (default v2)
         required: false
         type: string
   workflow_call:
     inputs:
       ref:
-        description: Branch, tag, or commit SHA to build docs from
+        description: Branch, tag, or commit SHA to build stable docs from
+        required: false
+        type: string
+      preview_ref:
+        description: Branch, tag, or commit SHA to build preview docs from
         required: false
         type: string
 
@@ -30,10 +38,17 @@ jobs:
       id-token: write
 
     steps:
-      - name: Checkout
+      - name: Checkout stable docs
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref || github.ref }}
+          ref: ${{ inputs.ref || 'main' }}
+          fetch-depth: 0
+
+      - name: Checkout preview docs
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.preview_ref || 'v2' }}
+          path: .versions/preview
           fetch-depth: 0
 
       - name: Set up .NET
@@ -44,22 +59,54 @@ jobs:
       - name: Restore tools
         run: dotnet tool restore
 
-      - name: Restore API projects
+      - name: Restore stable API projects
         run: |
           dotnet restore src/AnyCli/AnyCli.csproj
           dotnet restore src/AnyCli.Testing/AnyCli.Testing.csproj
           dotnet restore src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj
           dotnet restore src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj
 
-      - name: Build API assemblies
+      - name: Build stable API assemblies
         run: |
           dotnet build src/AnyCli/AnyCli.csproj --configuration Release --framework net11.0 --no-restore --nologo
           dotnet build src/AnyCli.Testing/AnyCli.Testing.csproj --configuration Release --framework net11.0 --no-restore --nologo
           dotnet build src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj --configuration Release --framework net11.0 --no-restore --nologo
           dotnet build src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj --configuration Release --framework net11.0 --no-restore --nologo
 
-      - name: Build documentation
+      - name: Build stable documentation
         run: dotnet tool run docfx docs/docfx.json
+
+      - name: Restore preview API projects
+        working-directory: .versions/preview
+        run: |
+          dotnet restore src/AnyCli/AnyCli.csproj
+          dotnet restore src/AnyCli.Testing/AnyCli.Testing.csproj
+          dotnet restore src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj
+          dotnet restore src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj
+
+      - name: Build preview API assemblies
+        working-directory: .versions/preview
+        run: |
+          dotnet build src/AnyCli/AnyCli.csproj --configuration Release --framework net11.0 --no-restore --nologo
+          dotnet build src/AnyCli.Testing/AnyCli.Testing.csproj --configuration Release --framework net11.0 --no-restore --nologo
+          dotnet build src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj --configuration Release --framework net11.0 --no-restore --nologo
+          dotnet build src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj --configuration Release --framework net11.0 --no-restore --nologo
+
+      - name: Share version selector with preview docs
+        run: |
+          preview_main=".versions/preview/docs/template/public/main.js"
+          if [ -f "$preview_main" ] && ! grep -qE "versions[[:space:]]*:" "$preview_main"; then
+            cp docs/template/public/main.js "$preview_main"
+          fi
+
+      - name: Build preview documentation
+        run: dotnet tool run docfx .versions/preview/docs/docfx.json
+
+      - name: Assemble versioned site
+        run: |
+          mkdir -p docs/_site/v2
+          cp -R .versions/preview/docs/_site/. docs/_site/v2/
+          rm -f docs/_site/v2/versions.json
 
       - name: Add social metadata
         run: dotnet run scripts/add-social-meta.cs -- docs/_site

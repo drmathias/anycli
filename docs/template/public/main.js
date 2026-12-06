@@ -2,7 +2,12 @@
 //
 // SPDX-License-Identifier: MIT
 
+const siteRoot = document.querySelector('meta[name="docfx:rel"]')?.content ?? '';
+const isPreviewDocs = window.location.pathname.includes('/v2/');
+const versions = `${siteRoot}${isPreviewDocs ? '../' : ''}versions.json`;
+
 export default {
+  versions,
   iconLinks: [
     {
       icon: 'github',

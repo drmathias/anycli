@@ -82,6 +82,11 @@
         "files": [
           "**"
         ]
+      },
+      {
+        "files": [
+          "versions.json"
+        ]
       }
     ]
   }
