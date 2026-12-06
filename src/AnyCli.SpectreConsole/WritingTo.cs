@@ -2,17 +2,20 @@
 //
 // SPDX-License-Identifier: MIT
 
-using Spectre.Console;
-
 namespace AnyCli.SpectreConsole;
 
 /// <summary>
-/// Provides the ANSI console for standard output.
+/// Identifies the standard stream to write to.
 /// </summary>
-public interface IAnsiConsoleOutputWriter
+public enum WritingTo
 {
     /// <summary>
-    /// Gets the ANSI console for standard output.
+    /// Write to standard output.
     /// </summary>
-    IAnsiConsole Output { get; }
+    Output,
+
+    /// <summary>
+    /// Write to standard error.
+    /// </summary>
+    Error,
 }

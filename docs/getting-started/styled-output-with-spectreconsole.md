@@ -37,12 +37,12 @@ public sealed class ListCommand : NoParametersAsyncCommand
         CancellationToken cancellationToken)
     {
         var tasks = await new TodoStore(TodoStore.DataPath).LoadAsync(cancellationToken);
+        var output = context.GetAnsiConsole(WritingTo.Output);
 
         if (tasks.Count == 0)
         {
-            context.AnsiConsole.Output.MarkupLine("[yellow]No tasks yet.[/]");
-            context.AnsiConsole.Output.MarkupLine(
-                "[grey]Add one with: todo add \"Write docs\"[/]");
+            output.MarkupLine("[yellow]No tasks yet.[/]");
+            output.MarkupLine("[grey]Add one with: todo add \"Write docs\"[/]");
             return 0;
         }
 
@@ -67,19 +67,19 @@ public sealed class ListCommand : NoParametersAsyncCommand
                 Markup.Escape(task.Title));
         }
 
-        context.AnsiConsole.Output.Write(table);
+        output.Write(table);
 
         var done = tasks.Count(task => task.IsDone);
         var pending = tasks.Count - done;
 
-        context.AnsiConsole.Output.MarkupLineInterpolated(
+        output.MarkupLineInterpolated(
             $"[grey]{tasks.Count} tasks · {done} done · {pending} pending[/]");
         return 0;
     }
 }
 ```
 
-`context.AnsiConsole.Output` is a Spectre console for standard output. IDs are grey, statuses and priorities use their own colours, and the summary line sits below the table. `Markup.Escape` keeps task titles from being interpreted as Spectre markup.
+`context.GetAnsiConsole(WritingTo.Output)` returns a Spectre console that writes to standard output. IDs are grey, statuses and priorities use their own colours, and the summary line sits below the table. `Markup.Escape` keeps task titles from being interpreted as Spectre markup.
 
 ## Update the add output
 
@@ -100,7 +100,7 @@ public sealed class AddCommand : IAsyncCommand<AddParameters>
         tasks.Add(new TodoItem(id, parameters.Title, parameters.Priority));
         await store.SaveAsync(tasks, cancellationToken);
 
-        context.AnsiConsole.Output.MarkupLineInterpolated(
+        context.GetAnsiConsole(WritingTo.Output).MarkupLineInterpolated(
             $"[green]Added task [bold]{id}[/]: {Markup.Escape(parameters.Title)} ({parameters.Priority.ToString().ToLowerInvariant()})[/]");
         return 0;
     }

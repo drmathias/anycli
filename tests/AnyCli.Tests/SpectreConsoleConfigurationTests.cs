@@ -45,7 +45,7 @@ public class SpectreConsoleConfigurationTests
     {
         public override int Execute(CommandContext context)
         {
-            context.AnsiConsole.Output.Markup("[green]ok[/]");
+            context.GetAnsiConsole(WritingTo.Output).Markup("[green]ok[/]");
             return 0;
         }
     }

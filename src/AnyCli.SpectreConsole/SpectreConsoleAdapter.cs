@@ -18,13 +18,10 @@ public static class SpectreConsoleAdapter
 {
     private static readonly ConditionalWeakTable<
         IConsole,
-        ConcurrentDictionary<SpectreConsoleOptions, IAnsiConsoleWriter>> CommandWriters = [];
+        ConcurrentDictionary<SpectreConsoleOptions, AnsiConsolePair>> CommandConsoles = [];
     private static readonly ConditionalWeakTable<
         IConsoleWriter,
-        ConcurrentDictionary<SpectreConsoleOptions, IAnsiConsoleWriter>> ConsoleWriters = [];
-    private static readonly ConditionalWeakTable<
-        IOutputWriter,
-        ConcurrentDictionary<SpectreConsoleOptions, IAnsiConsoleErrorWriter>> ErrorWriters = [];
+        ConcurrentDictionary<SpectreConsoleOptions, AnsiConsolePair>> WriterConsoles = [];
     private static readonly ConditionalWeakTable<
         IOutputWriter,
         ConcurrentDictionary<SpectreConsoleOptions, IAnsiConsole>> OutputConsoles = [];
@@ -63,49 +60,52 @@ public static class SpectreConsoleAdapter
     extension(CommandContext context)
     {
         /// <summary>
-        /// Gets the ANSI consoles for the command's standard output and error.
+        /// Gets the ANSI console for the requested standard stream.
         /// </summary>
-        /// <remarks>
-        /// The console instances and writer wrapper are shared by the underlying writers and
-        /// configured application options.
-        /// </remarks>
-        public IAnsiConsoleWriter AnsiConsole =>
-            GetCommandConsoleWriter(context.Console, context.Application);
+        /// <param name="destination">The stream to write to.</param>
+        /// <returns>The ANSI console for the requested stream.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="destination"/> is not a supported stream.
+        /// </exception>
+        public IAnsiConsole GetAnsiConsole(WritingTo destination) =>
+            GetCommandConsoles(context.Console, context.Application).Get(destination);
     }
 
     extension(HelpContext context)
     {
         /// <summary>
-        /// Gets the ANSI consoles for the help context's standard output and error.
+        /// Gets the ANSI console for the requested standard stream.
         /// </summary>
-        /// <remarks>
-        /// The console instances and writer wrapper are shared by the underlying writers and
-        /// configured application options.
-        /// </remarks>
-        public IAnsiConsoleWriter AnsiConsole =>
-            GetConsoleWriter(context.Console, context.Application);
+        /// <param name="destination">The stream to write to.</param>
+        /// <returns>The ANSI console for the requested stream.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="destination"/> is not a supported stream.
+        /// </exception>
+        public IAnsiConsole GetAnsiConsole(WritingTo destination) =>
+            GetWriterConsoles(context.Console, context.Application).Get(destination);
     }
 
     extension(CommandErrorContext context)
     {
         /// <summary>
-        /// Gets the ANSI console for the error context's standard error.
+        /// Gets the ANSI console for the requested standard stream.
         /// </summary>
-        /// <remarks>
-        /// The console instance and writer wrapper are shared by the underlying writer and
-        /// configured application options.
-        /// </remarks>
-        public IAnsiConsoleErrorWriter AnsiConsole =>
-            GetErrorWriter(context.Console.Error, context.Application);
+        /// <param name="destination">The stream to write to.</param>
+        /// <returns>The ANSI console for the requested stream.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="destination"/> is not a supported stream.
+        /// </exception>
+        public IAnsiConsole GetAnsiConsole(WritingTo destination) =>
+            GetWriterConsoles(context.Console, context.Application).Get(destination);
     }
 
-    private static IAnsiConsoleWriter GetCommandConsoleWriter(
+    private static AnsiConsolePair GetCommandConsoles(
         IConsole console,
         ApplicationInfo application)
     {
         var options = GetOptions(application);
 
-        return CommandWriters
+        return CommandConsoles
             .GetValue(console, static _ => new())
             .GetOrAdd(
                 options,
@@ -117,40 +117,27 @@ public static class SpectreConsoleAdapter
                         output = new InputAnsiConsole(output, inputSource.AnsiInput);
                     }
 
-                    return new AnsiConsoleWriter(output, GetErrorConsole(commandConsole.Error, consoleOptions));
+                    return new AnsiConsolePair(
+                        output,
+                        GetErrorConsole(commandConsole.Error, consoleOptions));
                 },
                 console);
     }
 
-    private static IAnsiConsoleWriter GetConsoleWriter(
+    private static AnsiConsolePair GetWriterConsoles(
         IConsoleWriter console,
         ApplicationInfo application)
     {
         var options = GetOptions(application);
 
-        return ConsoleWriters
+        return WriterConsoles
             .GetValue(console, static _ => new())
             .GetOrAdd(
                 options,
-                static (consoleOptions, consoleWriter) => new AnsiConsoleWriter(
+                static (consoleOptions, consoleWriter) => new AnsiConsolePair(
                     GetOutputConsole(consoleWriter.Output, consoleOptions),
                     GetErrorConsole(consoleWriter.Error, consoleOptions)),
                 console);
-    }
-
-    private static IAnsiConsoleErrorWriter GetErrorWriter(
-        IOutputWriter errorWriter,
-        ApplicationInfo application)
-    {
-        var options = GetOptions(application);
-
-        return ErrorWriters
-            .GetValue(errorWriter, static _ => new())
-            .GetOrAdd(
-                options,
-                static (consoleOptions, writer) => new AnsiConsoleErrorWriter(
-                    GetErrorConsole(writer, consoleOptions)),
-                errorWriter);
     }
 
     private static SpectreConsoleOptions GetOptions(ApplicationInfo application) =>

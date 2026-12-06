@@ -48,8 +48,11 @@ public sealed class OutputCommand : NoParametersCommand
 {
     public override int Execute(CommandContext context)
     {
-        context.AnsiConsole.Output.MarkupLine("output");
-        context.AnsiConsole.Error.MarkupLine("error");
+        var output = context.GetAnsiConsole(WritingTo.Output);
+        var error = context.GetAnsiConsole(WritingTo.Error);
+
+        output.MarkupLine("output");
+        error.MarkupLine("error");
         return 0;
     }
 }
@@ -58,7 +61,7 @@ public sealed class ConfirmCommand : NoParametersCommand
 {
     public override int Execute(CommandContext context)
     {
-        var confirmed = context.AnsiConsole.Output.Confirm("Continue?", false);
+        var confirmed = context.GetAnsiConsole(WritingTo.Output).Confirm("Continue?", false);
         context.Console.Output.Write(confirmed ? "confirmed" : "declined");
         return 0;
     }

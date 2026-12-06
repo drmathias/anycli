@@ -18,9 +18,7 @@ Use the `AnyCli.SpectreConsole` namespace for the adapter, providers, writers, a
 
 The adapter provides:
 
-- `context.AnsiConsole.Output` and `context.AnsiConsole.Error` on command contexts
-- `context.AnsiConsole.Output` on help contexts
-- `context.AnsiConsole.Error` on command error contexts
+- `context.GetAnsiConsole(WritingTo)` on command, help, and command error contexts
 - `UseSpectreHelpRenderer` for styled help through `SpectreHelpRenderer`
 - `UseSpectreErrorWriter` for styled errors through `SpectreCommandErrorWriter`
 
@@ -101,7 +99,7 @@ The adapter also supports direct console creation through `SpectreConsoleAdapter
 - [`SpectreHelpRenderer`](xref:AnyCli.SpectreConsole.SpectreHelpRenderer), [`SpectreHelpOptions`](xref:AnyCli.SpectreConsole.SpectreHelpOptions)
 - [`SpectreCommandErrorWriter`](xref:AnyCli.SpectreConsole.SpectreCommandErrorWriter), [`SpectreErrorOptions`](xref:AnyCli.SpectreConsole.SpectreErrorOptions)
 - [`SpectreConsoleOptions`](xref:AnyCli.SpectreConsole.SpectreConsoleOptions), [`DeterministicSpectreConsoleOptions`](xref:AnyCli.SpectreConsole.Testing.DeterministicSpectreConsoleOptions)
-- [`IAnsiConsoleWriter`](xref:AnyCli.SpectreConsole.IAnsiConsoleWriter), [`IAnsiConsoleOutputWriter`](xref:AnyCli.SpectreConsole.IAnsiConsoleOutputWriter), [`IAnsiConsoleErrorWriter`](xref:AnyCli.SpectreConsole.IAnsiConsoleErrorWriter)
+- [`WritingTo`](xref:AnyCli.SpectreConsole.WritingTo)
 
 ## Related
 

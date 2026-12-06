@@ -12,7 +12,7 @@ namespace AnyCli.Tests;
 public class SpectreConsoleAdapterTests
 {
     [Test]
-    public async Task Command_AnsiConsolePropertyWritesToOutputAndError()
+    public async Task Command_GetAnsiConsoleWritesToOutputAndError()
     {
         var result = await Run<PropertyCommand>("property");
 
@@ -22,7 +22,7 @@ public class SpectreConsoleAdapterTests
     }
 
     [Test]
-    public async Task Command_AnsiConsoleAccessIsCachedAndShared()
+    public async Task Command_GetAnsiConsoleIsCached()
     {
         var result = await Run<CachingCommand>("caching");
 
@@ -30,7 +30,7 @@ public class SpectreConsoleAdapterTests
     }
 
     [Test]
-    public async Task AnsiConsole_IsSharedBetweenInterceptorAndCommand()
+    public async Task GetAnsiConsole_IsSharedBetweenInterceptorAndCommand()
     {
         ConsoleCapture.Output = null;
 
@@ -80,8 +80,8 @@ public class SpectreConsoleAdapterTests
     {
         public override int Execute(CommandContext context)
         {
-            context.AnsiConsole.Output.Markup("out");
-            context.AnsiConsole.Error.Markup("err");
+            context.GetAnsiConsole(WritingTo.Output).Markup("out");
+            context.GetAnsiConsole(WritingTo.Error).Markup("err");
             return 0;
         }
     }
@@ -90,11 +90,9 @@ public class SpectreConsoleAdapterTests
     {
         public override int Execute(CommandContext context)
         {
-            var first = context.AnsiConsole;
-            var second = context.AnsiConsole;
-            var sameWrapper = ReferenceEquals(first, second);
-            var sameOutput = ReferenceEquals(first.Output, second.Output);
-            context.Console.Output.Write(sameWrapper && sameOutput ? "same" : "different");
+            var first = context.GetAnsiConsole(WritingTo.Output);
+            var second = context.GetAnsiConsole(WritingTo.Output);
+            context.Console.Output.Write(ReferenceEquals(first, second) ? "same" : "different");
             return 0;
         }
     }
@@ -111,7 +109,7 @@ public class SpectreConsoleAdapterTests
             Func<CancellationToken, Task<int>> next,
             CancellationToken cancellationToken)
         {
-            ConsoleCapture.Output = context.AnsiConsole.Output;
+            ConsoleCapture.Output = context.GetAnsiConsole(WritingTo.Output);
             return next.Invoke(cancellationToken);
         }
     }
@@ -121,7 +119,7 @@ public class SpectreConsoleAdapterTests
         public override int Execute(CommandContext context)
         {
             context.Console.Output.Write(
-                ReferenceEquals(ConsoleCapture.Output, context.AnsiConsole.Output)
+                ReferenceEquals(ConsoleCapture.Output, context.GetAnsiConsole(WritingTo.Output))
                     ? "same"
                     : "different");
             return 0;
@@ -133,7 +131,7 @@ public class SpectreConsoleAdapterTests
         public override int Execute(CommandContext context)
         {
             context.Console.Output.WriteLine("raw");
-            context.AnsiConsole.Output.Markup("ok");
+            context.GetAnsiConsole(WritingTo.Output).Markup("ok");
             return 0;
         }
     }
@@ -142,7 +140,7 @@ public class SpectreConsoleAdapterTests
     {
         public override int Execute(CommandContext context)
         {
-            context.AnsiConsole.Error.Markup("boom");
+            context.GetAnsiConsole(WritingTo.Error).Markup("boom");
             return 0;
         }
     }

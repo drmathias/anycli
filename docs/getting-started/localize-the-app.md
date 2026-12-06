@@ -256,9 +256,11 @@ public static class TodoText
 Update the empty-list output in `ListCommand`:
 
 ```csharp
-context.AnsiConsole.Output.MarkupLineInterpolated(
+var output = context.GetAnsiConsole(WritingTo.Output);
+
+output.MarkupLineInterpolated(
     $"[yellow]{TodoText.Get("NoTasksYet")}[/]");
-context.AnsiConsole.Output.MarkupLineInterpolated(
+output.MarkupLineInterpolated(
     $"[grey]{TodoText.Get("AddFirstTaskHint")}[/]");
 ```
 
@@ -271,13 +273,13 @@ var message = TodoText.Format(
     Markup.Escape(parameters.Title),
     parameters.Priority.ToString().ToLowerInvariant());
 
-context.AnsiConsole.Output.MarkupLineInterpolated($"[green]{message}[/]");
+context.GetAnsiConsole(WritingTo.Output).MarkupLineInterpolated($"[green]{message}[/]");
 ```
 
 Use the same approach for the task-not-found message in `DoneCommand`:
 
 ```csharp
-context.AnsiConsole.Error.MarkupLineInterpolated(
+context.GetAnsiConsole(WritingTo.Error).MarkupLineInterpolated(
     $"[red]{TodoText.Format("TaskNotFound", parameters.Id)}[/]");
 ```
 

@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 # Expose consoles to services
 
-Commands receive an `IConsole`, and the Spectre.Console adapter adds `AnsiConsole`. Services resolved deeper in the dependency graph often need the same consoles but do not receive a command context. Use an async-local accessor to expose the active consoles without passing them through every method.
+Commands receive an `IConsole`, and the Spectre.Console adapter adds `GetAnsiConsole(WritingTo)`. Services resolved deeper in the dependency graph often need the same consoles but do not receive a command context. Use an async-local accessor to expose the active consoles without passing them through every method.
 
 Prefer passing `IConsole` or `IAnsiConsole` explicitly when a method already has access. Use this pattern when this is infeasible, such as when providing an implementation of an abstract type you do not own.
 
@@ -17,10 +17,23 @@ The accessor stores a small snapshot instead of the full interceptor context.
 ```csharp
 using AnyCli.Console;
 using AnyCli.SpectreConsole;
+using Spectre.Console;
 
-public sealed record CommandConsole(
-    IConsole Console,
-    IAnsiConsoleWriter AnsiConsole);
+public sealed class CommandConsole(
+    IConsole console,
+    IAnsiConsole output,
+    IAnsiConsole error)
+{
+    public IConsole Console { get; } = console;
+
+    public IAnsiConsole GetAnsiConsole(WritingTo destination) =>
+        destination switch
+        {
+            WritingTo.Output => output,
+            WritingTo.Error => error,
+            _ => throw new ArgumentOutOfRangeException(nameof(destination)),
+        };
+}
 
 public interface ICommandConsoleAccessor
 {
@@ -79,7 +92,12 @@ public sealed class CommandConsoleInterceptor(
         Func<CancellationToken, Task<int>> next,
         CancellationToken cancellationToken)
     {
-        using var scope = accessor.Push(new CommandConsole(context.Console, context.AnsiConsole));
+        var output = context.GetAnsiConsole(WritingTo.Output);
+        var error = context.GetAnsiConsole(WritingTo.Error);
+        using var scope = accessor.Push(new CommandConsole(
+            context.Console,
+            output,
+            error));
         return await next.Invoke(cancellationToken);
     }
 }
@@ -103,7 +121,6 @@ var app = ConsoleAppBuilder.Create()
     .ConfigureCommands<TodoExitCode>(commands => commands
         .AddAsyncCommand<AddCommand, AddParameters>("add", "Add a task"))
     .AddInterceptor<CommandConsoleInterceptor>()
-    .AddInterceptor<LoggingInterceptor>()
     .Build();
 ```
 
@@ -125,13 +142,13 @@ public sealed class TaskReporter(
             ?? throw new InvalidOperationException(
                 "The command console is only available during command execution.");
 
-        console.AnsiConsole.Output.MarkupLineInterpolated(
+        console.GetAnsiConsole(WritingTo.Output).MarkupLineInterpolated(
             $"[green]Added[/] {Markup.Escape(title)}");
     }
 }
 ```
 
-Use `console.Console` for raw console access and `console.AnsiConsole.Output` or `console.AnsiConsole.Error` for Spectre output.
+Use `console.Console` for raw console access and `console.GetAnsiConsole(WritingTo.Output)` or `console.GetAnsiConsole(WritingTo.Error)` for Spectre output.
 
 ## Lifetime and ordering
 

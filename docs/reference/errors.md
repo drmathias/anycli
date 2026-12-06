@@ -28,9 +28,9 @@ Errors are handled through `CommandErrorContext`, which contains:
 - the application metadata
 - the command path associated with the error
 - the structured error
-- the console error writer
+- the console writer for standard output and error
 
-Error output is written to standard error through an `IConsoleErrorWriter`.
+By default, error handling uses `PlainCommandErrorWriter`, which writes to standard error through `CommandErrorContext.Console.Error`.
 
 ## Handler pipeline
 
@@ -72,7 +72,7 @@ Cancellation is separate. Cancellation propagates through `RunAsync` and is not 
 - [`ICommandErrorWriter`](xref:AnyCli.Errors.ICommandErrorWriter), [`PlainCommandErrorWriter`](xref:AnyCli.Errors.PlainCommandErrorWriter)
 - [`ParameterSource`](xref:AnyCli.Errors.ParameterSource), [`CommandErrorResourceKeys`](xref:AnyCli.Errors.CommandErrorResourceKeys)
 - [`CommandErrorHandlingBuilder`](xref:AnyCli.Commands.Registration.CommandErrorHandlingBuilder)
-- [`IConsoleErrorWriter`](xref:AnyCli.Console.IConsoleErrorWriter), [`IOutputWriter`](xref:AnyCli.Console.IOutputWriter)
+- [`IConsoleWriter`](xref:AnyCli.Console.IConsoleWriter), [`IOutputWriter`](xref:AnyCli.Console.IOutputWriter)
 
 ## Related
 

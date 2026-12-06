@@ -153,8 +153,8 @@ public class SpectreCliTestHarnessTests
     {
         public override int Execute(CommandContext context)
         {
-            context.AnsiConsole.Output.MarkupLine("[green]output[/]");
-            context.AnsiConsole.Error.MarkupLine("[red]error[/]");
+            context.GetAnsiConsole(WritingTo.Output).MarkupLine("[green]output[/]");
+            context.GetAnsiConsole(WritingTo.Error).MarkupLine("[red]error[/]");
             return 0;
         }
     }
@@ -163,7 +163,7 @@ public class SpectreCliTestHarnessTests
     {
         public override int Execute(CommandContext context)
         {
-            var confirmed = context.AnsiConsole.Output.Confirm("Continue?", false);
+            var confirmed = context.GetAnsiConsole(WritingTo.Output).Confirm("Continue?", false);
             context.Console.Output.Write(confirmed ? "confirmed" : "declined");
             return 0;
         }
@@ -174,7 +174,7 @@ public class SpectreCliTestHarnessTests
         public override int Execute(CommandContext context)
         {
             context.Console.Output.WriteLine("Found 3 files");
-            var confirmed = context.AnsiConsole.Output.Confirm("Delete these 3 files?", false);
+            var confirmed = context.GetAnsiConsole(WritingTo.Output).Confirm("Delete these 3 files?", false);
             context.Console.Output.WriteLine(confirmed ? "deleted" : "cancelled");
             return 0;
         }

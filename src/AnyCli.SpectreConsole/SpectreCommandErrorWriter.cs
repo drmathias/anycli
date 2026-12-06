@@ -32,7 +32,7 @@ public sealed class SpectreCommandErrorWriter(SpectreErrorOptions? options = nul
         ArgumentNullException.ThrowIfNull(context);
         cancellationToken.ThrowIfCancellationRequested();
 
-        var console = context.AnsiConsole.Error;
+        var console = context.GetAnsiConsole(WritingTo.Error);
         console.Write(new Text(message, _options.ErrorStyle));
         console.WriteLine();
 

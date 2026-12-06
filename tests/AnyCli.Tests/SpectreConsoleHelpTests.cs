@@ -32,7 +32,7 @@ public class SpectreConsoleHelpTests
             RootHelpContext context,
             CancellationToken cancellationToken)
         {
-            context.AnsiConsole.Output.Markup("help");
+            context.GetAnsiConsole(WritingTo.Output).Markup("help");
             return ValueTask.CompletedTask;
         }
 
@@ -40,7 +40,7 @@ public class SpectreConsoleHelpTests
             CommandHelpContext context,
             CancellationToken cancellationToken)
         {
-            context.AnsiConsole.Output.Markup("help");
+            context.GetAnsiConsole(WritingTo.Output).Markup("help");
             return ValueTask.CompletedTask;
         }
     }

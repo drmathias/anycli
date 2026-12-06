@@ -35,12 +35,12 @@ public sealed class ListCommand : NoParametersAsyncCommand<TodoExitCode>
         CancellationToken cancellationToken)
     {
         var tasks = await new TodoStore(TodoStore.DataPath).LoadAsync(cancellationToken);
+        var output = context.GetAnsiConsole(WritingTo.Output);
 
         if (tasks.Count == 0)
         {
-            context.AnsiConsole.Output.MarkupLine("[yellow]No tasks yet.[/]");
-            context.AnsiConsole.Output.MarkupLine(
-                "[grey]Add one with: todo add \"Write docs\"[/]");
+            output.MarkupLine("[yellow]No tasks yet.[/]");
+            output.MarkupLine("[grey]Add one with: todo add \"Write docs\"[/]");
             return TodoExitCode.Success;
         }
 
@@ -65,12 +65,12 @@ public sealed class ListCommand : NoParametersAsyncCommand<TodoExitCode>
                 Markup.Escape(task.Title));
         }
 
-        context.AnsiConsole.Output.Write(table);
+        output.Write(table);
 
         var done = tasks.Count(task => task.IsDone);
         var pending = tasks.Count - done;
 
-        context.AnsiConsole.Output.MarkupLineInterpolated(
+        output.MarkupLineInterpolated(
             $"[grey]{tasks.Count} tasks · {done} done · {pending} pending[/]");
         return TodoExitCode.Success;
     }
@@ -96,7 +96,7 @@ public sealed class AddCommand : IAsyncCommand<AddParameters, TodoExitCode>
         tasks.Add(new TodoItem(id, parameters.Title, parameters.Priority));
         await store.SaveAsync(tasks, cancellationToken);
 
-        context.AnsiConsole.Output.MarkupLineInterpolated(
+        context.GetAnsiConsole(WritingTo.Output).MarkupLineInterpolated(
             $"[green]Added task [bold]{id}[/]: {Markup.Escape(parameters.Title)} ({parameters.Priority.ToString().ToLowerInvariant()})[/]");
         return TodoExitCode.Success;
     }
@@ -124,20 +124,21 @@ public sealed class DoneCommand : IAsyncCommand<DoneParameters, TodoExitCode>
         var store = new TodoStore(TodoStore.DataPath);
         var tasks = (await store.LoadAsync(cancellationToken)).ToList();
         var index = tasks.FindIndex(task => task.Id == parameters.Id);
+        var output = context.GetAnsiConsole(WritingTo.Output);
+        var error = context.GetAnsiConsole(WritingTo.Error);
 
         if (index < 0)
         {
-            context.AnsiConsole.Error.MarkupLineInterpolated(
+            error.MarkupLineInterpolated(
                 $"[red]Task {parameters.Id} was not found.[/]");
-            context.AnsiConsole.Error.MarkupLine(
-                "[grey]Run 'todo list' to see task IDs.[/]");
+            error.MarkupLine("[grey]Run 'todo list' to see task IDs.[/]");
             return TodoExitCode.TaskNotFound;
         }
 
         tasks[index] = tasks[index] with { IsDone = true };
         await store.SaveAsync(tasks, cancellationToken);
 
-        context.AnsiConsole.Output.MarkupLineInterpolated(
+        output.MarkupLineInterpolated(
             $"[green]Completed task [bold]{parameters.Id}[/]: {Markup.Escape(tasks[index].Title)}[/]");
         return TodoExitCode.Success;
     }

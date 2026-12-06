@@ -46,7 +46,7 @@ public sealed class SpectreHelpRenderer : IHelpRenderer
     {
         ArgumentNullException.ThrowIfNull(context);
         cancellationToken.ThrowIfCancellationRequested();
-        var output = context.AnsiConsole.Output;
+        var output = context.GetAnsiConsole(WritingTo.Output);
         var hasCommands = context.Application.Commands.Count > 0;
         var usage = CreateRootUsage(context.Application.AppName, hasCommands);
 
@@ -81,7 +81,7 @@ public sealed class SpectreHelpRenderer : IHelpRenderer
         cancellationToken.ThrowIfCancellationRequested();
 
         var command = context.Command;
-        var output = context.AnsiConsole.Output;
+        var output = context.GetAnsiConsole(WritingTo.Output);
         var description = ResolveDescription(command, command.Description);
 
         if (!string.IsNullOrEmpty(description))

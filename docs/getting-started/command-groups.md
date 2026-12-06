@@ -48,15 +48,16 @@ public sealed class DataResetCommand(ITodoStore store)
     {
         var tasks = await store.LoadAsync(cancellationToken);
         await store.SaveAsync([], cancellationToken);
+        var output = context.GetAnsiConsole(WritingTo.Output);
 
         if (tasks.Count == 0)
         {
-            context.AnsiConsole.Output.MarkupLine("[yellow]No tasks to clear.[/]");
+            output.MarkupLine("[yellow]No tasks to clear.[/]");
             return TodoExitCode.Success;
         }
 
         var noun = tasks.Count == 1 ? "task" : "tasks";
-        context.AnsiConsole.Output.MarkupLineInterpolated(
+        output.MarkupLineInterpolated(
             $"[green]Cleared [bold]{tasks.Count}[/] {noun}.[/]");
         return TodoExitCode.Success;
     }
