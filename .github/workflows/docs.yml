@@ -61,17 +61,29 @@ jobs:
 
       - name: Restore stable API projects
         run: |
-          dotnet restore src/AnyCli/AnyCli.csproj
-          dotnet restore src/AnyCli.Testing/AnyCli.Testing.csproj
-          dotnet restore src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj
-          dotnet restore src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj
+          projects=(
+            src/AnyCli/AnyCli.csproj
+            src/AnyCli.Testing/AnyCli.Testing.csproj
+            src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj
+            src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj
+          )
+          for project in "${projects[@]}"; do
+            if [ -f "$project" ]; then dotnet restore "$project"; fi
+          done
 
       - name: Build stable API assemblies
         run: |
-          dotnet build src/AnyCli/AnyCli.csproj --configuration Release --framework net11.0 --no-restore --nologo
-          dotnet build src/AnyCli.Testing/AnyCli.Testing.csproj --configuration Release --framework net11.0 --no-restore --nologo
-          dotnet build src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj --configuration Release --framework net11.0 --no-restore --nologo
-          dotnet build src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj --configuration Release --framework net11.0 --no-restore --nologo
+          projects=(
+            src/AnyCli/AnyCli.csproj
+            src/AnyCli.Testing/AnyCli.Testing.csproj
+            src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj
+            src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj
+          )
+          for project in "${projects[@]}"; do
+            if [ -f "$project" ]; then
+              dotnet build "$project" --configuration Release --framework net11.0 --no-restore --nologo
+            fi
+          done
 
       - name: Build stable documentation
         run: dotnet tool run docfx docs/docfx.json
@@ -79,24 +91,57 @@ jobs:
       - name: Restore preview API projects
         working-directory: .versions/preview
         run: |
-          dotnet restore src/AnyCli/AnyCli.csproj
-          dotnet restore src/AnyCli.Testing/AnyCli.Testing.csproj
-          dotnet restore src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj
-          dotnet restore src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj
+          projects=(
+            src/AnyCli/AnyCli.csproj
+            src/AnyCli.Testing/AnyCli.Testing.csproj
+            src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj
+            src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj
+          )
+          for project in "${projects[@]}"; do
+            if [ -f "$project" ]; then dotnet restore "$project"; fi
+          done
 
       - name: Build preview API assemblies
         working-directory: .versions/preview
         run: |
-          dotnet build src/AnyCli/AnyCli.csproj --configuration Release --framework net11.0 --no-restore --nologo
-          dotnet build src/AnyCli.Testing/AnyCli.Testing.csproj --configuration Release --framework net11.0 --no-restore --nologo
-          dotnet build src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj --configuration Release --framework net11.0 --no-restore --nologo
-          dotnet build src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj --configuration Release --framework net11.0 --no-restore --nologo
+          projects=(
+            src/AnyCli/AnyCli.csproj
+            src/AnyCli.Testing/AnyCli.Testing.csproj
+            src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj
+            src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj
+          )
+          for project in "${projects[@]}"; do
+            if [ -f "$project" ]; then
+              dotnet build "$project" --configuration Release --framework net11.0 --no-restore --nologo
+            fi
+          done
 
-      - name: Share version selector with preview docs
+      - name: Share version selector across docs versions
         run: |
+          stable_main="docs/template/public/main.js"
           preview_main=".versions/preview/docs/template/public/main.js"
-          if [ -f "$preview_main" ] && ! grep -qE "versions[[:space:]]*:" "$preview_main"; then
-            cp docs/template/public/main.js "$preview_main"
+          selector_source=""
+          if [ -f "$preview_main" ] && grep -qE "versions[[:space:]]*:" "$preview_main"; then
+            selector_source="$preview_main"
+          elif [ -f "$stable_main" ] && grep -qE "versions[[:space:]]*:" "$stable_main"; then
+            selector_source="$stable_main"
+          fi
+
+          if [ -n "$selector_source" ]; then
+            if ! grep -qE "versions[[:space:]]*:" "$stable_main"; then cp "$selector_source" "$stable_main"; fi
+            if ! grep -qE "versions[[:space:]]*:" "$preview_main"; then cp "$selector_source" "$preview_main"; fi
+          fi
+
+          versions_source=""
+          if [ -f ".versions/preview/docs/versions.json" ]; then
+            versions_source=".versions/preview/docs/versions.json"
+          elif [ -f "docs/versions.json" ]; then
+            versions_source="docs/versions.json"
+          fi
+
+          if [ -n "$versions_source" ]; then
+            if [ ! -f "docs/versions.json" ]; then cp "$versions_source" "docs/versions.json"; fi
+            if [ ! -f ".versions/preview/docs/versions.json" ]; then cp "$versions_source" ".versions/preview/docs/versions.json"; fi
           fi
 
       - name: Build preview documentation
@@ -104,6 +149,7 @@ jobs:
 
       - name: Assemble versioned site
         run: |
+          cp docs/versions.json docs/_site/versions.json
           mkdir -p docs/_site/v2
           cp -R .versions/preview/docs/_site/. docs/_site/v2/
           rm -f docs/_site/v2/versions.json
