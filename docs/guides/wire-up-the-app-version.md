@@ -61,9 +61,9 @@ var app = ConsoleAppBuilder.Create()
 
 The version is baked in at build time, so it always matches the package version and requires no reflection. If `Version` is not set, the generated constant is empty and `--version` prints nothing.
 
-### Pre-release versions
+### Prerelease versions
 
-`$(Version)` produces a clean `1.2.3`. To include a pre-release label such as `1.2.3-rc.1`, use `$(InformationalVersion)` instead:
+`$(Version)` produces a clean `1.2.3`. To include a prerelease label such as `1.2.3-rc.1`, use `$(InformationalVersion)` instead:
 
 ```xml
 <VersionFileLine Include="    public const string Version = &quot;$(InformationalVersion)&quot;%3B" />
@@ -82,4 +82,4 @@ If you prefer not to add a build target, you can read the version from the assem
 ## Related
 
 - [Command-line syntax reference](../reference/command-line-syntax.md)
-- [Publish and Distribute](../getting-started/publish-and-distribute.md)
+- [Publish and distribute](../getting-started/publish-and-distribute.md)

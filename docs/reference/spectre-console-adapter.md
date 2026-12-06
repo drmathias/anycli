@@ -12,7 +12,7 @@ The `AnyCli.SpectreConsole` package connects AnyCLI contexts to Spectre.Console.
 dotnet add package AnyCli.SpectreConsole
 ```
 
-Use the `AnyCli.SpectreConsole` namespace for the adapter, providers, writers, and options. For exact members and signatures, use the API Reference in the top navigation.
+Use the `AnyCli.SpectreConsole` namespace for the adapter, providers, writers, and options. For exact members and signatures, use the API reference in the top navigation.
 
 ## Adapter surface
 

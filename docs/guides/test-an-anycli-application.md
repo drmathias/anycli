@@ -4,13 +4,13 @@ SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 SPDX-License-Identifier: MIT
 -->
 
-# Test a CLI Application
+# Test a CLI application
 
 It is preferable to test the whole `ConsoleApp`, not just the command class. That exercises parsing, dependency injection, help and error handling, and the process exit code.
 
 The examples use TUnit. Replace the attributes and assertions with your test framework's equivalents if needed.
 
-Using Spectre.Console? See [Test a CLI Application That Uses the Spectre.Console Adapter](test-an-anycli-spectreconsole-application.md).
+Using Spectre.Console? See [Test a CLI application that uses the Spectre.Console adapter](test-an-anycli-spectreconsole-application.md).
 
 ## Add test packages
 
@@ -157,5 +157,5 @@ The same applies to `WaitForErrorAsync`. If the timeout expires, the wait throws
 
 ## Related
 
-- [Dependency Injection](../getting-started/dependency-injection.md)
-- [Test a CLI Application That Uses the Spectre.Console Adapter](test-an-anycli-spectreconsole-application.md)
+- [Dependency injection](../getting-started/dependency-injection.md)
+- [Test a CLI application that uses the Spectre.Console adapter](test-an-anycli-spectreconsole-application.md)

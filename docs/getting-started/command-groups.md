@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 SPDX-License-Identifier: MIT
 -->
 
-# Command Groups
+# Command groups
 
 A flat command list works while `todo` is small. As commands accumulate, related operations are easier to discover when they live under a shared group. In this step, you'll add a `data` group with two commands: one that shows where tasks are stored and one that clears the task list.
 
@@ -139,4 +139,4 @@ dotnet run -- list
 
 ## Next
 
-- [Localize the App](localize-the-app.md)
+- [Localize the app](localize-the-app.md)

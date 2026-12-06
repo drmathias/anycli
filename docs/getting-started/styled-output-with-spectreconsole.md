@@ -4,13 +4,13 @@ SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 SPDX-License-Identifier: MIT
 -->
 
-# Styled Output With Spectre.Console
+# Styled output with Spectre.Console
 
 Currently `todo` prints all output as plain text. In this step, you'll render the task list as a Spectre.Console table and use Spectre styling for help and command-line errors.
 
 ## Add the package
 
-Add the AnyCLI Spectre.Console adaptor:
+Add the AnyCLI Spectre.Console adapter:
 
 ```bash
 dotnet add package AnyCli.SpectreConsole
@@ -79,7 +79,7 @@ public sealed class ListCommand : NoParametersAsyncCommand
 }
 ```
 
-`context.GetAnsiConsole(WritingTo.Output)` returns a Spectre console that writes to standard output. IDs are grey, statuses and priorities use their own colours, and the summary line sits below the table. `Markup.Escape` keeps task titles from being interpreted as Spectre markup.
+`context.GetAnsiConsole(WritingTo.Output)` returns a Spectre console that writes to standard output. IDs are grey, statuses and priorities use their own colors, and the summary line sits below the table. `Markup.Escape` keeps task titles from being interpreted as Spectre markup.
 
 ## Update the add output
 
@@ -156,8 +156,8 @@ dotnet run -- add "Write docs" --unknown
 ## Learn more
 
 - [Spectre.Console adapter reference](../reference/spectre-console-adapter.md)
-- [Test a CLI Application That Uses the Spectre.Console Adapter](../guides/test-an-anycli-spectreconsole-application.md)
+- [Test a CLI application that uses the Spectre.Console adapter](../guides/test-an-anycli-spectreconsole-application.md)
 
 ## Next
 
-- [Typed Exit Codes](typed-exit-codes.md)
+- [Typed exit codes](typed-exit-codes.md)

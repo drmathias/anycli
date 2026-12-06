@@ -4,70 +4,70 @@
 
 - name: Home
   href: index.md
-- name: Getting Started
+- name: Getting started
   expanded: true
   items:
-    - name: Your First CLI App
+    - name: Your first CLI app
       href: getting-started/your-first-cli-app.md
-    - name: Arguments and Options
+    - name: Arguments and options
       href: getting-started/arguments-and-options.md
-    - name: Styled Output With Spectre.Console
+    - name: Styled output with Spectre.Console
       href: getting-started/styled-output-with-spectreconsole.md
-    - name: Typed Exit Codes
+    - name: Typed exit codes
       href: getting-started/typed-exit-codes.md
-    - name: Dependency Injection
+    - name: Dependency injection
       href: getting-started/dependency-injection.md
-    - name: Logging With Interceptors
+    - name: Logging with interceptors
       href: getting-started/logging-with-interceptors.md
-    - name: Global Options
+    - name: Global options
       href: getting-started/global-options.md
-    - name: Command Groups
+    - name: Command groups
       href: getting-started/command-groups.md
-    - name: Localize the App
+    - name: Localize the app
       href: getting-started/localize-the-app.md
-    - name: Publish and Distribute
+    - name: Publish and distribute
       href: getting-started/publish-and-distribute.md
-- name: How-to Guides
+- name: How-to guides
   expanded: true
   items:
-    - name: Optional and Variadic Arguments
+    - name: Optional and variadic arguments
       href: guides/optional-and-variadic-arguments.md
-    - name: Require an Option
+    - name: Require an option
       href: guides/required-options.md
-    - name: Accept Repeated Options
+    - name: Accept repeated options
       href: guides/repeated-options.md
-    - name: Set Default Values
+    - name: Set default values
       href: guides/default-values.md
-    - name: Parse Custom Types
+    - name: Parse custom types
       href: guides/custom-value-parsers.md
-    - name: Write Synchronous Commands
+    - name: Write synchronous commands
       href: guides/write-synchronous-commands.md
-    - name: Write an Interceptor
+    - name: Write an interceptor
       href: guides/write-an-interceptor.md
-    - name: Expose Consoles to Services
+    - name: Expose consoles to services
       href: guides/expose-consoles-to-services.md
-    - name: Test a CLI Application
+    - name: Test a CLI application
       href: guides/test-an-anycli-application.md
-    - name: Test a CLI Application That Uses the Spectre.Console Adapter
+    - name: Test a CLI application that uses the Spectre.Console adapter
       href: guides/test-an-anycli-spectreconsole-application.md
-    - name: Handle Cancellation
+    - name: Handle cancellation
       href: guides/handle-cancellation.md
-    - name: Customize Help Output
+    - name: Customize help output
       href: guides/customize-help-output.md
-    - name: Customize Command-line Errors
+    - name: Customize command-line errors
       href: guides/customize-command-line-errors.md
-    - name: Localize Help and Errors
+    - name: Localize help and errors
       href: guides/localize-help-and-errors.md
-    - name: Wire up the App Version
+    - name: Wire up the app version
       href: guides/wire-up-the-app-version.md
 - name: Reference
   expanded: true
   items:
-    - name: Command-line Syntax
+    - name: Command-line syntax
       href: reference/command-line-syntax.md
-    - name: Parameter Attributes
+    - name: Parameter attributes
       href: reference/parameter-attributes.md
-    - name: Parameter Parsing
+    - name: Parameter parsing
       href: reference/parameter-parsing.md
     - name: Interceptors
       href: reference/interceptors.md
@@ -116,19 +116,19 @@
       href: reference/help.md
     - name: Errors
       href: reference/errors.md
-    - name: Spectre.Console Adapter
+    - name: Spectre.Console adapter
       href: reference/spectre-console-adapter.md
 - name: Explanation
   expanded: true
   items:
-    - name: Order of Execution
+    - name: Order of execution
       href: explanation/order-of-execution.md
-    - name: Understanding Help and Error Handling
+    - name: Understanding help and error handling
       href: explanation/understanding-help-and-errors.md
 - name: Comparison
   expanded: true
   items:
-    - name: Other CLI Frameworks
+    - name: Other CLI frameworks
       href: comparison/other-cli-frameworks.md
     - name: Benchmarks
       href: comparison/benchmarks.md

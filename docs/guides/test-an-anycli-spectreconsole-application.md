@@ -4,9 +4,9 @@ SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 SPDX-License-Identifier: MIT
 -->
 
-# Test a CLI Application That Uses the Spectre.Console Adapter
+# Test a CLI application that uses the Spectre.Console adapter
 
-This guide covers the Spectre.Console-specific testing additions. See [Test a CLI Application](test-an-anycli-application.md) for the shared harness concepts.
+This guide covers the Spectre.Console-specific testing additions. See [Test a CLI application](test-an-anycli-application.md) for the shared harness concepts.
 
 The examples use TUnit. Replace the attributes and assertions with your test framework's equivalents if needed.
 
@@ -175,6 +175,6 @@ Do not use `harness.Input.PushLine` for Spectre prompts; it will not feed the Sp
 
 ## Related
 
-- [Test a CLI Application](test-an-anycli-application.md)
+- [Test a CLI application](test-an-anycli-application.md)
 - [Spectre.Console adapter reference](../reference/spectre-console-adapter.md)
-- [Styled Output With Spectre.Console](../getting-started/styled-output-with-spectreconsole.md)
+- [Styled output with Spectre.Console](../getting-started/styled-output-with-spectreconsole.md)

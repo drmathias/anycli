@@ -4,9 +4,9 @@ SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 SPDX-License-Identifier: MIT
 -->
 
-# Dependency Injection
+# Dependency injection
 
-As a CLI app grows, it becomes important to decouple components in your code, to aid maintainence and testing of the application. `todo` currently creates a `JsonTodoStore` inside each command, which couples commands to JSON persistence and makes them harder to test in isolation. In this step, you'll introduce `ITodoStore`, inject it into the commands, and compose the application with Microsoft.Extensions.DependencyInjection.
+As a CLI app grows, it becomes important to decouple components in your code, to aid maintenance and testing of the application. `todo` currently creates a `TodoStore` inside each command, which couples commands to JSON persistence and makes them harder to test in isolation. In this step, you'll introduce `ITodoStore`, inject it into the commands, and compose the application with Microsoft.Extensions.DependencyInjection.
 
 AnyCLI only requires an `IServiceProvider`, so the same approach works with other DI containers.
 
@@ -145,7 +145,7 @@ using var provider = services.BuildServiceProvider(new ServiceProviderOptions
 
 ## Run the app
 
-Behaviour is unchanged:
+Behavior is unchanged:
 
 ```bash
 dotnet run -- add "Write docs" --priority high
@@ -158,8 +158,8 @@ The app now depends on `ITodoStore`, so tests can replace JSON persistence with 
 
 ## Learn more
 
-- [Test a CLI Application](../guides/test-an-anycli-application.md)
+- [Test a CLI application](../guides/test-an-anycli-application.md)
 
 ## Next
 
-- [Logging With Interceptors](logging-with-interceptors.md)
+- [Logging with interceptors](logging-with-interceptors.md)

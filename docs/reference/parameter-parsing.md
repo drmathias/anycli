@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 # Parameter parsing reference
 
-AnyCLI resolves a parser for every argument and option value at compile time. It does not use `TypeConverter` or a convention-based `TryParse` method. This page describes precedence and parsing behavior. For exact contracts and signatures, use the API Reference in the top navigation.
+AnyCLI resolves a parser for every argument and option value at compile time. It does not use `TypeConverter` or a convention-based `TryParse` method. This page describes precedence and parsing behavior. For exact contracts and signatures, use the API reference in the top navigation.
 
 ## Resolution order
 

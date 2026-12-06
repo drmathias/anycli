@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 SPDX-License-Identifier: MIT
 -->
 
-# Global Options
+# Global options
 
 As it stands `todo` currently logs at a fixed `Information` level. In this step, you'll add a global `--log-level` option so users can control the amount of diagnostic output without changing the application code.
 
@@ -157,4 +157,4 @@ dotnet run -- --log-level debug add "Write docs" --priority high
 
 ## Next
 
-- [Command Groups](command-groups.md)
+- [Command groups](command-groups.md)

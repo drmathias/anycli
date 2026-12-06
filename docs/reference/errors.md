@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 # Errors reference
 
-This page describes how AnyCLI represents, renders, and exits after command-line errors. For exact types, members, and signatures, use the API Reference in the top navigation.
+This page describes how AnyCLI represents, renders, and exits after command-line errors. For exact types, members, and signatures, use the API reference in the top navigation.
 
 ## Error model
 

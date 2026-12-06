@@ -29,9 +29,9 @@ AnyCLI is a typed, performant and Native-AOT ready command-line framework for .N
 | Package | NuGet | Details |
 | --- | --- | --- |
 | [`AnyCli`](https://www.nuget.org/packages/AnyCli) | [![NuGet](https://img.shields.io/nuget/vpre/AnyCli?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli) [![Downloads](https://img.shields.io/nuget/dt/AnyCli?label=downloads)](https://www.nuget.org/packages/AnyCli) | Core framework for building CLI applications. |
-| [`AnyCli.Testing`](https://www.nuget.org/packages/AnyCli.Testing) | [![NuGet](https://img.shields.io/nuget/vpre/AnyCli.Testing?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.Testing) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.Testing?label=downloads)](https://www.nuget.org/packages/AnyCli.Testing) | Test utilities for AnyCli applications. |
+| [`AnyCli.Testing`](https://www.nuget.org/packages/AnyCli.Testing) | [![NuGet](https://img.shields.io/nuget/vpre/AnyCli.Testing?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.Testing) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.Testing?label=downloads)](https://www.nuget.org/packages/AnyCli.Testing) | Test utilities for AnyCLI applications. |
 | [`AnyCli.SpectreConsole`](https://www.nuget.org/packages/AnyCli.SpectreConsole) | [![NuGet](https://img.shields.io/nuget/vpre/AnyCli.SpectreConsole?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.SpectreConsole?label=downloads)](https://www.nuget.org/packages/AnyCli.SpectreConsole) | Styled output, tables, markup, and rich rendering capabilities. |
-| [`AnyCli.SpectreConsole.Testing`](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) | [![NuGet](https://img.shields.io/nuget/vpre/AnyCli.SpectreConsole.Testing?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.SpectreConsole.Testing?label=downloads)](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) | Test utilities for AnyCli applications that use the Spectre.Console adapter. |
+| [`AnyCli.SpectreConsole.Testing`](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) | [![NuGet](https://img.shields.io/nuget/vpre/AnyCli.SpectreConsole.Testing?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.SpectreConsole.Testing?label=downloads)](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) | Test utilities for AnyCLI applications that use the Spectre.Console adapter. |
 
 Install the core package:
 
@@ -39,13 +39,13 @@ Install the core package:
 dotnet add package AnyCli
 ```
 
-Add the Spectre.Console adaptor when you want rich rendering:
+Add the Spectre.Console adapter when you want rich rendering:
 
 ```bash
 dotnet add package AnyCli.SpectreConsole
 ```
 
-### Minimal Example
+### Minimal example
 
 ```csharp
 using AnyCli.Commands.Execution;
@@ -78,7 +78,7 @@ public sealed class GreetCommand : ICommand<GreetParameters>
 
 ## Why use AnyCLI?
 
-AnyCLI is built around a deliberate balance between performance and utility. Common operations stay small and predictable, while help, errors, parameter binding, localization, and output rendering are available out the box.
+AnyCLI is built around a deliberate balance between performance and utility. Common operations stay small and predictable, while help, errors, parameter binding, localization, and output rendering are available out of the box.
 
 With AnyCLI, every major behavior is extensible. The help renderer, error handler, message provider, console writer, parameter parsers, interceptors, and service resolution can be replaced to fit the application.
 
@@ -112,9 +112,9 @@ Commands and framework services support dependency injection, including one scop
 
 Help output is available by default and can be replaced. Parameter descriptions and default value display text are configurable, and failures are represented as structured errors with configurable handlers, messages, output writers, and exit codes.
 
-### Localization, out the box
+### Localization, out of the box
 
-Help headings, built-in option descriptions, and error messages are localised for seven languages. Application descriptions can be localised in the same way, and UI and formatting cultures can be configured independently.
+Help headings, built-in option descriptions, and error messages are localized for seven languages. Application descriptions can be localized in the same way, and UI and formatting cultures can be configured independently.
 
 <table>
   <thead>
@@ -135,9 +135,9 @@ Help headings, built-in option descriptions, and error messages are localised fo
 
 AnyCLI supports Native AOT and trimming. The common parsing and dispatch path is designed to stay small and allocation-light.
 
-### Spectre.Console adaptor
+### Spectre.Console adapter
 
-The optional Spectre.Console adaptor adds rich output, tables, panels, markup, and styled error rendering. Plain console output remains available when rich rendering is not needed.
+The optional Spectre.Console adapter adds rich output, tables, panels, markup, and styled error rendering. Plain console output remains available when rich rendering is not needed.
 
 <table>
   <thead>
@@ -160,6 +160,6 @@ The optional Spectre.Console adaptor adds rich output, tables, panels, markup, a
 
 ## Next
 
-- [Getting Started](getting-started/your-first-cli-app.md)
+- [Getting started](getting-started/your-first-cli-app.md)
 - [Comparison with other CLI frameworks](comparison/other-cli-frameworks.md)
 - [Benchmarks](comparison/benchmarks.md)

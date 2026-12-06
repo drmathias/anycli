@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 # Command-line syntax
 
-This page summarizes the command-line forms AnyCLI accepts. For exact attribute and parser APIs, use the API Reference in the top navigation.
+This page summarizes the command-line forms AnyCLI accepts. For exact attribute and parser APIs, use the API reference in the top navigation.
 
 ## Arguments
 

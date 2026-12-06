@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 # Parameter attributes
 
-This page describes how parameter attributes are declared and how their values affect parsing and help. For exact members and signatures, use the API Reference in the top navigation.
+This page describes how parameter attributes are declared and how their values affect parsing and help. For exact members and signatures, use the API reference in the top navigation.
 
 ## Attributes
 

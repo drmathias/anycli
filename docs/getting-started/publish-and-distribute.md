@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 SPDX-License-Identifier: MIT
 -->
 
-# Publish and Distribute
+# Publish and distribute
 
 `todo` is now a complete CLI application. In this final step, you'll add a version, package it as a .NET tool, and publish a native executable.
 
@@ -29,7 +29,7 @@ dotnet run -- --version
 
 ![todo version output](../images/todo-version.png)
 
-For more information on versioning and to see the recommended practices for setting the version, see [Wire up the App Version](../guides/wire-up-the-app-version.md).
+For more information on versioning and to see the recommended practices for setting the version, see [Wire up the app version](../guides/wire-up-the-app-version.md).
 
 ## Package as a .NET tool
 
@@ -111,7 +111,7 @@ On Windows the file is `TodoCli.exe`. Native AOT requires the platform's C++ too
 
 ## Next
 
-You've completed the Getting Started tutorial. Continue with the how-to guides and reference:
+You've completed the Getting started tutorial. Continue with the how-to guides and reference:
 
 - [Optional and Variadic Arguments](../guides/optional-and-variadic-arguments.md)
 - [Handle Cancellation](../guides/handle-cancellation.md)

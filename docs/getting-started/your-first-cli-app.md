@@ -4,9 +4,9 @@ SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 SPDX-License-Identifier: MIT
 -->
 
-# Your First CLI App
+# Your first CLI app
 
-Following this tutorial, you'll build `todo`, a feature-complete task manager for the terminal. By the end, you'll have a complete CLI application with several commands, localised in 7 languages, with rich rendered output, help and error handling, typed exit codes, and more.
+Following this tutorial, you'll build `todo`, a feature-complete task manager for the terminal. By the end, you'll have a complete CLI application with several commands, localized in 7 languages, with rich rendered output, help and error handling, typed exit codes, and more.
 
 In this first step, you'll create a minimal version with a `list` command and a small JSON-backed task store.
 
@@ -91,7 +91,7 @@ public sealed class ListCommand : NoParametersAsyncCommand
 `TodoStore.DataPath` places the task file in the current user's local application data directory:
 
 - **Windows:** `%LOCALAPPDATA%\TodoCli\todo.json`
-- **MacOS:** `~/Library/Application Support/TodoCli/todo.json`
+- **macOS:** `~/Library/Application Support/TodoCli/todo.json`
 - **Linux:** `~/.local/share/TodoCli/todo.json`
 
 ## What this gives you
@@ -119,4 +119,4 @@ The `--` separates arguments for `dotnet run` from arguments for the application
 
 ## Next
 
-- [Arguments and Options](arguments-and-options.md)
+- [Arguments and options](arguments-and-options.md)

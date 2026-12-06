@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 SPDX-License-Identifier: MIT
 -->
 
-# Localize the App
+# Localize the app
 
 AnyCLI localizes its built-in help headings, standard option descriptions, and command-line errors for English, French, German, Spanish, Brazilian Portuguese, Italian, and Dutch. In this step, you'll choose the UI culture at runtime and localize the text that belongs to `todo`.
 
@@ -311,4 +311,4 @@ The command description, argument description, option description, global option
 
 ## Next
 
-- [Publish and Distribute](publish-and-distribute.md)
+- [Publish and distribute](publish-and-distribute.md)

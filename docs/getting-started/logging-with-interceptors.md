@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 SPDX-License-Identifier: MIT
 -->
 
-# Logging With Interceptors
+# Logging with interceptors
 
 Real-world CLI apps need visibility to aid diagnosis when something goes wrong. In this step, you'll add an interceptor that logs the command, its parameters, its exit code, and its duration.
 
@@ -133,4 +133,4 @@ The interceptor writes a debug message with the raw command before it runs, then
 
 ## Next
 
-- [Global Options](global-options.md)
+- [Global options](global-options.md)

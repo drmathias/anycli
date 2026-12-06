@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 SPDX-License-Identifier: MIT
 -->
 
-# Typed Exit Codes
+# Typed exit codes
 
 Scripts and automation rely on predictable process exit codes. At the moment `todo` uses integer exit codes, which is straightforward but becomes difficult to maintain as more commands and statuses are added. In this step, you'll replace them with a shared enum and add a `done` command that marks a task as complete.
 
@@ -186,8 +186,8 @@ dotnet run -- done 99
 
 ![todo task not found output](../images/todo-not-found.png)
 
-You now have a persisted, styled todo CLI with typed exit codes, help, localization, and structured error handling.
+You now have a persisted, styled todo CLI with typed exit codes, help, and structured error handling.
 
 ## Next
 
-- [Dependency Injection](dependency-injection.md)
+- [Dependency injection](dependency-injection.md)

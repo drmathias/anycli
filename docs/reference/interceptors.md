@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 # Interceptors reference
 
-Interceptors wrap command execution after command-line parsing, required-value validation, and typed parameter binding succeed, before the command result is returned. For exact interfaces and members, use the API Reference in the top navigation.
+Interceptors wrap command execution after command-line parsing, required-value validation, and typed parameter binding succeed, before the command result is returned. For exact interfaces and members, use the API reference in the top navigation.
 
 ## Interceptor kinds
 
@@ -39,7 +39,7 @@ Register an interceptor with `AddInterceptor<TInterceptor>()`:
 
 When an interceptor is registered in the service provider, it is resolved from the run's service scope. Otherwise, it is created with a public parameterless constructor.
 
-The AnyCli analyzer reports [`ANYCLI018`](diagnostics.md) when a global-options interceptor does not match the configured global options type, and [`ANYCLI019`](diagnostics.md) when an exit-code interceptor does not match the configured command exit code type.
+The AnyCLI analyzer reports [`ANYCLI018`](diagnostics.md) when a global-options interceptor does not match the configured global options type, and [`ANYCLI019`](diagnostics.md) when an exit-code interceptor does not match the configured command exit code type.
 
 For a full builder example, see [Write an interceptor](../guides/write-an-interceptor.md#register-the-interceptor).
 
@@ -88,6 +88,6 @@ The cancellation token passed to `InterceptAsync` is forwarded to `next`. An int
 - [Order of execution](../explanation/order-of-execution.md)
 - [Write an interceptor](../guides/write-an-interceptor.md)
 - [Diagnostics reference](diagnostics.md)
-- [Logging With Interceptors](../getting-started/logging-with-interceptors.md)
+- [Logging with interceptors](../getting-started/logging-with-interceptors.md)
 - [Handle Cancellation](../guides/handle-cancellation.md)
-- [Test a CLI Application](../guides/test-an-anycli-application.md)
+- [Test a CLI application](../guides/test-an-anycli-application.md)

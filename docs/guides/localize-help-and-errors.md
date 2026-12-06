@@ -275,7 +275,7 @@ On Windows PowerShell:
 $env:TODO_LANG="es"; dotnet run -- add --help
 ```
 
-Check help headings, command and parameter descriptions, default value display, and command-line errors. For automated checks, capture standard output and standard error separately; see [Test a CLI Application](test-an-anycli-application.md).
+Check help headings, command and parameter descriptions, default value display, and command-line errors. For automated checks, capture standard output and standard error separately; see [Test a CLI application](test-an-anycli-application.md).
 
 ## Related
 

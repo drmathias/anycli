@@ -27,7 +27,7 @@ try
 }
 catch (OperationCanceledException)
 {
-    Console.Error.WriteLine("Operation cancelled.");
+    Console.Error.WriteLine("Operation canceled.");
     return 130;
 }
 finally
@@ -38,7 +38,7 @@ finally
 
 Setting `eventArgs.Cancel = true` prevents the runtime from terminating immediately, so commands can clean up before the process exits. Exit code `130` is the conventional shell code for `Ctrl+C`.
 
-`RunAsync` checks the token before dispatch and passes it through interceptors to the command. A cancelled token therefore prevents a command from starting and interrupts one that is already running.
+`RunAsync` checks the token before dispatch and passes it through interceptors to the command. A canceled token therefore prevents a command from starting and interrupts one that is already running.
 
 ## Observe cancellation in commands
 

@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 SPDX-License-Identifier: MIT
 -->
 
-# Arguments and Options
+# Arguments and options
 
 Users expect to add tasks without editing a data file. Right now, every `todo` task has to be added by editing the JSON data file directly. In this step, you'll add an async `add` command with a required title argument and a priority option.
 
@@ -153,4 +153,4 @@ AnyCLI reports a structured command-line error and returns exit code `2`.
 
 ## Next
 
-- [Styled Output With Spectre.Console](styled-output-with-spectreconsole.md)
+- [Styled output with Spectre.Console](styled-output-with-spectreconsole.md)

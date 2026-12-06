@@ -126,7 +126,7 @@ See the [Spectre.Console adapter reference](../reference/spectre-console-adapter
 
 ## Test the result
 
-Run the app with `--help` for root help and `<command> --help` for command help. For automated tests, compare captured standard output; see [Test a CLI Application](test-an-anycli-application.md).
+Run the app with `--help` for root help and `<command> --help` for command help. For automated tests, compare captured standard output; see [Test a CLI application](test-an-anycli-application.md).
 
 ## Related
 

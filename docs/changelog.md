@@ -10,7 +10,7 @@ SPDX-License-Identifier: MIT
 
 # Changelog
 
-All notable changes to AnyCli are documented here. Only stable releases are listed.
+All notable changes to AnyCLI are documented here. Only stable releases are listed.
 
 ## v1.0.1
 **02 December 2026**
