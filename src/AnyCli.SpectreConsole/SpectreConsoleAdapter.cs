@@ -46,7 +46,7 @@ public static class SpectreConsoleAdapter
     public static IAnsiConsole Create(IOutputWriter writer, SpectreConsoleOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
-        options ??= new SpectreConsoleOptions();
+        options ??= SpectreConsoleOptions.Default;
 
         return AnsiConsole.Create(new AnsiConsoleSettings
         {
@@ -141,7 +141,7 @@ public static class SpectreConsoleAdapter
     }
 
     private static SpectreConsoleOptions GetOptions(ApplicationInfo application) =>
-        application.Features.Get<SpectreConsoleOptions>() ?? new SpectreConsoleOptions();
+        application.Features.Get<SpectreConsoleOptions>() ?? SpectreConsoleOptions.Default;
 
     private static IAnsiConsole GetOutputConsole(
         IOutputWriter writer,

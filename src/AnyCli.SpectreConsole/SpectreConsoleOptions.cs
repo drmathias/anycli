@@ -12,6 +12,11 @@ namespace AnyCli.SpectreConsole;
 public record SpectreConsoleOptions
 {
     /// <summary>
+    /// Gets the default console options.
+    /// </summary>
+    public static readonly SpectreConsoleOptions Default = new();
+
+    /// <summary>
     /// Gets the ANSI support mode.
     /// </summary>
     public AnsiSupport Ansi { get; init; } = AnsiSupport.Detect;
