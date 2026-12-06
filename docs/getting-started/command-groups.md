@@ -48,23 +48,21 @@ public sealed class DataResetCommand(ITodoStore store)
     {
         var tasks = await store.LoadAsync(cancellationToken);
         await store.SaveAsync([], cancellationToken);
-        var output = context.GetAnsiConsole(WritingTo.Output);
 
         if (tasks.Count == 0)
         {
-            output.MarkupLine("[yellow]No tasks to clear.[/]");
+            context.Console.Output.WriteLine("No tasks to clear.");
             return TodoExitCode.Success;
         }
 
         var noun = tasks.Count == 1 ? "task" : "tasks";
-        output.MarkupLineInterpolated(
-            $"[green]Cleared [bold]{tasks.Count}[/] {noun}.[/]");
+        context.Console.Output.WriteLine($"Cleared {tasks.Count} {noun}.");
         return TodoExitCode.Success;
     }
 }
 ```
 
-`DataResetCommand` injects `ITodoStore`, loads the current tasks, and replaces the store contents with an empty list. It uses that count to report how many tasks were cleared. `DataPathCommand` uses plain output because a filesystem path should be printed literally.
+`DataResetCommand` injects `ITodoStore`, loads the current tasks, and replaces the store contents with an empty list. It uses that count to report how many tasks were cleared. `DataPathCommand` writes the path directly so it can be copied.
 
 ## Register the commands
 
@@ -84,10 +82,7 @@ var app = ConsoleAppBuilder.Create()
     .UseServiceProvider(provider)
     .WithName("todo")
     .AddGlobalOptions<TodoGlobalOptions>()
-    .ConfigureHelp(help => help
-        .UseSpectreHelpRenderer())
     .ConfigureErrorHandling(errors => errors
-        .UseSpectreErrorWriter()
         .UseExitCode(TodoExitCode.CommandLineError))
     .ConfigureCommands<TodoExitCode>(commands => commands
         .AddAsyncCommand<ListCommand, ListParameters>("list", "List all tasks")
@@ -113,8 +108,6 @@ Inspect the group's help:
 dotnet run -- data --help
 ```
 
-![help output for the data command group](../images/todo-data-help.png)
-
 Running `todo data` without a subcommand reports that a subcommand is required and returns exit code `2`.
 
 Show the data path:
@@ -135,8 +128,10 @@ dotnet run -- data reset
 dotnet run -- list
 ```
 
-![output from add, data reset, and list](../images/todo-data-output.png)
+## See it in action
+
+![Terminal recording showing command group help, reset, and list output](../images/recordings/your-first-cli-app/07-command-groups.gif)
 
 ## Next
 
-- [Localize the app](localize-the-app.md)
+- [Styled output with Spectre.Console](styled-output-with-spectreconsole.md)

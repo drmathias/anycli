@@ -11,8 +11,6 @@
       href: getting-started/your-first-cli-app.md
     - name: Arguments and options
       href: getting-started/arguments-and-options.md
-    - name: Styled output with Spectre.Console
-      href: getting-started/styled-output-with-spectreconsole.md
     - name: Typed exit codes
       href: getting-started/typed-exit-codes.md
     - name: Dependency injection
@@ -23,6 +21,8 @@
       href: getting-started/global-options.md
     - name: Command groups
       href: getting-started/command-groups.md
+    - name: Styled output with Spectre.Console
+      href: getting-started/styled-output-with-spectreconsole.md
     - name: Localize the app
       href: getting-started/localize-the-app.md
     - name: Publish and distribute

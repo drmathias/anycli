@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ListDescription" xml:space="preserve">
+    <value>List all tasks</value>
+  </data>
+  <data name="AddDescription" xml:space="preserve">
+    <value>Add a task</value>
+  </data>
+  <data name="DoneDescription" xml:space="preserve">
+    <value>Mark a task as done</value>
+  </data>
+  <data name="DataDescription" xml:space="preserve">
+    <value>Manage task data</value>
+  </data>
+  <data name="DataPathDescription" xml:space="preserve">
+    <value>Show the task data path</value>
+  </data>
+  <data name="DataResetDescription" xml:space="preserve">
+    <value>Clear all tasks</value>
+  </data>
+  <data name="TitleDescription" xml:space="preserve">
+    <value>Task title</value>
+  </data>
+  <data name="PriorityDescription" xml:space="preserve">
+    <value>Task priority</value>
+  </data>
+  <data name="LogLevelDescription" xml:space="preserve">
+    <value>Minimum log level</value>
+  </data>
+  <data name="NoTasksYet" xml:space="preserve">
+    <value>No tasks yet.</value>
+  </data>
+  <data name="AddFirstTaskHint" xml:space="preserve">
+    <value>Add one with: todo add "Write docs"</value>
+  </data>
+  <data name="TaskAdded" xml:space="preserve">
+    <value>Added task {0}: {1} ({2})</value>
+  </data>
+  <data name="TaskNotFound" xml:space="preserve">
+    <value>Task {0} was not found.</value>
+  </data>
+  <data name="TasksSummary" xml:space="preserve">
+    <value>{0} tasks · {1} done · {2} pending</value>
+  </data>
+</root>

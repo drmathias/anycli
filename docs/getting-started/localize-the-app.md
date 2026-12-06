@@ -10,13 +10,12 @@ AnyCLI localizes its built-in help headings, standard option descriptions, and c
 
 ## Configure the culture
 
-Add the remaining usings to `Program.cs`:
+Add these usings to `Program.cs`:
 
 ```csharp
 using System.Globalization;
 using System.Resources;
 
-using AnyCli.Help;
 using AnyCli.Localization;
 ```
 
@@ -215,7 +214,7 @@ public sealed partial record AddParameters : TodoGlobalOptions
 }
 
 [GlobalOptions]
-public partial record TodoGlobalOptions
+public abstract partial record TodoGlobalOptions
 {
     [Option("--log-level", "-l")]
     [HelpDescription("Minimum log level", ResourceKey = "LogLevelDescription")]
@@ -283,7 +282,7 @@ context.GetAnsiConsole(WritingTo.Error).MarkupLineInterpolated(
     $"[red]{TodoText.Format("TaskNotFound", parameters.Id)}[/]");
 ```
 
-Apply the same pattern to table headers, status labels, priority labels, and summary text. Keep machine-readable output such as JSON and file paths stable.
+The same pattern can be extended to table headers, status labels, and priority labels as needed. Keep machine-readable output such as JSON and file paths stable.
 
 ## Run the app
 
@@ -308,6 +307,10 @@ The command description, argument description, option description, global option
 - [Localize help and error messages](../guides/localize-help-and-errors.md)
 - [Help reference](../reference/help.md)
 - [Errors reference](../reference/errors.md)
+
+## See it in action
+
+![Terminal recording showing Spanish help and list output](../images/recordings/your-first-cli-app/09-localize-the-app.gif)
 
 ## Next
 

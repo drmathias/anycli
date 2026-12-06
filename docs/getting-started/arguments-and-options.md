@@ -43,7 +43,9 @@ public async Task SaveAsync(
         Directory.CreateDirectory(directory);
     }
 
-    var json = JsonSerializer.Serialize(tasks);
+    var json = JsonSerializer.Serialize(
+        tasks,
+        TodoJsonContext.Default.IReadOnlyListTodoItem);
     await File.WriteAllTextAsync(path, json, cancellationToken);
 }
 ```
@@ -151,6 +153,10 @@ AnyCLI reports a structured command-line error and returns exit code `2`.
 - [Write synchronous commands](../guides/write-synchronous-commands.md)
 - [Parameter attributes reference](../reference/parameter-attributes.md)
 
+## See it in action
+
+![Terminal recording showing adding and listing tasks](../images/recordings/your-first-cli-app/02-arguments-and-options.gif)
+
 ## Next
 
-- [Styled output with Spectre.Console](styled-output-with-spectreconsole.md)
+- [Typed exit codes](typed-exit-codes.md)

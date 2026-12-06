@@ -8,6 +8,10 @@ SPDX-License-Identifier: MIT
 
 Following this tutorial, you'll build `todo`, a feature-complete task manager for the terminal. By the end, you'll have a complete CLI application with several commands, localized in 7 languages, with rich rendered output, help and error handling, typed exit codes, and more.
 
+## What you'll build
+
+![Terminal recording of the completed native AOT todo CLI](../images/recordings/your-first-cli-app/00-final-app.gif)
+
 In this first step, you'll create a minimal version with a `list` command and a small JSON-backed task store.
 
 ## Create the project
@@ -26,6 +30,7 @@ Replace `Program.cs` with the following:
 
 ```csharp
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 using AnyCli.Commands.Execution;
 using AnyCli.Commands.Registration;
@@ -41,6 +46,10 @@ return await app.RunAsync(args);
 /// <summary>A persisted task.</summary>
 public sealed record TodoItem(int Id, string Title, bool IsDone = false);
 
+[JsonSerializable(typeof(List<TodoItem>))]
+[JsonSerializable(typeof(IReadOnlyList<TodoItem>))]
+internal partial class TodoJsonContext : JsonSerializerContext;
+
 /// <summary>Reads tasks from a JSON file.</summary>
 public sealed class TodoStore(string path)
 {
@@ -55,7 +64,7 @@ public sealed class TodoStore(string path)
         if (!File.Exists(path)) return [];
 
         var json = await File.ReadAllTextAsync(path, cancellationToken);
-        return JsonSerializer.Deserialize<List<TodoItem>>(json) ?? [];
+        return JsonSerializer.Deserialize(json, TodoJsonContext.Default.ListTodoItem) ?? [];
     }
 }
 
@@ -83,6 +92,8 @@ public sealed class ListCommand : NoParametersAsyncCommand
     }
 }
 ```
+
+`TodoJsonContext` uses source-generated JSON metadata so the app stays compatible with Native AOT.
 
 `ListCommand` is the simplest asynchronous command shape. It receives a `CommandContext` and a cancellation token, performs its work, and returns the process exit code.
 
@@ -119,7 +130,7 @@ The `--` separates arguments for `dotnet run` from arguments for the application
 
 ## See it in action
 
-![Terminal recording showing todo help output and the list command](../images/your-first-cli-app.gif)
+![Terminal recording showing todo help and list output](../images/recordings/your-first-cli-app/01-first-app.gif)
 
 ## Next
 

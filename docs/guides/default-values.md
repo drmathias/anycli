@@ -140,10 +140,6 @@ Simple initializers are captured by the generator and shown as the default in he
 public int Count { get; init; } = 10;
 ```
 
-```text
---count    Number of items [default: 10]
-```
-
 The generator captures literals, enum members, and simple array or collection initializers. It does not execute computed initializers for help.
 
 Enum defaults use lower kebab-case by default:
@@ -151,10 +147,6 @@ Enum defaults use lower kebab-case by default:
 ```csharp
 [Option("--mode")]
 public OutputMode Mode { get; init; } = OutputMode.Json;
-```
-
-```text
---mode    Processing mode [default: json]
 ```
 
 Formatting is configurable through `IHelpValueFormatter`:

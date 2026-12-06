@@ -122,10 +122,7 @@ var app = ConsoleAppBuilder.Create()
     .UseServiceProvider(provider)
     .WithName("todo")
     .AddGlobalOptions<TodoGlobalOptions>()
-    .ConfigureHelp(help => help
-        .UseSpectreHelpRenderer())
     .ConfigureErrorHandling(errors => errors
-        .UseSpectreErrorWriter()
         .UseExitCode(TodoExitCode.CommandLineError))
     .ConfigureCommands<TodoExitCode>(commands => commands
         .AddAsyncCommand<ListCommand, ListParameters>("list", "List all tasks")
@@ -154,6 +151,10 @@ Global options can also appear before the command:
 ```bash
 dotnet run -- --log-level debug add "Write docs" --priority high
 ```
+
+## See it in action
+
+![Terminal recording showing log level controlled by a global option](../images/recordings/your-first-cli-app/06-global-options.gif)
 
 ## Next
 

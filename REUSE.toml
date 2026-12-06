@@ -14,6 +14,7 @@ path = [
     "branding/**",
     "docs/docfx.json",
     "docs/images/**",
+    "docs/recordings/fixtures/**",
     "src/AnyCli.Generators/AnalyzerReleases.Shipped.md",
     "src/AnyCli.Generators/AnalyzerReleases.Unshipped.md",
     "src/AnyCli/Errors/*.resx",

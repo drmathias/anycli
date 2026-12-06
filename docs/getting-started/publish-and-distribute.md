@@ -94,11 +94,7 @@ Common runtime identifiers:
 | Linux x64 | `linux-x64` |
 | Linux arm64 | `linux-arm64` |
 
-The executable is written under:
-
-```text
-bin/Release/<tfm>/<rid>/publish/TodoCli
-```
+The executable is written under `bin/Release/<tfm>/<rid>/publish/TodoCli`.
 
 On Windows the file is `TodoCli.exe`. Native AOT requires the platform's C++ toolchain and linker to be installed.
 
@@ -109,10 +105,14 @@ On Windows the file is `TodoCli.exe`. Native AOT requires the platform's C++ too
 | .NET tool | Easy installation and updates through NuGet; requires the .NET runtime. |
 | Native executable | Standalone distribution with fast startup; build separately for each platform. |
 
+## See it in action
+
+![Terminal recording showing app version and help output](../images/recordings/your-first-cli-app/10-publish-and-distribute.gif)
+
 ## Next
 
 You've completed the Getting started tutorial. Continue with the how-to guides and reference:
 
-- [Optional and Variadic Arguments](../guides/optional-and-variadic-arguments.md)
-- [Handle Cancellation](../guides/handle-cancellation.md)
-- [Command-line Syntax](../reference/command-line-syntax.md)
+- [Optional and variadic arguments](../guides/optional-and-variadic-arguments.md)
+- [Handle cancellation](../guides/handle-cancellation.md)
+- [Command-line syntax](../reference/command-line-syntax.md)

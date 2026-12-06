@@ -14,12 +14,16 @@ Usage: scripts/record-docs.sh <scenario>
 
 Available scenarios:
   your-first-cli-app
+  your-first-cli-app-final
 
 Requirements:
   asciinema, agg, expect, dotnet, python3
 
 On macOS, install asciinema and agg with:
   brew install asciinema agg
+
+Set RECORDING_STEPS to record selected tutorial steps, for example:
+  RECORDING_STEPS="03 08" scripts/record-docs.sh your-first-cli-app
 USAGE
 }
 
@@ -57,6 +61,7 @@ export DOTNET_CLI_UI_LANGUAGE=en
 export LANG=en_US.UTF-8
 export LC_ALL=en_US.UTF-8
 export MSBUILDTERMINALLOGGER=off
+export RECORDING_THEME="${RECORDING_THEME:-171b21,eceff4,0e1116,f97583,a2fca2,fabb72,7db4f9,c4a0f5,1f6feb,eceff4,6a737d,bf5a64,7abf7a,bf8f57,608bbf,997dbf,56d4dd,b9bbbf}"
 
 cleanup() {
     if [[ "${KEEP_RECORDING_WORK_DIR:-0}" != "1" ]]; then

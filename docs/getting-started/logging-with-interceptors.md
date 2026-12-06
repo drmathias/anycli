@@ -85,10 +85,7 @@ services.AddTransient<LoggingInterceptor>();
 var app = ConsoleAppBuilder.Create()
     .UseServiceProvider(provider)
     .WithName("todo")
-    .ConfigureHelp(help => help
-        .UseSpectreHelpRenderer())
     .ConfigureErrorHandling(errors => errors
-        .UseSpectreErrorWriter()
         .UseExitCode(TodoExitCode.CommandLineError))
     .ConfigureCommands<TodoExitCode>(commands => commands
         .AddAsyncCommand<ListCommand>("list", "List all tasks")
@@ -130,6 +127,10 @@ The interceptor writes a debug message with the raw command before it runs, then
 
 - [Write an interceptor](../guides/write-an-interceptor.md)
 - [Interceptors reference](../reference/interceptors.md)
+
+## See it in action
+
+![Terminal recording showing interceptor log output](../images/recordings/your-first-cli-app/05-logging-with-interceptors.gif)
 
 ## Next
 

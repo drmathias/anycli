@@ -93,10 +93,7 @@ using var provider = services.BuildServiceProvider();
 var app = ConsoleAppBuilder.Create()
     .UseServiceProvider(provider)
     .WithName("todo")
-    .ConfigureHelp(help => help
-        .UseSpectreHelpRenderer())
     .ConfigureErrorHandling(errors => errors
-        .UseSpectreErrorWriter()
         .UseExitCode(TodoExitCode.CommandLineError))
     .ConfigureCommands<TodoExitCode>(commands => commands
         .AddAsyncCommand<ListCommand>("list", "List all tasks")
@@ -159,6 +156,10 @@ The app now depends on `ITodoStore`, so tests can replace JSON persistence with 
 ## Learn more
 
 - [Test a CLI application](../guides/test-an-anycli-application.md)
+
+## See it in action
+
+![Terminal recording showing the todo app running with dependency injection](../images/recordings/your-first-cli-app/04-dependency-injection.gif)
 
 ## Next
 

@@ -25,7 +25,7 @@ The enum values are the process exit codes returned by the application.
 
 ## Update ListCommand
 
-Change `ListCommand` to use `NoParametersCommand<TodoExitCode>` and return the enum:
+Change `ListCommand` to use `NoParametersAsyncCommand<TodoExitCode>` and return the enum:
 
 ```csharp
 public sealed class ListCommand : NoParametersAsyncCommand<TodoExitCode>
@@ -35,43 +35,19 @@ public sealed class ListCommand : NoParametersAsyncCommand<TodoExitCode>
         CancellationToken cancellationToken)
     {
         var tasks = await new TodoStore(TodoStore.DataPath).LoadAsync(cancellationToken);
-        var output = context.GetAnsiConsole(WritingTo.Output);
 
         if (tasks.Count == 0)
         {
-            output.MarkupLine("[yellow]No tasks yet.[/]");
-            output.MarkupLine("[grey]Add one with: todo add \"Write docs\"[/]");
+            context.Console.Output.WriteLine("No tasks yet.");
             return TodoExitCode.Success;
         }
 
-        var table = new Table()
-            .Border(TableBorder.Rounded)
-            .AddColumn("ID")
-            .AddColumn("Status")
-            .AddColumn("Priority")
-            .AddColumn("Title");
-
         foreach (var task in tasks)
         {
-            table.AddRow(
-                $"[grey]{task.Id}[/]",
-                task.IsDone ? "[green]Done[/]" : "[yellow]Pending[/]",
-                task.Priority switch
-                {
-                    TodoPriority.High => "[red]High[/]",
-                    TodoPriority.Low => "[grey]Low[/]",
-                    _ => "Normal",
-                },
-                Markup.Escape(task.Title));
+            var status = task.IsDone ? "done" : "pending";
+            context.Console.Output.WriteLine($"{task.Id}: [{status}] {task.Title}");
         }
 
-        output.Write(table);
-
-        var done = tasks.Count(task => task.IsDone);
-        var pending = tasks.Count - done;
-
-        output.MarkupLineInterpolated(
-            $"[grey]{tasks.Count} tasks · {done} done · {pending} pending[/]");
         return TodoExitCode.Success;
     }
 }
@@ -96,8 +72,7 @@ public sealed class AddCommand : IAsyncCommand<AddParameters, TodoExitCode>
         tasks.Add(new TodoItem(id, parameters.Title, parameters.Priority));
         await store.SaveAsync(tasks, cancellationToken);
 
-        context.GetAnsiConsole(WritingTo.Output).MarkupLineInterpolated(
-            $"[green]Added task [bold]{id}[/]: {Markup.Escape(parameters.Title)} ({parameters.Priority.ToString().ToLowerInvariant()})[/]");
+        context.Console.Output.WriteLine($"Added task {id}: {parameters.Title}");
         return TodoExitCode.Success;
     }
 }
@@ -124,22 +99,19 @@ public sealed class DoneCommand : IAsyncCommand<DoneParameters, TodoExitCode>
         var store = new TodoStore(TodoStore.DataPath);
         var tasks = (await store.LoadAsync(cancellationToken)).ToList();
         var index = tasks.FindIndex(task => task.Id == parameters.Id);
-        var output = context.GetAnsiConsole(WritingTo.Output);
-        var error = context.GetAnsiConsole(WritingTo.Error);
 
         if (index < 0)
         {
-            error.MarkupLineInterpolated(
-                $"[red]Task {parameters.Id} was not found.[/]");
-            error.MarkupLine("[grey]Run 'todo list' to see task IDs.[/]");
+            context.Console.Error.WriteLine($"Task {parameters.Id} was not found.");
+            context.Console.Error.WriteLine("Run 'todo list' to see task IDs.");
             return TodoExitCode.TaskNotFound;
         }
 
         tasks[index] = tasks[index] with { IsDone = true };
         await store.SaveAsync(tasks, cancellationToken);
 
-        output.MarkupLineInterpolated(
-            $"[green]Completed task [bold]{parameters.Id}[/]: {Markup.Escape(tasks[index].Title)}[/]");
+        context.Console.Output.WriteLine(
+            $"Completed task {parameters.Id}: {tasks[index].Title}");
         return TodoExitCode.Success;
     }
 }
@@ -152,10 +124,7 @@ Update the app registration to use `ConfigureCommands<TodoExitCode>` and set the
 ```csharp
 var app = ConsoleAppBuilder.Create()
     .WithName("todo")
-    .ConfigureHelp(help => help
-        .UseSpectreHelpRenderer())
     .ConfigureErrorHandling(errors => errors
-        .UseSpectreErrorWriter()
         .UseExitCode(TodoExitCode.CommandLineError))
     .ConfigureCommands<TodoExitCode>(commands => commands
         .AddAsyncCommand<ListCommand>("list", "List all tasks")
@@ -176,17 +145,17 @@ dotnet run -- add "Write docs" --priority high
 dotnet run -- done 1
 ```
 
-![todo done output](../images/todo-done.png)
-
 Marking a task that does not exist returns `TodoExitCode.TaskNotFound`, which is exit code `1`:
 
 ```bash
 dotnet run -- done 99
 ```
 
-![todo task not found output](../images/todo-not-found.png)
+You now have a persisted todo CLI with typed exit codes, help, and structured error handling.
 
-You now have a persisted, styled todo CLI with typed exit codes, help, and structured error handling.
+## See it in action
+
+![Terminal recording showing typed exit codes for done and missing tasks](../images/recordings/your-first-cli-app/03-typed-exit-codes.gif)
 
 ## Next
 
