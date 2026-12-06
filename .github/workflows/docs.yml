@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Branch, tag, or commit SHA to build stable docs from (default v2)
+        description: Branch, tag, or commit SHA to build stable docs from (default main)
         required: false
         type: string
       v1_ref:
@@ -41,7 +41,7 @@ jobs:
       - name: Checkout stable docs
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref || 'v2' }}
+          ref: ${{ inputs.ref || 'main' }}
           fetch-depth: 0
 
       - name: Checkout v1 docs
