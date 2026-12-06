@@ -26,7 +26,9 @@ AnyCli is optimised for both utility and extensibility. It is mildly opinionated
 | Package | NuGet | Details |
 | --- | --- | --- |
 | [`AnyCli`](https://www.nuget.org/packages/AnyCli) | [![NuGet](https://img.shields.io/nuget/vpre/AnyCli?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli) [![Downloads](https://img.shields.io/nuget/dt/AnyCli?label=downloads)](https://www.nuget.org/packages/AnyCli) | Core framework for building CLI applications. |
+| [`AnyCli.Testing`](https://www.nuget.org/packages/AnyCli.Testing) | [![NuGet](https://img.shields.io/nuget/vpre/AnyCli.Testing?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.Testing) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.Testing?label=downloads)](https://www.nuget.org/packages/AnyCli.Testing) | Test utilities for AnyCli applications. |
 | [`AnyCli.SpectreConsole`](https://www.nuget.org/packages/AnyCli.SpectreConsole) | [![NuGet](https://img.shields.io/nuget/vpre/AnyCli.SpectreConsole?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.SpectreConsole?label=downloads)](https://www.nuget.org/packages/AnyCli.SpectreConsole) | Styled output, tables, markup, and rich rendering capabilities. |
+| [`AnyCli.SpectreConsole.Testing`](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) | [![NuGet](https://img.shields.io/nuget/vpre/AnyCli.SpectreConsole.Testing?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.SpectreConsole.Testing?label=downloads)](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) | Test utilities for AnyCli applications that use the Spectre.Console adapter. |
 
 ## Features
 
@@ -46,6 +48,7 @@ AnyCli is optimised for both utility and extensibility. It is mildly opinionated
 - Built in internationalisation - localized error messages and help for English, French, German, Spanish, Brazilian Portuguese, Italian, and Dutch
 - Configurable localization
 - Optional Spectre.Console adapter for rich, styled terminal output and error messages (tables, markup, progress bars etc.)
+- Full end-to-end testing capabilities
 
 ## Installation
 
@@ -57,6 +60,18 @@ For Spectre.Console integration:
 
 ```bash
 dotnet add package AnyCli.SpectreConsole
+```
+
+For core test utilities:
+
+```bash
+dotnet add package AnyCli.Testing
+```
+
+For Spectre.Console test utilities:
+
+```bash
+dotnet add package AnyCli.SpectreConsole.Testing
 ```
 
 ## Benchmarks

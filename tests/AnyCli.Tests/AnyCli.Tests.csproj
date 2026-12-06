@@ -23,7 +23,9 @@ SPDX-License-Identifier: MIT
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\AnyCli\AnyCli.csproj" />
+    <ProjectReference Include="..\..\src\AnyCli.Testing\AnyCli.Testing.csproj" />
     <ProjectReference Include="..\..\src\AnyCli.SpectreConsole\AnyCli.SpectreConsole.csproj" />
+    <ProjectReference Include="..\..\src\AnyCli.SpectreConsole.Testing\AnyCli.SpectreConsole.Testing.csproj" />
     <ProjectReference Include="..\..\src\AnyCli.Generators\AnyCli.Generators.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false" />

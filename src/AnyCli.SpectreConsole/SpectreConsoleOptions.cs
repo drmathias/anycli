@@ -9,7 +9,7 @@ namespace AnyCli.SpectreConsole;
 /// <summary>
 /// Configures how an <see cref="IAnsiConsole"/> is created from an output writer.
 /// </summary>
-public sealed record SpectreConsoleOptions
+public record SpectreConsoleOptions
 {
     /// <summary>
     /// Gets the ANSI support mode.
@@ -25,14 +25,4 @@ public sealed record SpectreConsoleOptions
     /// Gets the interaction mode.
     /// </summary>
     public InteractionSupport Interactive { get; init; } = InteractionSupport.Detect;
-
-    /// <summary>
-    /// Gets options that force deterministic ANSI output for tests.
-    /// </summary>
-    public static SpectreConsoleOptions ForTesting { get; } = new()
-    {
-        Ansi = AnsiSupport.Yes,
-        ColorSystem = ColorSystemSupport.Standard,
-        Interactive = InteractionSupport.No,
-    };
 }

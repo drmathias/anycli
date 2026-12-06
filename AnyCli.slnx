@@ -2,7 +2,9 @@
   <Folder Name="/src/">
     <Project Path="src/AnyCli.CodeFixes/AnyCli.CodeFixes.csproj" />
     <Project Path="src/AnyCli.Generators/AnyCli.Generators.csproj" />
+    <Project Path="src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj" />
     <Project Path="src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj" />
+    <Project Path="src/AnyCli.Testing/AnyCli.Testing.csproj" />
     <Project Path="src/AnyCli/AnyCli.csproj" />
   </Folder>
   <Folder Name="/benchmarks/">

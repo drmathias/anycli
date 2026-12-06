@@ -156,6 +156,7 @@ dotnet run -- add "Write docs" --unknown
 ## Learn more
 
 - [Spectre.Console adapter reference](../reference/spectre-console-adapter.md)
+- [Test a CLI Application That Uses the Spectre.Console Adapter](../guides/test-an-anycli-spectreconsole-application.md)
 
 ## Next
 

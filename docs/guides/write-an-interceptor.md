@@ -188,4 +188,4 @@ The application must configure both global options and typed commands, such as w
 - [Expose consoles to services](expose-consoles-to-services.md)
 - [Logging With Interceptors](../getting-started/logging-with-interceptors.md)
 - [Handle Cancellation](handle-cancellation.md)
-- [Test a CLI application](test-a-cli-application.md)
+- [Test a CLI Application](test-an-anycli-application.md)

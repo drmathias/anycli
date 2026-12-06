@@ -47,12 +47,16 @@ jobs:
       - name: Restore API projects
         run: |
           dotnet restore src/AnyCli/AnyCli.csproj
+          dotnet restore src/AnyCli.Testing/AnyCli.Testing.csproj
           dotnet restore src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj
+          dotnet restore src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj
 
       - name: Build API assemblies
         run: |
           dotnet build src/AnyCli/AnyCli.csproj --configuration Release --framework net11.0 --no-restore --nologo
+          dotnet build src/AnyCli.Testing/AnyCli.Testing.csproj --configuration Release --framework net11.0 --no-restore --nologo
           dotnet build src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj --configuration Release --framework net11.0 --no-restore --nologo
+          dotnet build src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj --configuration Release --framework net11.0 --no-restore --nologo
 
       - name: Build documentation
         run: dotnet tool run docfx docs/docfx.json

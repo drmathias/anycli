@@ -5,7 +5,6 @@
 using System.Globalization;
 using System.Resources;
 
-using AnyCli.SpectreConsole;
 using AnyCli.Tests.Fixtures;
 using AnyCli.Tests.Helpers;
 
@@ -328,27 +327,6 @@ public class ErrorHandlingTests
         await Assert.That(error.ParameterName).IsEqualTo("--count");
         await Assert.That(error.Value).IsEqualTo("nope");
         await Assert.That(error.Source).IsEqualTo(ParameterSource.Option);
-    }
-
-    [Test]
-    public async Task SpectreErrorWriter_UsesAnsiWhenForced()
-    {
-        using var error = new StringWriter();
-        var console = new TextConsole(new StringReader(string.Empty), new StringWriter(), error);
-        var context = new CommandErrorContext(
-            new ApplicationInfo("anycli", [], [], [])
-            {
-                Features = ApplicationFeatures.Create(SpectreConsoleOptions.ForTesting),
-            },
-            [],
-            new UnknownCommandError("nope", []),
-            console);
-        var writer = new SpectreCommandErrorWriter();
-
-        await writer.WriteAsync(context, "Unknown command 'nope'.", CancellationToken.None);
-
-        await Assert.That(error.ToString()).Contains("\u001b[");
-        await Assert.That(error.ToString()).Contains("Unknown command");
     }
 
     private static ConsoleApp CreateCapturingApp(

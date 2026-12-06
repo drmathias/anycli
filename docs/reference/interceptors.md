@@ -90,4 +90,4 @@ The cancellation token passed to `InterceptAsync` is forwarded to `next`. An int
 - [Diagnostics reference](diagnostics.md)
 - [Logging With Interceptors](../getting-started/logging-with-interceptors.md)
 - [Handle Cancellation](../guides/handle-cancellation.md)
-- [Test a CLI application](../guides/test-a-cli-application.md)
+- [Test a CLI Application](../guides/test-an-anycli-application.md)

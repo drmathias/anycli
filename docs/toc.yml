@@ -47,7 +47,9 @@
     - name: Expose Consoles to Services
       href: guides/expose-consoles-to-services.md
     - name: Test a CLI Application
-      href: guides/test-a-cli-application.md
+      href: guides/test-an-anycli-application.md
+    - name: Test a CLI Application That Uses the Spectre.Console Adapter
+      href: guides/test-an-anycli-spectreconsole-application.md
     - name: Handle Cancellation
       href: guides/handle-cancellation.md
     - name: Customize Help Output

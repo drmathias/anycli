@@ -24,7 +24,7 @@ The adapter provides:
 - `UseSpectreHelpRenderer` for styled help through `SpectreHelpRenderer`
 - `UseSpectreErrorWriter` for styled errors through `SpectreCommandErrorWriter`
 
-ANSI consoles are created from the existing output writers and cached per context. Raw writes through `context.Console.Output` remain available and can be mixed with Spectre output.
+ANSI consoles are created from the existing output writers and cached per writer and options. Raw writes through `context.Console.Output` remain available and can be mixed with Spectre output.
 
 ## Configuration boundary
 
@@ -34,7 +34,7 @@ ANSI consoles are created from the existing output writers and cached per contex
 
 ## Help behavior
 
-`SpectreHelpOptions` controls Spectre-specific styles. Unless overridden, help uses aqua headings, grey option placeholders, white command placeholders, and medium-purple argument syntax. Usage lines, commands, options, and descriptions use plain styles by default.
+`SpectreHelpOptions` controls Spectre-specific styles. Default styles are fairly minimalistic and can be overridden as you choose.
 
 Help rendering uses only the output stream. The underlying help context also exposes an error console because it shares the console-writer abstraction, but that stream is not part of the help pipeline.
 
@@ -44,7 +44,7 @@ Help rendering uses only the output stream. The underlying help context also exp
 
 ## Console options
 
-`SpectreConsoleOptions` controls ANSI output, color-system detection, and interaction detection. ANSI, color-system, and interaction support are detected by default.
+`SpectreConsoleOptions` controls ANSI output, color-system detection, and interaction detection. All three are detected by default.
 
 Configure the options before `Build()` with `ConfigureSpectreConsole`:
 
@@ -63,24 +63,44 @@ The settings apply to command, interceptor, help, and error contexts. The adapte
 
 ## Testing
 
-Use `SpectreConsoleOptions.ForTesting` when asserting rendered output:
+Install the testing package:
 
-```csharp
-var app = ConsoleAppBuilder.Create()
-    .WithName("todo")
-    .ConfigureSpectreConsole(SpectreConsoleOptions.ForTesting)
-    .ConfigureCommands(...)
-    .Build();
+```bash
+dotnet add package AnyCli.SpectreConsole.Testing
 ```
 
-`ForTesting` forces ANSI output, the standard color system, and non-interactive mode. The adapter also supports direct console creation through `SpectreConsoleAdapter.Create` for services that do not receive a command context.
+Use `SpectreCliTestHarness` for end-to-end tests. `SpectreCliTestHarness.SpectreOptions` forces deterministic ANSI output, enables interactive mode, and wires test input. The harness captures output while the app runs and coordinates input with prompts:
+
+```csharp
+using AnyCli.SpectreConsole.Testing;
+
+using var harness = new SpectreCliTestHarness();
+
+var app = ConsoleAppBuilder.Create()
+    .WithName("todo")
+    .ConfigureSpectreConsole(harness.SpectreOptions)
+    .ConfigureCommands(...)
+    .Build();
+
+var runTask = harness.RunAsync(app, ["delete", "1"]);
+
+await harness.WaitForOutputAsync("Delete task 1?");
+harness.AnsiInput.PushTextWithEnter("y");
+
+var exitCode = await runTask;
+```
+
+If the input is known in advance, `TestAnsiConsoleInput` can be used directly without output coordination. Use `PushTextWithEnter` for line-based prompts such as `Confirm`, and `PushKey` or `PushCharacter` for key-based prompts.
+
+The adapter also supports direct console creation through `SpectreConsoleAdapter.Create` for services that do not receive a command context.
 
 ## API reference
 
 - [`SpectreConsoleAdapter`](xref:AnyCli.SpectreConsole.SpectreConsoleAdapter)
+- [`SpectreCliTestHarness`](xref:AnyCli.SpectreConsole.Testing.SpectreCliTestHarness), [`TestAnsiConsoleInput`](xref:AnyCli.SpectreConsole.Testing.TestAnsiConsoleInput)
 - [`SpectreHelpRenderer`](xref:AnyCli.SpectreConsole.SpectreHelpRenderer), [`SpectreHelpOptions`](xref:AnyCli.SpectreConsole.SpectreHelpOptions)
 - [`SpectreCommandErrorWriter`](xref:AnyCli.SpectreConsole.SpectreCommandErrorWriter), [`SpectreErrorOptions`](xref:AnyCli.SpectreConsole.SpectreErrorOptions)
-- [`SpectreConsoleOptions`](xref:AnyCli.SpectreConsole.SpectreConsoleOptions)
+- [`SpectreConsoleOptions`](xref:AnyCli.SpectreConsole.SpectreConsoleOptions), [`DeterministicSpectreConsoleOptions`](xref:AnyCli.SpectreConsole.Testing.DeterministicSpectreConsoleOptions)
 - [`IAnsiConsoleWriter`](xref:AnyCli.SpectreConsole.IAnsiConsoleWriter), [`IAnsiConsoleOutputWriter`](xref:AnyCli.SpectreConsole.IAnsiConsoleOutputWriter), [`IAnsiConsoleErrorWriter`](xref:AnyCli.SpectreConsole.IAnsiConsoleErrorWriter)
 
 ## Related

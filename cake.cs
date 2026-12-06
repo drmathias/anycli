@@ -21,7 +21,9 @@ var benchmarkResultsDirectory = "./benchmarks/results/latest";
 var packageProjects = new[]
 {
     "./src/AnyCli/AnyCli.csproj",
+    "./src/AnyCli.Testing/AnyCli.Testing.csproj",
     "./src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj",
+    "./src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj",
 };
 
 //////////////////////////////////////////////////////////////////////

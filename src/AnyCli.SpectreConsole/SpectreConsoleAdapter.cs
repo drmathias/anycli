@@ -17,6 +17,9 @@ namespace AnyCli.SpectreConsole;
 public static class SpectreConsoleAdapter
 {
     private static readonly ConditionalWeakTable<
+        IConsole,
+        ConcurrentDictionary<SpectreConsoleOptions, IAnsiConsoleWriter>> CommandWriters = [];
+    private static readonly ConditionalWeakTable<
         IConsoleWriter,
         ConcurrentDictionary<SpectreConsoleOptions, IAnsiConsoleWriter>> ConsoleWriters = [];
     private static readonly ConditionalWeakTable<
@@ -67,7 +70,7 @@ public static class SpectreConsoleAdapter
         /// configured application options.
         /// </remarks>
         public IAnsiConsoleWriter AnsiConsole =>
-            GetConsoleWriter(context.Console, context.Application);
+            GetCommandConsoleWriter(context.Console, context.Application);
     }
 
     extension(HelpContext context)
@@ -94,6 +97,29 @@ public static class SpectreConsoleAdapter
         /// </remarks>
         public IAnsiConsoleErrorWriter AnsiConsole =>
             GetErrorWriter(context.Console.Error, context.Application);
+    }
+
+    private static IAnsiConsoleWriter GetCommandConsoleWriter(
+        IConsole console,
+        ApplicationInfo application)
+    {
+        var options = GetOptions(application);
+
+        return CommandWriters
+            .GetValue(console, static _ => new())
+            .GetOrAdd(
+                options,
+                static (consoleOptions, commandConsole) =>
+                {
+                    var output = GetOutputConsole(commandConsole.Output, consoleOptions);
+                    if (commandConsole is IAnsiConsoleInputSource inputSource)
+                    {
+                        output = new InputAnsiConsole(output, inputSource.AnsiInput);
+                    }
+
+                    return new AnsiConsoleWriter(output, GetErrorConsole(commandConsole.Error, consoleOptions));
+                },
+                console);
     }
 
     private static IAnsiConsoleWriter GetConsoleWriter(

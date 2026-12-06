@@ -120,11 +120,11 @@ dotnet run -- list
 
 ## Test with a fake store
 
-The app now depends on `ITodoStore`, so a test can replace JSON persistence with an in-memory implementation or a mock.
+The app now depends on `ITodoStore`, so tests can replace JSON persistence with an in-memory implementation or a mock.
 
 ## Learn more
 
-- [Test a CLI application](../guides/test-a-cli-application.md)
+- [Test a CLI Application](../guides/test-an-anycli-application.md)
 
 ## Next
 

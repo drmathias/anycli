@@ -10,9 +10,21 @@
           ]
         },
         {
+          "src": "../src/AnyCli.Testing/bin/Release/net11.0",
+          "files": [
+            "AnyCli.Testing.dll"
+          ]
+        },
+        {
           "src": "../src/AnyCli.SpectreConsole/bin/Release/net11.0",
           "files": [
             "AnyCli.SpectreConsole.dll"
+          ]
+        },
+        {
+          "src": "../src/AnyCli.SpectreConsole.Testing/bin/Release/net11.0",
+          "files": [
+            "AnyCli.SpectreConsole.Testing.dll"
           ]
         }
       ],
