@@ -85,6 +85,34 @@ jobs:
             fi
           done
 
+      - name: Share version selector across docs versions
+        run: |
+          stable_main="docs/template/public/main.js"
+          preview_main=".versions/preview/docs/template/public/main.js"
+          selector_source=""
+          if [ -f "$preview_main" ] && grep -qE "versions[[:space:]]*:" "$preview_main"; then
+            selector_source="$preview_main"
+          elif [ -f "$stable_main" ] && grep -qE "versions[[:space:]]*:" "$stable_main"; then
+            selector_source="$stable_main"
+          fi
+
+          if [ -n "$selector_source" ]; then
+            if ! grep -qE "versions[[:space:]]*:" "$stable_main"; then cp "$selector_source" "$stable_main"; fi
+            if ! grep -qE "versions[[:space:]]*:" "$preview_main"; then cp "$selector_source" "$preview_main"; fi
+          fi
+
+          versions_source=""
+          if [ -f ".versions/preview/docs/versions.json" ]; then
+            versions_source=".versions/preview/docs/versions.json"
+          elif [ -f "docs/versions.json" ]; then
+            versions_source="docs/versions.json"
+          fi
+
+          if [ -n "$versions_source" ]; then
+            if [ ! -f "docs/versions.json" ]; then cp "$versions_source" "docs/versions.json"; fi
+            if [ ! -f ".versions/preview/docs/versions.json" ]; then cp "$versions_source" ".versions/preview/docs/versions.json"; fi
+          fi
+
       - name: Build stable documentation
         run: dotnet tool run docfx docs/docfx.json
 
@@ -115,34 +143,6 @@ jobs:
               dotnet build "$project" --configuration Release --framework net11.0 --no-restore --nologo
             fi
           done
-
-      - name: Share version selector across docs versions
-        run: |
-          stable_main="docs/template/public/main.js"
-          preview_main=".versions/preview/docs/template/public/main.js"
-          selector_source=""
-          if [ -f "$preview_main" ] && grep -qE "versions[[:space:]]*:" "$preview_main"; then
-            selector_source="$preview_main"
-          elif [ -f "$stable_main" ] && grep -qE "versions[[:space:]]*:" "$stable_main"; then
-            selector_source="$stable_main"
-          fi
-
-          if [ -n "$selector_source" ]; then
-            if ! grep -qE "versions[[:space:]]*:" "$stable_main"; then cp "$selector_source" "$stable_main"; fi
-            if ! grep -qE "versions[[:space:]]*:" "$preview_main"; then cp "$selector_source" "$preview_main"; fi
-          fi
-
-          versions_source=""
-          if [ -f ".versions/preview/docs/versions.json" ]; then
-            versions_source=".versions/preview/docs/versions.json"
-          elif [ -f "docs/versions.json" ]; then
-            versions_source="docs/versions.json"
-          fi
-
-          if [ -n "$versions_source" ]; then
-            if [ ! -f "docs/versions.json" ]; then cp "$versions_source" "docs/versions.json"; fi
-            if [ ! -f ".versions/preview/docs/versions.json" ]; then cp "$versions_source" ".versions/preview/docs/versions.json"; fi
-          fi
 
       - name: Build preview documentation
         run: dotnet tool run docfx .versions/preview/docs/docfx.json
