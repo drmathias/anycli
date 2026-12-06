@@ -12,6 +12,46 @@ SPDX-License-Identifier: MIT
 
 All notable changes to AnyCLI are documented here. Only stable releases are listed.
 
+## v2.0.0
+**06 December 2026**
+
+Changes since `v1.0.1`.
+
+#### Highlights
+
+- Added one dependency injection scope per `RunAsync` call when the configured provider exposes `IServiceScopeFactory`
+- Added `AnyCli.Testing` and `AnyCli.SpectreConsole.Testing` packages
+- Reworked the Spectre.Console adapter around application-level console options and to provide a clearer mental model
+- Replaced exposed service providers on help and error contexts with factory interfaces
+- Added lower-bound dependency versions per target framework
+
+#### Added
+
+- Support for scoped dependency lifetimes
+- `AnyCli.Testing` package with `CliTestHarness`, that can capture and coordinate input, output and error streams
+- `AnyCli.SpectreConsole.Testing` package with a purpose-built `SpectreCliTestHarness` that supports Spectre.Console input and output
+- `IHelpRendererFactory` and `UseRendererFactory`
+- `ICommandErrorHandlerFactory` and `UseHandlerFactory`
+- `ConfigureSpectreConsole` builder extensions for configuring application-wide Spectre.Console options
+- `WritingTo` and `GetAnsiConsole(WritingTo)` for command, help, interceptor and error contexts
+- `net10.0` package dependency on `Microsoft.Extensions.DependencyInjection.Abstractions` 10.0.0
+
+#### Changed
+
+- Help and error contexts no longer expose `ServiceProvider`; type-based factories are resolved from the active service provider when one is configured (the per-run scope when `IServiceScopeFactory` is available), falling back to a public parameterless constructor
+- `CommandErrorContext.Console` is now `IConsoleWriter`, allowing error handling to access both standard output and standard error
+- Spectre.Console options are now application-level settings configured with `ConfigureSpectreConsole`
+- `SpectreConsoleOptions.Interactive` now defaults to `InteractionSupport.Detect`
+- Spectre console instances are cached per writer and options
+
+#### Breaking changes
+
+- Removed the `AnsiConsole` properties from command, help, interceptor and error contexts; use `GetAnsiConsole(WritingTo)` instead
+- Removed `SpectreConsoleAdapter.Create(IConsole)` and `SpectreConsoleAdapter.CreateError(IConsole)`. These methods are no longer required; configure Spectre options with `ConsoleAppBuilder.ConfigureSpectreConsole` instead
+- Removed `SpectreErrorOptions.ConsoleOptions`; configure Spectre options with `ConsoleAppBuilder.ConfigureSpectreConsole` instead
+- Removed `SpectreConsoleOptions.ForTesting`; use `AnyCli.SpectreConsole.Testing`
+- Removed `ServiceProvider` from `HelpRendererContext` and `CommandErrorHandlerContext`; inherit `IHelpRendererFactory` and `ICommandErrorHandlerFactory` respectively and use constructor injection
+
 ## v1.0.1
 **02 December 2026**
 
