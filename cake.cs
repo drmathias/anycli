@@ -90,14 +90,14 @@ Task("PrepareRelease")
         throw new CakeException($"Benchmark run failed with exit code {benchmarkExitCode}.");
     }
 
-    RunGit("add", "README.md");
+    RunGit("add", "README.md", "docs/comparison/benchmarks.md");
 
-    var hasReadmeChanges = StartProcess("git", new ProcessSettings
+    var hasBenchmarkChanges = StartProcess("git", new ProcessSettings
     {
-        Arguments = "diff --cached --quiet -- README.md",
+        Arguments = "diff --cached --quiet -- README.md docs/comparison/benchmarks.md",
     }) != 0;
 
-    if (hasReadmeChanges)
+    if (hasBenchmarkChanges)
     {
         var commitMessage = $"chore: update benchmark results for v{versionText}";
         var commitExitCode = StartProcess("git", new ProcessSettings
@@ -114,7 +114,8 @@ Task("PrepareRelease")
     }
     else
     {
-        Console.WriteLine("Benchmark results did not change README.md.");
+        Console.WriteLine(
+            "Benchmark results did not change README.md or docs/comparison/benchmarks.md.");
     }
 
     Console.WriteLine("Run this command to complete the release:");

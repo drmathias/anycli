@@ -63,7 +63,7 @@ if [[ "$official_run" -eq 1 && -d "$repo_root/BenchmarkDotNet.Artifacts/results"
     cp -R "$repo_root/BenchmarkDotNet.Artifacts/results/." "$results_root/"
     echo "Benchmark results copied to $results_root"
     dotnet run "$benchmarks_root/update-readme.cs" -- "$repo_root"
-    echo "Updated benchmark results in README.md"
+    echo "Updated benchmark results in README.md and docs/comparison/benchmarks.md"
 else
     echo "Filtered run: skipped README and latest-results updates."
 fi
