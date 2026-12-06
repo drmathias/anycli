@@ -98,7 +98,7 @@ var app = ConsoleAppBuilder.Create()
     .Build();
 ```
 
-AnyCLI resolves the interceptor from the configured service provider, so its `ILogger<T>` dependency is injected automatically.
+AnyCLI resolves the interceptor from the run's service scope, so its `ILogger<T>` dependency is injected automatically.
 
 Flush the file sink when the application exits:
 

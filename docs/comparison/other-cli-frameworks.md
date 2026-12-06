@@ -95,7 +95,7 @@ AnyCLI does not ship shell completion scripts or a completion protocol. Its `Com
 
 ## Dependency injection and extensibility
 
-AnyCLI accepts any `IServiceProvider`, including `Microsoft.Extensions.DependencyInjection`. Commands, interceptors, parsers, default value providers, help and error services can be resolved through DI or created from a public parameterless constructor. Interceptors are a first-class pipeline around command execution.
+AnyCLI accepts any `IServiceProvider`, including `Microsoft.Extensions.DependencyInjection`. Commands, interceptors, parsers, default value providers, help and error services can be resolved through DI or created from a public parameterless constructor. When the provider exposes `IServiceScopeFactory`, AnyCLI creates one scope per command run and disposes it when the run completes. Interceptors are a first-class pipeline around command execution.
 
 Spectre.Console.Cli has its own type registrar and documented Microsoft DI integration. It supports command interceptors and custom type converters.
 

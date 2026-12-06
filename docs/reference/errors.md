@@ -46,7 +46,7 @@ CommandError
 
 `ICommandErrorWriter` writes that text. The default writer writes unstyled text.
 
-`ConfigureErrorHandling` configures the handler, message provider, writer, and exit code. Type-based overloads are resolved from the application service provider when registered; otherwise, the public parameterless constructor is used. Instance overloads use the supplied object directly.
+`ConfigureErrorHandling` configures the handler, message provider, writer, and exit code. Type-based overloads are resolved from the run's service scope when registered; otherwise, the public parameterless constructor is used. Instance overloads use the supplied object directly.
 
 A custom handler can be created with `UseHandler(Func<CommandErrorHandlerContext, ICommandErrorHandler>)`. `CommandErrorHandlerContext` supplies the service provider, the configured message provider, the configured writer, the localization options, and a `DefaultHandler` that uses those configured components.
 

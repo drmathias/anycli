@@ -87,15 +87,17 @@ Providers are supported on:
 
 Providers are not supported on `[Argument]` or `[RequiredOption]`.
 
-When the provider type is registered in the configured service provider, that instance is used. Register the concrete provider type when it has constructor dependencies:
+When the provider type is registered in the service provider, it is resolved from the run's service scope. Register the concrete provider type when it has constructor dependencies:
 
 ```csharp
 var services = new ServiceCollection();
 services.AddSingleton<IAppPaths, AppPaths>();
 services.AddSingleton<DataFileDefaultProvider>();
 
+using var provider = services.BuildServiceProvider();
+
 var app = ConsoleAppBuilder.Create()
-    .UseServiceProvider(services.BuildServiceProvider())
+    .UseServiceProvider(provider)
     .Build();
 ```
 

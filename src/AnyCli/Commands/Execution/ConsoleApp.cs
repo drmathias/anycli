@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: MIT
 
+using Microsoft.Extensions.DependencyInjection;
+
 namespace AnyCli.Commands.Execution;
 
 /// <summary>
@@ -23,6 +25,7 @@ public sealed class ConsoleApp
     private readonly string? _name;
     private readonly CommandNode _root;
     private readonly IServiceProvider? _serviceProvider;
+    private readonly IServiceScopeFactory? _serviceScopeFactory;
     private readonly string? _version;
 
     internal ConsoleApp(
@@ -45,6 +48,8 @@ public sealed class ConsoleApp
         _globalOptionLookup = OptionLookup.Create([], globalOptions);
         _globalOptionsDefinition = globalOptionsDefinition;
         _serviceProvider = serviceProvider;
+        _serviceScopeFactory = serviceProvider as IServiceScopeFactory
+            ?? serviceProvider?.GetService(typeof(IServiceScopeFactory)) as IServiceScopeFactory;
         _helpRendererFactory = helpRendererFactory;
         _errorHandlerFactory = errorHandlerFactory;
         _errorExitCodeProvider = errorExitCodeProvider;
@@ -117,9 +122,40 @@ public sealed class ConsoleApp
         ArgumentNullException.ThrowIfNull(console);
         cancellationToken.ThrowIfCancellationRequested();
 
+        if (_serviceScopeFactory is null)
+        {
+            return await RunWithProviderAsync(
+                args,
+                console,
+                _serviceProvider,
+                cancellationToken).ConfigureAwait(false);
+        }
+
+        var scope = _serviceScopeFactory.CreateAsyncScope();
         try
         {
-            return await RunCoreAsync(args, console, cancellationToken).ConfigureAwait(false);
+            return await RunWithProviderAsync(
+                args,
+                console,
+                scope.ServiceProvider,
+                cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            await scope.DisposeAsync().ConfigureAwait(false);
+        }
+    }
+
+    private async Task<int> RunWithProviderAsync(
+        string[] args,
+        IConsole console,
+        IServiceProvider? serviceProvider,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await RunCoreAsync(args, console, serviceProvider, cancellationToken)
+                .ConfigureAwait(false);
         }
         catch (CommandErrorException exception)
         {
@@ -127,6 +163,7 @@ public sealed class ConsoleApp
                 console,
                 exception.CommandPath,
                 exception.Error,
+                serviceProvider,
                 cancellationToken).ConfigureAwait(false);
         }
     }
@@ -134,6 +171,7 @@ public sealed class ConsoleApp
     private async Task<int> RunCoreAsync(
         string[] args,
         IConsole console,
+        IServiceProvider? serviceProvider,
         CancellationToken cancellationToken)
     {
         var outputWriter = console.Output;
@@ -153,7 +191,7 @@ public sealed class ConsoleApp
                 return 0;
 
             case CommandResolutionKind.RootHelp:
-                await WriteRootHelpAsync(console, cancellationToken).ConfigureAwait(false);
+                await WriteRootHelpAsync(console, serviceProvider, cancellationToken).ConfigureAwait(false);
                 return 0;
 
             case CommandResolutionKind.CommandHelp:
@@ -161,6 +199,7 @@ public sealed class ConsoleApp
                         console,
                         resolution.Node!,
                         resolution.Path,
+                        serviceProvider,
                         cancellationToken)
                     .ConfigureAwait(false);
                 return 0;
@@ -170,6 +209,7 @@ public sealed class ConsoleApp
                     console,
                     [],
                     new NoCommandSpecifiedError(),
+                    serviceProvider,
                     cancellationToken).ConfigureAwait(false);
 
             case CommandResolutionKind.UnknownCommand:
@@ -179,6 +219,7 @@ public sealed class ConsoleApp
                     new UnknownCommandError(
                         string.Join(' ', resolution.AttemptedPath!),
                         resolution.ChildPaths!),
+                    serviceProvider,
                     cancellationToken).ConfigureAwait(false);
 
             case CommandResolutionKind.MissingSubcommand:
@@ -188,6 +229,7 @@ public sealed class ConsoleApp
                     new MissingSubcommandError(
                         string.Join(' ', resolution.Path),
                         resolution.ChildPaths!),
+                    serviceProvider,
                     cancellationToken).ConfigureAwait(false);
 
             case CommandResolutionKind.ExecuteCommand:
@@ -198,6 +240,7 @@ public sealed class ConsoleApp
                     resolution.ArgumentStartIndex,
                     console,
                     globalOptionValues,
+                    serviceProvider,
                     cancellationToken).ConfigureAwait(false);
 
             default:
@@ -212,6 +255,7 @@ public sealed class ConsoleApp
         int startIndex,
         IConsole console,
         Dictionary<string, OptionValue> globalOptionValues,
+        IServiceProvider? serviceProvider,
         CancellationToken cancellationToken)
     {
         try
@@ -223,6 +267,7 @@ public sealed class ConsoleApp
                 startIndex,
                 console,
                 globalOptionValues,
+                serviceProvider,
                 cancellationToken).ConfigureAwait(false);
         }
         catch (CommandErrorException exception)
@@ -238,6 +283,7 @@ public sealed class ConsoleApp
         int startIndex,
         IConsole console,
         Dictionary<string, OptionValue> globalOptionValues,
+        IServiceProvider? serviceProvider,
         CancellationToken cancellationToken)
     {
         var command = node.Command!;
@@ -260,7 +306,7 @@ public sealed class ConsoleApp
 
         if (helpRequested)
         {
-            await WriteCommandHelpAsync(console, node, path, cancellationToken).ConfigureAwait(false);
+            await WriteCommandHelpAsync(console, node, path, serviceProvider, cancellationToken).ConfigureAwait(false);
             return 0;
         }
 
@@ -270,7 +316,7 @@ public sealed class ConsoleApp
         var boundParameters = command.BindParameters is null
             ? null
             : await command.BindParameters(
-                    _serviceProvider,
+                    serviceProvider,
                     arguments!,
                     suppliedGlobalOptionValues,
                     cancellationToken)
@@ -289,7 +335,7 @@ public sealed class ConsoleApp
         if (_interceptorFactories.Count == 0)
         {
             return await command.Execute.Invoke(
-                _serviceProvider,
+                serviceProvider,
                 context,
                 boundParameters,
                 cancellationToken).ConfigureAwait(false);
@@ -303,10 +349,11 @@ public sealed class ConsoleApp
         return await ExecuteWithInterceptorsAsync(
                 interceptorContext,
                 token => command.Execute.Invoke(
-                    _serviceProvider,
+                    serviceProvider,
                     context,
                     boundParameters,
                     token),
+                serviceProvider,
                 cancellationToken)
             .ConfigureAwait(false);
     }
@@ -363,6 +410,7 @@ public sealed class ConsoleApp
     private Task<int> ExecuteWithInterceptorsAsync(
         CommandInterceptorContext context,
         Func<CancellationToken, Task<int>> next,
+        IServiceProvider? serviceProvider,
         CancellationToken cancellationToken)
     {
         if (_interceptorFactories.Count == 0) return next.Invoke(cancellationToken);
@@ -370,7 +418,7 @@ public sealed class ConsoleApp
         var interceptors = new ICommandInterceptor[_interceptorFactories.Count];
         for (var index = 0; index < interceptors.Length; index++)
         {
-            interceptors[index] = _interceptorFactories[index](_serviceProvider);
+            interceptors[index] = _interceptorFactories[index](serviceProvider);
         }
 
         var pipeline = next;
@@ -428,6 +476,7 @@ public sealed class ConsoleApp
         IConsole console,
         IReadOnlyList<string> commandPath,
         CommandError error,
+        IServiceProvider? serviceProvider,
         CancellationToken cancellationToken)
     {
         var context = new CommandErrorContext(
@@ -436,16 +485,19 @@ public sealed class ConsoleApp
             error,
             console);
 
-        await _errorHandlerFactory(_serviceProvider)
+        await _errorHandlerFactory(serviceProvider)
             .HandleAsync(context, cancellationToken)
             .ConfigureAwait(false);
 
         return _errorExitCodeProvider(error);
     }
 
-    private Task WriteRootHelpAsync(IConsole console, CancellationToken cancellationToken)
+    private Task WriteRootHelpAsync(
+        IConsole console,
+        IServiceProvider? serviceProvider,
+        CancellationToken cancellationToken)
     {
-        return _helpRendererFactory(_serviceProvider).WriteRootHelpAsync(
+        return _helpRendererFactory(serviceProvider).WriteRootHelpAsync(
             new RootHelpContext(console, _application),
             cancellationToken).AsTask();
     }
@@ -454,9 +506,10 @@ public sealed class ConsoleApp
         IConsole console,
         CommandNode command,
         IReadOnlyList<string> commandPath,
+        IServiceProvider? serviceProvider,
         CancellationToken cancellationToken)
     {
-        return _helpRendererFactory(_serviceProvider).WriteCommandHelpAsync(
+        return _helpRendererFactory(serviceProvider).WriteCommandHelpAsync(
             new CommandHelpContext(
                 console,
                 _application,

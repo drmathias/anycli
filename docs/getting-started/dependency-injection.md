@@ -105,9 +105,43 @@ var app = ConsoleAppBuilder.Create()
     .Build();
 ```
 
-The store is a singleton because it holds no per-run state. Commands are transient because AnyCLI resolves a fresh command instance for each run.
+The JSON store is a singleton because it is stateless and holds no per-run data. Commands are transient because AnyCLI resolves a fresh command instance for each run.
 
 Registration is only required for commands, interceptors, providers, handlers, and writers that need constructor dependencies. Types with a public parameterless constructor can be created without registration.
+
+## Lifetimes
+
+When the configured provider exposes `IServiceScopeFactory`, AnyCLI creates one dependency injection scope for each `RunAsync` call. Commands, parameter binders, interceptors, help renderers, and error handlers are all resolved from that scope.
+
+This means:
+
+- `AddSingleton` services live for the lifetime of the provider.
+- `AddScoped` services are shared within one command run and are disposed when that run completes, including when the command returns an error.
+- `AddTransient` services are created for each resolution.
+- Each run gets a fresh scope, so scoped state does not leak between commands.
+- Async scoped services are disposed asynchronously.
+
+Use scoped services for per-command state such as a unit of work, a transaction, a request context, or a per-run cache. EF Core's `DbContext` is the common example:
+
+```csharp
+using Microsoft.EntityFrameworkCore;
+
+services.AddDbContext<TodoDbContext>(options =>
+    options.UseSqlite("Data Source=todo.db"));
+services.AddScoped<TodoUnitOfWork>();
+services.AddTransient<AddCommand>();
+```
+
+`AddDbContext` registers `DbContext` as scoped by default. Do not register it as a singleton or transient. If you pass a custom `IServiceProvider` that does not expose `IServiceScopeFactory`, AnyCLI uses the provider directly and does not create scopes. In that case, use singleton or transient services, or create a scope inside the command with your container's API.
+
+When validating the application in tests or during development, enable scope validation so incorrect root-scope resolution fails immediately:
+
+```csharp
+using var provider = services.BuildServiceProvider(new ServiceProviderOptions
+{
+    ValidateScopes = true,
+});
+```
 
 ## Run the app
 

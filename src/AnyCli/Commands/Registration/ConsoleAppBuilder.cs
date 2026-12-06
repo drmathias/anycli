@@ -107,7 +107,9 @@ public sealed class ConsoleAppBuilder
     /// <returns>The current builder.</returns>
     /// <remarks>
     /// When set, registered commands and framework services are resolved from it. Types that are
-    /// not registered fall back to their public parameterless constructors.
+    /// not registered fall back to their public parameterless constructors. If the provider exposes
+    /// <c>IServiceScopeFactory</c>, each <see cref="ConsoleApp.RunAsync(string[], IConsole, CancellationToken)"/>
+    /// call creates a scope for that run, and scoped services are disposed when the run completes.
     /// </remarks>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="serviceProvider"/> is <see langword="null"/>.

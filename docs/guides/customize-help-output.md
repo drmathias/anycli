@@ -110,7 +110,7 @@ A renderer can read:
 - `context.Command` in command help for the selected command or group
 - `context.Console.Output` for help output
 
-If the renderer needs services, register it in the application service provider. AnyCLI resolves it from the service provider first and falls back to its public parameterless constructor.
+If the renderer needs services, register it in the service provider. AnyCLI resolves it from the run's service scope first and falls back to its public parameterless constructor.
 
 Type-based text, formatter, and renderer registrations use DI or a parameterless constructor. Instance-based registrations reuse the supplied object across runs. The localized-resource overloads create a text provider using the configured localization options.
 

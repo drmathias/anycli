@@ -106,7 +106,7 @@ Commands can return strongly typed exit codes. Asynchronous commands, parsers, d
 
 ### Dependency injection and interceptors
 
-Commands and framework services support dependency injection. Interceptors can run shared logic before and after command execution for logging, timing, validation, or setup.
+Commands and framework services support dependency injection, including one scoped lifetime per command run. Interceptors can run shared logic before and after command execution for logging, timing, validation, or setup.
 
 ### Help and structured errors
 

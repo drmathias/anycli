@@ -39,7 +39,7 @@ AnyCli is optimised for both utility and extensibility. It is mildly opinionated
 - Nested command groups and executable commands with subcommands
 - Custom value parsers
 - Custom default value providers
-- Dependency injection support
+- Dependency injection support, including per-run scoped lifetimes
 - Typed enum exit codes
 - Typed global options
 - Interceptor middleware

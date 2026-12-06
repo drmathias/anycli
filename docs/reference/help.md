@@ -35,11 +35,11 @@ Root help receives `RootHelpContext`. Command help receives `CommandHelpContext`
 
 `IHelpRenderer` receives a help context and writes the output. `DefaultHelpRenderer` is the built-in plain-text renderer.
 
-`ConfigureHelp` can select a renderer with `UseRenderer<TRenderer>()` or a factory. A renderer registered in the configured service provider is resolved from it; otherwise, a public parameterless constructor is used. When no renderer is configured, `DefaultHelpRenderer` is used.
+`ConfigureHelp` can select a renderer with `UseRenderer<TRenderer>()` or a factory. A renderer registered in the service provider is resolved from the run's service scope; otherwise, a public parameterless constructor is used. When no renderer is configured, `DefaultHelpRenderer` is used.
 
 A custom renderer factory receives `HelpRendererContext`, which contains:
 
-- the application service provider, when configured
+- the application service provider for the current run
 - the configured `IHelpTextProvider`
 - the configured `IHelpValueFormatter`
 - the configured localization options
