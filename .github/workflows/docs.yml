@@ -8,11 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Branch, tag, or commit SHA to build stable docs from (default main)
-        required: false
-        type: string
-      preview_ref:
-        description: Branch, tag, or commit SHA to build preview docs from (default v2)
+        description: Branch, tag, or commit SHA to build stable docs from (default v2)
         required: false
         type: string
       v1_ref:
@@ -23,10 +19,6 @@ on:
     inputs:
       ref:
         description: Branch, tag, or commit SHA to build stable docs from
-        required: false
-        type: string
-      preview_ref:
-        description: Branch, tag, or commit SHA to build preview docs from
         required: false
         type: string
       v1_ref:
@@ -49,7 +41,7 @@ jobs:
       - name: Checkout stable docs
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref || 'main' }}
+          ref: ${{ inputs.ref || 'v2' }}
           fetch-depth: 0
 
       - name: Checkout v1 docs
@@ -57,13 +49,6 @@ jobs:
         with:
           ref: ${{ inputs.v1_ref || 'v1' }}
           path: .versions/v1
-          fetch-depth: 0
-
-      - name: Checkout preview docs
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.preview_ref || 'v2' }}
-          path: .versions/preview
           fetch-depth: 0
 
       - name: Set up .NET
@@ -104,9 +89,8 @@ jobs:
         run: |
           main_js="docs/template/public/main.js"
           v1_main=".versions/v1/docs/template/public/main.js"
-          v2_main=".versions/preview/docs/template/public/main.js"
           selector_source=""
-          for candidate in "$v2_main" "$v1_main" "$main_js"; do
+          for candidate in "$main_js" "$v1_main"; do
             if [ -f "$candidate" ] && grep -qE "versions[[:space:]]*[,:]" "$candidate"; then
               selector_source="$candidate"
               break
@@ -114,7 +98,7 @@ jobs:
           done
 
           if [ -n "$selector_source" ]; then
-            for target in "$main_js" "$v1_main" "$v2_main"; do
+            for target in "$main_js" "$v1_main"; do
               if [ -f "$target" ] && ! grep -qE "versions[[:space:]]*[,:]" "$target"; then
                 cp "$selector_source" "$target"
               fi
@@ -122,7 +106,7 @@ jobs:
           fi
 
           versions_source=""
-          for candidate in ".versions/preview/docs/versions.json" ".versions/v1/docs/versions.json" "docs/versions.json"; do
+          for candidate in "docs/versions.json" ".versions/v1/docs/versions.json"; do
             if [ -f "$candidate" ]; then
               versions_source="$candidate"
               break
@@ -130,41 +114,13 @@ jobs:
           done
 
           if [ -n "$versions_source" ]; then
-            for target in "docs/versions.json" ".versions/v1/docs/versions.json" ".versions/preview/docs/versions.json"; do
+            for target in "docs/versions.json" ".versions/v1/docs/versions.json"; do
               if [ ! -f "$target" ]; then cp "$versions_source" "$target"; fi
             done
           fi
 
       - name: Build stable documentation
         run: dotnet tool run docfx docs/docfx.json
-
-      - name: Restore preview API projects
-        working-directory: .versions/preview
-        run: |
-          projects=(
-            src/AnyCli/AnyCli.csproj
-            src/AnyCli.Testing/AnyCli.Testing.csproj
-            src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj
-            src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj
-          )
-          for project in "${projects[@]}"; do
-            if [ -f "$project" ]; then dotnet restore "$project"; fi
-          done
-
-      - name: Build preview API assemblies
-        working-directory: .versions/preview
-        run: |
-          projects=(
-            src/AnyCli/AnyCli.csproj
-            src/AnyCli.Testing/AnyCli.Testing.csproj
-            src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj
-            src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj
-          )
-          for project in "${projects[@]}"; do
-            if [ -f "$project" ]; then
-              dotnet build "$project" --configuration Release --framework net11.0 --no-restore --nologo
-            fi
-          done
 
       - name: Restore v1 API projects
         working-directory: .versions/v1
@@ -197,17 +153,20 @@ jobs:
       - name: Build v1 documentation
         run: dotnet tool run docfx .versions/v1/docs/docfx.json
 
-      - name: Build preview documentation
-        run: dotnet tool run docfx .versions/preview/docs/docfx.json
-
       - name: Assemble versioned site
         run: |
+          stable_site="$RUNNER_TEMP/anycli-stable-docs"
+          rm -rf "$stable_site"
+          cp -R docs/_site "$stable_site"
+
           cp docs/versions.json docs/_site/versions.json
+
           mkdir -p docs/_site/v1
           cp -R .versions/v1/docs/_site/. docs/_site/v1/
           rm -f docs/_site/v1/versions.json
+
           mkdir -p docs/_site/v2
-          cp -R .versions/preview/docs/_site/. docs/_site/v2/
+          cp -R "$stable_site/." docs/_site/v2/
           rm -f docs/_site/v2/versions.json
 
       - name: Add social metadata

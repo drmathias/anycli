@@ -51,8 +51,8 @@ jobs:
           echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
           echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
 
-  # Publish packages only after the docs are live so diagnostic help links resolve.
-  # v2 pre-releases deploy preview docs under /v2; other pre-releases publish packages only.
+  # Publish packages only after the stable docs are live so diagnostic help links resolve.
+  # Pre-releases publish packages without deploying docs.
   publish:
     needs: [metadata, docs]
     if: |
@@ -114,11 +114,10 @@ jobs:
 
   docs:
     needs: metadata
-    if: needs.metadata.result == 'success' && (needs.metadata.outputs.prerelease != 'true' || startsWith(needs.metadata.outputs.tag, 'v2.'))
+    if: needs.metadata.result == 'success' && needs.metadata.outputs.prerelease != 'true'
     uses: ./.github/workflows/docs.yml
     with:
-      ref: ${{ needs.metadata.outputs.prerelease == 'true' && 'main' || needs.metadata.outputs.tag }}
-      preview_ref: ${{ needs.metadata.outputs.prerelease == 'true' && needs.metadata.outputs.tag || 'v2' }}
+      ref: ${{ needs.metadata.outputs.tag }}
     permissions:
       contents: read
       pages: write

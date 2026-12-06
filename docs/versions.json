@@ -1,4 +1,4 @@
 [
   { "label": "v1", "url": "./v1/", "moniker": "v1" },
-  { "label": "v2 (preview)", "url": "./v2/", "moniker": "v2" }
+  { "label": "v2", "url": "./", "moniker": "v2" }
 ]

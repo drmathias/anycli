@@ -22,7 +22,7 @@ var scenarios = new (string ClassName, string Title, bool IncludeAllocation)[]
 
 var frameworkNames = new Dictionary<string, string>(StringComparer.Ordinal)
 {
-    ["AnyCli"] = "AnyCli",
+    ["AnyCli"] = "AnyCLI",
     ["SystemCommandLine"] = "System.CommandLine",
     ["SpectreConsoleCli"] = "Spectre.Console.Cli",
     ["ConsoleAppFramework"] = "ConsoleAppFramework",

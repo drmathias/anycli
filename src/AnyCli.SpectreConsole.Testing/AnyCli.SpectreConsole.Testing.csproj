@@ -8,8 +8,8 @@ SPDX-License-Identifier: MIT
 
   <PropertyGroup>
     <PackageId>AnyCli.SpectreConsole.Testing</PackageId>
-    <Title>AnyCli Spectre.Console Testing</Title>
-    <Description>Test utilities for AnyCli applications that use the Spectre.Console adapter.</Description>
+    <Title>AnyCLI Spectre.Console Testing</Title>
+    <Description>Test utilities for AnyCLI applications that use the Spectre.Console adapter.</Description>
     <PackageTags>cli;command-line;testing;spectre;spectre-console;aot</PackageTags>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <Features Condition="'$(TargetFramework)' == 'net11.0'">$(Features);runtime-async=on</Features>

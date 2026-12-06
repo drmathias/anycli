@@ -12,7 +12,7 @@ using Spectre.Console;
 namespace AnyCli.SpectreConsole;
 
 /// <summary>
-/// Creates <see cref="IAnsiConsole"/> instances that write to AnyCli output writers.
+/// Creates <see cref="IAnsiConsole"/> instances that write to AnyCLI output writers.
 /// </summary>
 public static class SpectreConsoleAdapter
 {
