@@ -117,6 +117,10 @@ The output looks like:
 
 The `--` separates arguments for `dotnet run` from arguments for the application. Everything after it is passed to `todo`; here, `list` selects the command.
 
+## See it in action
+
+![Terminal recording showing todo help output and the list command](../images/your-first-cli-app.gif)
+
 ## Next
 
 - [Arguments and options](arguments-and-options.md)
