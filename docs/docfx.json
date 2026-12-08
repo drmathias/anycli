@@ -88,6 +88,9 @@
           "versions.json"
         ]
       }
-    ]
+    ],
+    "sitemap": {
+      "baseUrl": "https://drmathias.github.io/anycli"
+    }
   }
 }
