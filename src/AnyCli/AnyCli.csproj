@@ -18,6 +18,7 @@ SPDX-License-Identifier: MIT
     <IsAotCompatible>true</IsAotCompatible>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackAnyCliAnalyzers</TargetsForTfmSpecificContentInPackage>
+    <TargetsForTfmSpecificDebugSymbolsInPackage>$(TargetsForTfmSpecificDebugSymbolsInPackage);PackAnyCliAnalyzerSymbols</TargetsForTfmSpecificDebugSymbolsInPackage>
   </PropertyGroup>
 
   <ItemGroup>
@@ -63,6 +64,30 @@ SPDX-License-Identifier: MIT
       <TfmSpecificPackageFile Include="@(AnyCliAnalyzerOutput)">
         <PackagePath>analyzers/dotnet/cs</PackagePath>
       </TfmSpecificPackageFile>
+    </ItemGroup>
+  </Target>
+
+  <Target Name="PackAnyCliAnalyzerSymbols" Condition="'$(TargetFramework)' == 'net10.0'">
+    <MSBuild Projects="..\AnyCli.Generators\AnyCli.Generators.csproj"
+             Targets="GetTargetPath"
+             Properties="Configuration=$(Configuration)"
+             RemoveProperties="TargetFramework;TargetFrameworks">
+      <Output TaskParameter="TargetOutputs" ItemName="AnyCliAnalyzerSymbolOutput" />
+    </MSBuild>
+    <MSBuild Projects="..\AnyCli.CodeFixes\AnyCli.CodeFixes.csproj"
+             Targets="GetTargetPath"
+             Properties="Configuration=$(Configuration)"
+             RemoveProperties="TargetFramework;TargetFrameworks">
+      <Output TaskParameter="TargetOutputs" ItemName="AnyCliAnalyzerSymbolOutput" />
+    </MSBuild>
+    <ItemGroup>
+      <TfmSpecificDebugSymbolsFile
+          Include="@(AnyCliAnalyzerSymbolOutput->'%(RootDir)%(Directory)%(Filename).pdb')"
+          Condition="Exists('%(RootDir)%(Directory)%(Filename).pdb')">
+        <FinalOutputPath>%(RootDir)%(Directory)%(Filename).pdb</FinalOutputPath>
+        <TargetPath>..\..\analyzers\dotnet\cs\%(Filename).pdb</TargetPath>
+        <TargetFramework>$(TargetFramework)</TargetFramework>
+      </TfmSpecificDebugSymbolsFile>
     </ItemGroup>
   </Target>
 
