@@ -12,10 +12,13 @@ SPDX-License-Identifier: MIT
 
 All notable changes to AnyCLI are documented here. Only stable releases are listed.
 
+## v2.0.1
+**08 December 2026**
+
+- Symbols for analyzers projects are now packed
+
 ## v2.0.0
 **06 December 2026**
-
-Changes since `v1.0.1`.
 
 #### Highlights
 
