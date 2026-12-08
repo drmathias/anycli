@@ -73,7 +73,8 @@
     "resource": [
       {
         "files": [
-          "images/**"
+          "images/**",
+          "google*.html"
         ]
       },
       {
