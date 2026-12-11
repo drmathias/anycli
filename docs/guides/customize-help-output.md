@@ -1,3 +1,8 @@
+---
+title: Customize CLI help output and formatting in C#
+description: Customize parameter descriptions, default value formatting, localized help headings, Spectre.Console styling, or the entire help renderer in AnyCLI.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

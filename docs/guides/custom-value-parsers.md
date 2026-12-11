@@ -1,3 +1,8 @@
+---
+title: Parse custom types in a .NET CLI app
+description: Bind custom C# types from CLI arguments and options using IParsable, ISpanParsable, or synchronous and asynchronous parameter parsers.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

@@ -1,3 +1,8 @@
+---
+title: "ANYCLI015: Global option declared as argument"
+description: Fix AnyCLI compiler error ANYCLI015 by replacing Argument attributes on a GlobalOptions type with Option or RequiredOption attributes.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

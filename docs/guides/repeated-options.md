@@ -1,3 +1,8 @@
+---
+title: Accept repeated command-line options into collections
+description: Bind repeated CLI options to arrays, lists, sets, and immutable collections in C# while automatically rejecting duplicate scalar options.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

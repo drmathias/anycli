@@ -1,3 +1,8 @@
+---
+title: Source-Generated, Native AOT Command-Line Framework for .NET
+description: AnyCLI is a source-generated, Native AOT-ready command-line framework for C# and .NET 10 and 11 with typed parameters, DI, localization, testing, and Spectre.Console support.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 
@@ -13,13 +18,13 @@ SPDX-License-Identifier: MIT
 [![AOT Ready](https://img.shields.io/badge/AOT%20Ready-00AF00)](https://learn.microsoft.com/dotnet/core/deploying/native-aot/)
 [![GitHub Stars](https://img.shields.io/github/stars/drmathias/anycli?label=GitHub%20Stars)](https://github.com/drmathias/anycli)
 
-AnyCLI is a typed, performant and Native-AOT ready command-line framework for .NET 10 and 11. At its core it provides command, argument and option parsing, built-in help and structured errors, first-class localization support with out-of-the-box translations for seven languages, provider-agnostic DI support, and so much more.
+AnyCLI is a source-generated, Native AOT-ready command-line framework for C# and .NET 10 and 11. It binds typed positional arguments and named options at compile time with no runtime reflection, and includes built-in help, structured errors, provider-agnostic dependency injection, an end-to-end testing harness, an AOT-compatible Spectre.Console adapter, and out-of-the-box localization in English, French, German, Spanish, Brazilian Portuguese, Italian, and Dutch.
 
 <table>
   <tbody>
     <tr>
-      <td><img src="images/dotexample-help-en.png" alt="English help output for dotexample" width="100%"></td>
-      <td><img src="images/dotexample-spectre-custom-es.png" alt="Spanish help output for dotexample" width="100%"></td>
+      <td><img src="images/dotexample-help-en.png" alt="AnyCLI English root help output showing usage, commands, options, and global options" width="100%"></td>
+      <td><img src="images/dotexample-spectre-custom-es.png" alt="AnyCLI Spanish help output styled with the Spectre.Console adapter" width="100%"></td>
     </tr>
   </tbody>
 </table>
@@ -30,7 +35,7 @@ AnyCLI is a typed, performant and Native-AOT ready command-line framework for .N
 | --- | --- | --- |
 | [`AnyCli`](https://www.nuget.org/packages/AnyCli) | [![NuGet](https://img.shields.io/nuget/v/AnyCli?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli) [![Downloads](https://img.shields.io/nuget/dt/AnyCli?label=downloads)](https://www.nuget.org/packages/AnyCli) | Core framework for building CLI applications. |
 | [`AnyCli.Testing`](https://www.nuget.org/packages/AnyCli.Testing) | [![NuGet](https://img.shields.io/nuget/v/AnyCli.Testing?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.Testing) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.Testing?label=downloads)](https://www.nuget.org/packages/AnyCli.Testing) | Test utilities for AnyCLI applications. |
-| [`AnyCli.SpectreConsole`](https://www.nuget.org/packages/AnyCli.SpectreConsole) | [![NuGet](https://img.shields.io/nuget/v/AnyCli.SpectreConsole?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.SpectreConsole?label=downloads)](https://www.nuget.org/packages/AnyCli.SpectreConsole) | Styled output, tables, markup, and rich rendering capabilities. |
+| [`AnyCli.SpectreConsole`](https://www.nuget.org/packages/AnyCli.SpectreConsole) | [![NuGet](https://img.shields.io/nuget/v/AnyCli.SpectreConsole?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.SpectreConsole?label=downloads)](https://www.nuget.org/packages/AnyCli.SpectreConsole) | Native AOT-compatible Spectre.Console adapter for styled output, tables, markup, and rich help and error rendering. |
 | [`AnyCli.SpectreConsole.Testing`](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) | [![NuGet](https://img.shields.io/nuget/v/AnyCli.SpectreConsole.Testing?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.SpectreConsole.Testing?label=downloads)](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) | Test utilities for AnyCLI applications that use the Spectre.Console adapter. |
 
 Install the core package:
@@ -76,9 +81,13 @@ public sealed class GreetCommand : ICommand<GreetParameters>
 }
 ```
 
+`GreetParameters` is declared `partial` so AnyCLI's Roslyn source generator can emit the argument parser and binder at compile time. There is no runtime reflection on the parsing path, and configuration mistakes are caught as [compiler diagnostics](reference/diagnostics.md) before you run the app.
+
+Evaluating .NET CLI frameworks? Read the [framework comparison](comparison/other-cli-frameworks.md), inspect the [benchmarks](comparison/benchmarks.md), or start with the [getting started tutorial](getting-started/your-first-cli-app.md).
+
 ## Why use AnyCLI?
 
-AnyCLI is built around a deliberate balance between performance and utility. Common operations stay small and predictable, while help, errors, parameter binding, localization, and output rendering are available out of the box.
+AnyCLI is built around a deliberate balance between performance and utility. Common operations stay small and predictable, while help, errors, parameter binding, localization, testing, and output rendering are available out of the box.
 
 With AnyCLI, every major behavior is extensible. The help renderer, error handler, message provider, console writer, parameter parsers, interceptors, and service resolution can be replaced to fit the application.
 
@@ -86,9 +95,9 @@ AnyCLI is a good fit for:
 
 - Command-line applications that need predictable parsing and clear failure modes.
 - Tools where startup, allocation, and command dispatch cost matter.
+- Projects that want Native AOT and trimming without giving up a conventional .NET programming model or Spectre.Console rendering.
 - Applications that need help and error messages localized from day one.
-- Projects that want Native AOT support without giving up a conventional .NET programming model.
-- Tools that need rich terminal output while keeping a plain-text fallback available.
+- Teams that want fast, deterministic end-to-end tests for commands, output streams, and interactive prompts.
 
 ## Features
 
@@ -106,7 +115,7 @@ Commands can return strongly typed exit codes. Asynchronous commands, parsers, d
 
 ### Dependency injection and interceptors
 
-Commands and framework services support dependency injection, including one scoped lifetime per command run. Interceptors can run shared logic before and after command execution for logging, timing, validation, or setup.
+Commands and framework services support dependency injection through any `IServiceProvider`, including one scoped lifetime per command run when `IServiceScopeFactory` is available. Interceptors run shared logic before and after command execution for logging, timing, validation, or setup.
 
 ### Help and structured errors
 
@@ -114,7 +123,7 @@ Help output is available by default and can be replaced. Parameter descriptions 
 
 ### Localization, out of the box
 
-Help headings, built-in option descriptions, and error messages are localized for seven languages. Application descriptions can be localized in the same way, and UI and formatting cultures can be configured independently.
+Help headings, built-in option descriptions, and error messages are localized for English, French, German, Spanish, Brazilian Portuguese, Italian, and Dutch. Application descriptions can be localized in the same way, and UI and formatting cultures can be configured independently.
 
 <table>
   <thead>
@@ -125,19 +134,19 @@ Help headings, built-in option descriptions, and error messages are localized fo
   </thead>
   <tbody>
     <tr>
-      <td><img src="images/dotexample-help-en.png" alt="English help output for dotexample" width="100%"></td>
-      <td><img src="images/dotexample-help-es.png" alt="Spanish help output for dotexample" width="100%"></td>
+      <td><img src="images/dotexample-help-en.png" alt="AnyCLI English root help output" width="100%"></td>
+      <td><img src="images/dotexample-help-es.png" alt="AnyCLI Spanish root help output" width="100%"></td>
     </tr>
   </tbody>
 </table>
 
 ### Performance and Native AOT
 
-AnyCLI supports Native AOT and trimming. The common parsing and dispatch path is designed to stay small and allocation-light.
+AnyCLI supports Native AOT and trimming across both the core package and the Spectre.Console adapter. On the repository benchmark suite, in-process command invocation runs in under 1 microsecond (~958 ns) and Native AOT cold start takes around 11 ms. See the [benchmarks](comparison/benchmarks.md) for full details.
 
 ### Spectre.Console adapter
 
-The optional Spectre.Console adapter adds rich output, tables, panels, markup, and styled error rendering. Plain console output remains available when rich rendering is not needed.
+The optional `AnyCli.SpectreConsole` adapter is Native AOT-compatible and adds rich output, tables, panels, markup, and styled help and error rendering. Plain console output remains available when rich rendering is not needed.
 
 <table>
   <thead>
@@ -148,15 +157,19 @@ The optional Spectre.Console adapter adds rich output, tables, panels, markup, a
   </thead>
   <tbody>
     <tr>
-      <td><img src="images/dotexample-spectre-default-en.png" alt="English root help with default Spectre.Console styling" width="100%"></td>
-      <td><img src="images/dotexample-spectre-custom-en.png" alt="English root help with custom Spectre.Console styling" width="100%"></td>
+      <td><img src="images/dotexample-spectre-default-en.png" alt="AnyCLI root help with default Spectre.Console styling" width="100%"></td>
+      <td><img src="images/dotexample-spectre-custom-en.png" alt="AnyCLI root help with custom Spectre.Console styling" width="100%"></td>
     </tr>
     <tr>
-      <td><img src="images/dotexample-spectre-default-command-en.png" alt="English command help with default Spectre.Console styling" width="100%"></td>
-      <td><img src="images/dotexample-spectre-custom-command-en.png" alt="English command help with custom Spectre.Console styling" width="100%"></td>
+      <td><img src="images/dotexample-spectre-default-command-en.png" alt="AnyCLI command help with default Spectre.Console styling" width="100%"></td>
+      <td><img src="images/dotexample-spectre-custom-command-en.png" alt="AnyCLI command help with custom Spectre.Console styling" width="100%"></td>
     </tr>
   </tbody>
 </table>
+
+### End-to-end testing
+
+`AnyCli.Testing` and `AnyCli.SpectreConsole.Testing` provide in-process harnesses (`CliTestHarness` and `SpectreCliTestHarness`) for testing commands, stdout/stderr, exit codes, and interactive prompts with xUnit, NUnit, MSTest, or TUnit. See [Test a CLI application](guides/test-an-anycli-application.md).
 
 ## Next
 

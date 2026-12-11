@@ -1,3 +1,8 @@
+---
+title: Wire up --version from MSBuild without reflection in .NET
+description: Configure -v and --version in a Native AOT .NET CLI app by generating a build-time constant from the MSBuild Version property or reading assembly metadata.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

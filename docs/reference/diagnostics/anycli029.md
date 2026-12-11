@@ -1,3 +1,8 @@
+---
+title: "ANYCLI029: Global options type must be partial"
+description: Fix AnyCLI analyzer error ANYCLI029 by declaring GlobalOptions types as partial so AnyCLI can source-generate their option binding code.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

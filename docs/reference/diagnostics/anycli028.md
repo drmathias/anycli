@@ -1,3 +1,8 @@
+---
+title: "ANYCLI028: Parameter type must be partial"
+description: Fix AnyCLI analyzer error ANYCLI028 by adding the partial modifier to command parameter types so the source generator can emit binding code.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

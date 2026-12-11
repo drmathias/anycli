@@ -1,3 +1,8 @@
+---
+title: How to test a .NET CLI application end-to-end
+description: Test C# CLI commands, argument parsing, stdout, stderr, interactive stdin prompts, and exit codes in-process with CliTestHarness and any .NET test framework.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 
@@ -8,7 +13,7 @@ SPDX-License-Identifier: MIT
 
 It is preferable to test the whole `ConsoleApp`, not just the command class. That exercises parsing, dependency injection, help and error handling, and the process exit code.
 
-The examples use TUnit. Replace the attributes and assertions with your test framework's equivalents if needed.
+`AnyCli.Testing` is test-framework agnostic and works with xUnit, NUnit, MSTest, or TUnit. The examples below use TUnit; replace the attributes and assertions with your test framework's equivalents if needed.
 
 Using Spectre.Console? See [Test a CLI application that uses the Spectre.Console adapter](test-an-anycli-spectreconsole-application.md).
 

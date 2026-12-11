@@ -1,3 +1,8 @@
+---
+title: Spectre.Console adapter reference (Native AOT-compatible)
+description: Connect AnyCLI commands, help, and errors to Spectre.Console for styled terminal output and interactive testing while keeping Native AOT compatibility.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 
@@ -6,13 +11,13 @@ SPDX-License-Identifier: MIT
 
 # Spectre.Console adapter reference
 
-The `AnyCli.SpectreConsole` package connects AnyCLI contexts to Spectre.Console. Install it with:
+The `AnyCli.SpectreConsole` package is a Native AOT-compatible adapter that connects AnyCLI command, help, interceptor, and error contexts to Spectre.Console. Install it with:
 
 ```bash
 dotnet add package AnyCli.SpectreConsole
 ```
 
-Use the `AnyCli.SpectreConsole` namespace for the adapter, providers, writers, and options. For exact members and signatures, use the API reference in the top navigation.
+Use the `AnyCli.SpectreConsole` namespace for the adapter, providers, writers, and options. For exact members and signatures, see the [API reference](#api-reference) below.
 
 ## Adapter surface
 

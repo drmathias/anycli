@@ -1,3 +1,8 @@
+---
+title: "ANYCLI009: Invalid option name"
+description: Fix AnyCLI compiler error ANYCLI009 by supplying a valid short option name such as -o or long option name such as --output.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

@@ -1,3 +1,8 @@
+---
+title: Define optional and variadic CLI arguments in C#
+description: Declare optional positional arguments and multi-value variadic arguments with minimum and maximum count bounds in a .NET CLI app.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

@@ -13,13 +13,46 @@ SPDX-License-Identifier: MIT
 [![AOT Ready](https://img.shields.io/badge/AOT%20Ready-00AF00)](https://learn.microsoft.com/dotnet/core/deploying/native-aot/)
 [![GitHub Stars](https://img.shields.io/github/stars/drmathias/anycli?label=GitHub%20Stars)](https://github.com/drmathias/anycli)
 
-AnyCLI is a source-generated, AOT-friendly command-line framework for .NET with typed command parameters.
+AnyCLI is a source-generated, Native AOT-ready command-line framework for C# and .NET 10 and 11 with strongly typed command parameters and no runtime reflection.
 
-Read the [documentation](https://drmathias.github.io/anycli/) for getting started, guides, and the API reference.
+Explore the [documentation](https://drmathias.github.io/anycli/): [Getting started](https://drmathias.github.io/anycli/getting-started/your-first-cli-app.html) · [Comparing .NET CLI frameworks](https://drmathias.github.io/anycli/comparison/other-cli-frameworks.html) · [Benchmarks](https://drmathias.github.io/anycli/comparison/benchmarks.html) · [Spectre.Console adapter](https://drmathias.github.io/anycli/reference/spectre-console-adapter.html) · [Testing](https://drmathias.github.io/anycli/guides/test-an-anycli-application.html)
+
+## Quick example
+
+```csharp
+using AnyCli.Commands.Execution;
+using AnyCli.Commands.Registration;
+using AnyCli.Parameters.Arguments;
+
+var app = ConsoleAppBuilder.Create()
+    .WithName("demo")
+    .ConfigureCommands(commands => commands
+        .AddCommand<GreetCommand, GreetParameters>("greet"))
+    .Build();
+
+return await app.RunAsync(args);
+
+public sealed partial record GreetParameters
+{
+    [Argument(0)]
+    public required string Name { get; init; }
+}
+
+public sealed class GreetCommand : ICommand<GreetParameters>
+{
+    public int Execute(CommandContext context, GreetParameters parameters)
+    {
+        context.Console.Output.WriteLine($"Hello, {parameters.Name}!");
+        return 0;
+    }
+}
+```
+
+AnyCLI's Roslyn source generator emits the parameter parser and binder for `partial` parameter types at compile time, keeping startup fast and Native AOT-safe while catching configuration errors at build time.
 
 ## Philosophy
 
-AnyCLI is optimised for both utility and extensibility. It is mildly opinionated and suitable for building almost all types of CLI apps. If your use case isn't supported, please open an issue.
+AnyCLI is designed to balance everyday utility with low runtime overhead. You write conventional C# command classes and typed parameter records, get help, structured errors, localization, dependency injection, and testing out of the box, and can replace any part of the pipeline without giving up Native AOT compatibility. If your use case isn't supported, please open an issue.
 
 ## Packages
 
@@ -27,28 +60,28 @@ AnyCLI is optimised for both utility and extensibility. It is mildly opinionated
 | --- | --- | --- |
 | [`AnyCli`](https://www.nuget.org/packages/AnyCli) | [![NuGet](https://img.shields.io/nuget/v/AnyCli?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli) [![Downloads](https://img.shields.io/nuget/dt/AnyCli?label=downloads)](https://www.nuget.org/packages/AnyCli) | Core framework for building CLI applications. |
 | [`AnyCli.Testing`](https://www.nuget.org/packages/AnyCli.Testing) | [![NuGet](https://img.shields.io/nuget/v/AnyCli.Testing?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.Testing) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.Testing?label=downloads)](https://www.nuget.org/packages/AnyCli.Testing) | Test utilities for AnyCLI applications. |
-| [`AnyCli.SpectreConsole`](https://www.nuget.org/packages/AnyCli.SpectreConsole) | [![NuGet](https://img.shields.io/nuget/v/AnyCli.SpectreConsole?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.SpectreConsole?label=downloads)](https://www.nuget.org/packages/AnyCli.SpectreConsole) | Styled output, tables, markup, and rich rendering capabilities. |
+| [`AnyCli.SpectreConsole`](https://www.nuget.org/packages/AnyCli.SpectreConsole) | [![NuGet](https://img.shields.io/nuget/v/AnyCli.SpectreConsole?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.SpectreConsole?label=downloads)](https://www.nuget.org/packages/AnyCli.SpectreConsole) | Native AOT-compatible Spectre.Console adapter for styled output, tables, markup, and rich rendering. |
 | [`AnyCli.SpectreConsole.Testing`](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) | [![NuGet](https://img.shields.io/nuget/v/AnyCli.SpectreConsole.Testing?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.SpectreConsole.Testing?label=downloads)](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) | Test utilities for AnyCLI applications that use the Spectre.Console adapter. |
 
 ## Features
 
-- AOT-compatible command registration and execution
+- Native AOT and trimming-compatible command registration and execution
 - Source-generated parameter binding with no runtime reflection
 - Typed positional arguments and named options
 - Required, optional, variadic, collection, and defaulted parameters
 - Nested command groups and executable commands with subcommands
-- Custom value parsers
-- Custom default value providers
-- Dependency injection support, including per-run scoped lifetimes
+- Custom synchronous and asynchronous value parsers
+- Custom synchronous and asynchronous default value providers
+- Provider-agnostic dependency injection support, including per-run scoped lifetimes
 - Typed enum exit codes
 - Typed global options
 - Interceptor middleware
-- Full async and cancellation support for commands, parsers, default value providers and interceptors
-- Fully customisable help and error handling
-- Built in internationalisation - localized error messages and help for English, French, German, Spanish, Brazilian Portuguese, Italian, and Dutch
-- Configurable localization
-- Optional Spectre.Console adapter for rich, styled terminal output and error messages (tables, markup, progress bars etc.)
-- Full end-to-end testing capabilities
+- Full async and cancellation support for commands, parsers, default value providers, and interceptors
+- Fully customizable help and error handling
+- Built-in localization with translated help and error messages for English, French, German, Spanish, Brazilian Portuguese, Italian, and Dutch
+- Configurable UI and formatting cultures
+- Optional Native AOT-compatible Spectre.Console adapter for styled terminal output, help, and error messages (tables, markup, progress bars, and prompts)
+- End-to-end in-process testing harnesses for plain and Spectre.Console apps
 
 ## Installation
 

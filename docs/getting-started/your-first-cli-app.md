@@ -1,3 +1,8 @@
+---
+title: Build your first .NET CLI app in C#
+description: Create a Native AOT-compatible .NET command-line app in C# using AnyCLI with built-in help, structured errors, and async commands.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

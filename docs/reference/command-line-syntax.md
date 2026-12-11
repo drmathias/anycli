@@ -1,3 +1,8 @@
+---
+title: Command-line syntax reference
+description: Reference for positional arguments, long and short options, grouped boolean flags, end-of-options (--), global options, help, version, and errors in AnyCLI.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 
@@ -6,7 +11,7 @@ SPDX-License-Identifier: MIT
 
 # Command-line syntax
 
-This page summarizes the command-line forms AnyCLI accepts. For exact attribute and parser APIs, use the API reference in the top navigation.
+This page summarizes the command-line forms AnyCLI accepts. For exact attribute and parser APIs, see the [API reference](#api-reference) below.
 
 ## Arguments
 

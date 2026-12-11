@@ -1,3 +1,8 @@
+---
+title: Compiler diagnostics reference (ANYCLI001–ANYCLI029)
+description: Complete list of AnyCLI Roslyn source generator and analyzer diagnostics, their severities, causes, and fixes at compile time.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 
@@ -5,6 +10,8 @@ SPDX-License-Identifier: MIT
 -->
 
 # Diagnostics reference
+
+AnyCLI includes a Roslyn source generator and analyzer that validate parameter types, option names, parsers, default value providers, and interceptor registrations at compile time. Select a diagnostic ID below for details and fixes.
 
 | ID | Severity | Diagnostic | Cause and fix |
 | --- | --- | --- | --- |

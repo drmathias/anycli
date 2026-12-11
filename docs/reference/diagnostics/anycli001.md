@@ -1,3 +1,8 @@
+---
+title: "ANYCLI001: Unsupported parameter type"
+description: Fix AnyCLI compiler error ANYCLI001 by using a supported type, implementing IParsable or ISpanParsable, or registering a custom parameter parser.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

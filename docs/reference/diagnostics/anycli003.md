@@ -1,3 +1,8 @@
+---
+title: "ANYCLI003: Invalid variadic parameter"
+description: Fix AnyCLI compiler error ANYCLI003 by changing a variadic argument or repeated option to an array or supported .NET collection type.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

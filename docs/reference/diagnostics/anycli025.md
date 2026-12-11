@@ -1,3 +1,8 @@
+---
+title: "ANYCLI025: Ambiguous default value provider"
+description: Resolve AnyCLI compiler warning ANYCLI025 when a default value provider implements both IDefaultValueProvider<T> and IAsyncDefaultValueProvider<T>.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

@@ -1,4 +1,6 @@
 ---
+title: Changelog
+description: Release history, highlights, and breaking changes for stable versions of the AnyCLI .NET command-line framework.
 _disableToc: true
 ---
 
@@ -20,7 +22,7 @@ All notable changes to AnyCLI are documented here. Only stable releases are list
 ## v2.0.0
 **06 December 2026**
 
-#### Highlights
+### Highlights
 
 - Added one dependency injection scope per `RunAsync` call when the configured provider exposes `IServiceScopeFactory`
 - Added `AnyCli.Testing` and `AnyCli.SpectreConsole.Testing` packages
@@ -28,7 +30,7 @@ All notable changes to AnyCLI are documented here. Only stable releases are list
 - Replaced exposed service providers on help and error contexts with factory interfaces
 - Added lower-bound dependency versions per target framework
 
-#### Added
+### Added
 
 - Support for scoped dependency lifetimes
 - `AnyCli.Testing` package with `CliTestHarness`, that can capture and coordinate input, output and error streams
@@ -39,7 +41,7 @@ All notable changes to AnyCLI are documented here. Only stable releases are list
 - `WritingTo` and `GetAnsiConsole(WritingTo)` for command, help, interceptor and error contexts
 - `net10.0` package dependency on `Microsoft.Extensions.DependencyInjection.Abstractions` 10.0.0
 
-#### Changed
+### Changed
 
 - Help and error contexts no longer expose `ServiceProvider`; type-based factories are resolved from the active service provider when one is configured (the per-run scope when `IServiceScopeFactory` is available), falling back to a public parameterless constructor
 - `CommandErrorContext.Console` is now `IConsoleWriter`, allowing error handling to access both standard output and standard error
@@ -47,7 +49,7 @@ All notable changes to AnyCLI are documented here. Only stable releases are list
 - `SpectreConsoleOptions.Interactive` now defaults to `InteractionSupport.Detect`
 - Spectre console instances are cached per writer and options
 
-#### Breaking changes
+### Breaking changes
 
 - Removed the `AnsiConsole` properties from command, help, interceptor and error contexts; use `GetAnsiConsole(WritingTo)` instead
 - Removed `SpectreConsoleAdapter.Create(IConsole)` and `SpectreConsoleAdapter.CreateError(IConsole)`. These methods are no longer required; configure Spectre options with `ConsoleAppBuilder.ConfigureSpectreConsole` instead
@@ -65,7 +67,7 @@ All notable changes to AnyCLI are documented here. Only stable releases are list
 
 Initial stable release. Thanks to all who provided feedback. From here on, Semantic Versioning will be followed.
 
-#### Highlights
+### Highlights
 
 - `AnyCli` and `AnyCli.SpectreConsole` packages
 - Command registration and execution

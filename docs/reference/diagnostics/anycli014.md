@@ -1,3 +1,8 @@
+---
+title: "ANYCLI014: Duplicate option name"
+description: Fix AnyCLI compiler error ANYCLI014 by ensuring every option name and alias is unique within a command parameter type.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

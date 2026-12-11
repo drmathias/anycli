@@ -1,3 +1,8 @@
+---
+title: Localize CLI help and error messages in .NET
+description: Configure UI and formatting cultures, override built-in translations, add new languages with .resx resources, and localize command descriptions in AnyCLI.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 
@@ -269,7 +274,7 @@ Keep command output intended for scripts stable. Localize human-facing text rath
 
 Run the app with a specific culture:
 
-```text
+```bash
 TODO_LANG=es dotnet run -- add --help
 ```
 

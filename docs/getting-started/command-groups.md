@@ -1,3 +1,8 @@
+---
+title: Organize subcommands with command groups in C#
+description: Group related CLI subcommands under nested command groups in a .NET application while preserving global options and typed exit codes.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 
@@ -104,7 +109,7 @@ var app = ConsoleAppBuilder.Create()
 
 Inspect the group's help:
 
-```text
+```bash
 dotnet run -- data --help
 ```
 

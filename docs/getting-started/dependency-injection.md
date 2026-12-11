@@ -1,3 +1,8 @@
+---
+title: Dependency injection and scoped services in a .NET CLI app
+description: Wire up Microsoft.Extensions.DependencyInjection or any IServiceProvider in a .NET CLI app with automatic per-command scoped lifetimes.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

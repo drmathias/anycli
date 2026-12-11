@@ -1,3 +1,8 @@
+---
+title: Shared global options across .NET CLI commands
+description: Declare strongly typed global options once, inherit them in every command parameter type, and read them inside interceptors.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

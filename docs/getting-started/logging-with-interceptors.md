@@ -1,3 +1,8 @@
+---
+title: Command logging with interceptors in a .NET CLI app
+description: Add cross-cutting logging and timing around .NET CLI commands using AnyCLI interceptors, ILogger, and Serilog file logging.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 
@@ -36,7 +41,7 @@ Log.Logger = new LoggerConfiguration()
 services.AddLogging(logging => logging.AddSerilog(Log.Logger));
 ```
 
-The default log level is `Information`. Logs are written to `todo.log`, so standard output and standard error stays clean.
+The default log level is `Information`. Logs are written to `todo.log`, so standard output and standard error stay clean.
 
 ## Add the interceptor
 

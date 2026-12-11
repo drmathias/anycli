@@ -1,3 +1,8 @@
+---
+title: Help generation and customization reference
+description: Reference for AnyCLI help metadata, root and command help contexts, help renderers, localized text providers, and default value formatters.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 
@@ -6,7 +11,7 @@ SPDX-License-Identifier: MIT
 
 # Help reference
 
-This page describes the help metadata, providers, and configuration used by AnyCLI. For exact types, members, and signatures, use the API reference in the top navigation.
+This page describes the help metadata, providers, and configuration used by AnyCLI. For exact types, members, and signatures, see the [API reference](#api-reference) below.
 
 ## Entry points
 

@@ -112,6 +112,12 @@
           href: reference/diagnostics/anycli025.md
         - name: ANYCLI026 - Ambiguous parameter parser
           href: reference/diagnostics/anycli026.md
+        - name: ANYCLI027 - Nested parameter type requires partial containing types
+          href: reference/diagnostics/anycli027.md
+        - name: ANYCLI028 - Parameter type must be partial
+          href: reference/diagnostics/anycli028.md
+        - name: ANYCLI029 - Global options type must be partial
+          href: reference/diagnostics/anycli029.md
     - name: Help
       href: reference/help.md
     - name: Errors

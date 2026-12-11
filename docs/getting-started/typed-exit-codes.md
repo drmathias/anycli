@@ -1,3 +1,8 @@
+---
+title: Typed enum exit codes in a .NET CLI app
+description: Replace raw integer exit codes with strongly typed enums across commands and command-line errors in a .NET CLI application.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

@@ -1,3 +1,8 @@
+---
+title: "ANYCLI017: Invalid variadic maximum count"
+description: Fix AnyCLI compiler error ANYCLI017 by setting MaximumCount greater than 1 and at least MinimumCount, or switching to a scalar parameter.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

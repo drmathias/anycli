@@ -1,3 +1,8 @@
+---
+title: "ANYCLI007: Invalid argument position"
+description: Fix AnyCLI compiler error ANYCLI007 by making positional argument indices unique, non-negative, and contiguous starting at zero.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

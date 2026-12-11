@@ -54,8 +54,8 @@
       "template"
     ],
     "globalMetadata": {
-      "_appName": "anycli",
-      "_appTitle": "AnyCli Documentation",
+      "_appName": "AnyCLI",
+      "_appTitle": "AnyCLI",
       "_appLogoPath": "branding/anycli-logo.svg",
       "_appFaviconPath": "branding/favicon.ico",
       "_appFooter": "© 2026 <a href=\"https://github.com/drmathias\">Adam Shirt</a> · Released under the <a href=\"https://github.com/drmathias/anycli/blob/main/LICENSES/MIT.txt\">MIT License</a> · Docs built with <a href=\"https://dotnet.github.io/docfx/\">DocFX</a>",
@@ -74,7 +74,8 @@
       {
         "files": [
           "images/**",
-          "google*.html"
+          "google*.html",
+          "robots.txt"
         ]
       },
       {

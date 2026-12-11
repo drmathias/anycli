@@ -1,3 +1,8 @@
+---
+title: Handle Ctrl+C and CancellationToken in a .NET CLI app
+description: Wire Console.CancelKeyPress to a CancellationToken, stop async commands and Spectre.Console spinners cleanly, and enforce timeouts with interceptors.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 
@@ -31,7 +36,7 @@ try
 }
 catch (OperationCanceledException)
 {
-    Console.Error.WriteLine("Operation cancelled");
+    Console.Error.WriteLine("Operation canceled");
     return 130;
 }
 finally

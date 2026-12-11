@@ -1,3 +1,8 @@
+---
+title: Command interceptors reference
+description: Reference for AnyCLI command interceptor interfaces, context and parsed value shapes, registration order, DI scoping, short-circuiting, and cancellation.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 
@@ -6,7 +11,7 @@ SPDX-License-Identifier: MIT
 
 # Interceptors reference
 
-Interceptors wrap command execution after command-line parsing, required-value validation, and typed parameter binding succeed, before the command result is returned. For exact interfaces and members, use the API reference in the top navigation.
+Interceptors wrap command execution after command-line parsing, required-value validation, and typed parameter binding succeed, before the command result is returned. For exact interfaces and members, see the [API reference](#api-reference) below.
 
 ## Interceptor kinds
 

@@ -1,3 +1,8 @@
+---
+title: "ANYCLI005: Invalid variadic minimum count"
+description: Fix AnyCLI compiler error ANYCLI005 by setting MinimumCount on VariadicArgumentAttribute to zero or a positive integer.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

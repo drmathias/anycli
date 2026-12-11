@@ -1,3 +1,8 @@
+---
+title: "ANYCLI019: Interceptor exit code mismatch"
+description: Fix AnyCLI analyzer error ANYCLI019 by calling ConfigureCommands<TExitCode>() on ConsoleAppBuilder to match the interceptor exit code type.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

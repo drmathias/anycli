@@ -1,3 +1,8 @@
+---
+title: "ANYCLI018: Interceptor global options mismatch"
+description: Fix AnyCLI analyzer error ANYCLI018 by calling AddGlobalOptions<TGlobalOptions>() on ConsoleAppBuilder to match the interceptor type.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

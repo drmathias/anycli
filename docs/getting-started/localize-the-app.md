@@ -1,3 +1,8 @@
+---
+title: Localize a .NET CLI app with .resx resources
+description: Configure UI and formatting cultures and localize command descriptions, parameters, help output, and errors in a .NET CLI application.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 
@@ -288,7 +293,7 @@ The same pattern can be extended to table headers, status labels, and priority l
 
 On macOS or Linux, select Spanish for one invocation:
 
-```text
+```bash
 TODO_LANG=es dotnet run -- add --help
 ```
 

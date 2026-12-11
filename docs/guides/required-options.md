@@ -1,3 +1,8 @@
+---
+title: Require a named CLI option in C#
+description: Enforce mandatory command-line options with RequiredOptionAttribute so missing values return a structured error before the command runs.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

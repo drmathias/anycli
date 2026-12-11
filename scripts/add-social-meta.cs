@@ -11,8 +11,9 @@ using System.Text.RegularExpressions;
 
 const string baseUrl = "https://drmathias.github.io/anycli/";
 const string imageUrl = baseUrl + "branding/anycli-social.png";
-const string description = "A source-generated, AOT-friendly command-line framework for .NET.";
-const string siteName = "AnyCli";
+const string description = "A source-generated, Native AOT-ready command-line framework for .NET.";
+const string siteName = "AnyCLI";
+const string latestVersionPrefix = "v2/";
 const string marker = "<!-- anycli:social-meta -->";
 
 if (args.Length != 1)
@@ -37,22 +38,36 @@ foreach (var filePath in Directory.EnumerateFiles(outputDirectory, "*.html", Sea
     var headCloseIndex = document.IndexOf("</head>", StringComparison.OrdinalIgnoreCase);
     if (headCloseIndex < 0) continue;
 
+    var relativePath = Path.GetRelativePath(outputDirectory, filePath).Replace('\\', '/');
     var title = GetPageTitle(document, siteName);
-    var pageDescription = GetPageDescription(document, description);
-    var url = GetCanonicalUrl(outputDirectory, filePath, baseUrl);
-    var meta = GetSocialMeta(title, pageDescription, url, imageUrl, siteName);
+    var existingDescription = GetPageDescription(document);
+    var pageDescription = existingDescription ?? description;
+    var isVersionedPath = Regex.IsMatch(relativePath, @"^v\d+/", RegexOptions.CultureInvariant);
+    var canonicalRelativePath = relativePath.StartsWith(latestVersionPrefix, StringComparison.Ordinal)
+        ? relativePath[latestVersionPrefix.Length..]
+        : relativePath;
+    var url = GetCanonicalUrl(canonicalRelativePath, baseUrl);
+    var meta = GetSocialMeta(
+        title,
+        pageDescription,
+        url,
+        imageUrl,
+        siteName,
+        includeMetaDescription: existingDescription is null,
+        noIndex: isVersionedPath);
 
     document = document[..headCloseIndex] + meta + document[headCloseIndex..];
     File.WriteAllText(filePath, document, new UTF8Encoding(false));
     updated++;
 }
 
+NormalizeSitemap(outputDirectory, baseUrl);
+
 Console.WriteLine($"Added social metadata to {updated} HTML file(s).");
 return 0;
 
-static string GetCanonicalUrl(string outputDirectory, string filePath, string baseUrl)
+static string GetCanonicalUrl(string relativePath, string baseUrl)
 {
-    var relativePath = Path.GetRelativePath(outputDirectory, filePath).Replace('\\', '/');
     return relativePath == "index.html"
         ? baseUrl
         : relativePath.EndsWith("/index.html", StringComparison.Ordinal)
@@ -66,16 +81,23 @@ static string GetPageTitle(string document, string siteName)
     return !match.Success ? siteName : WebUtility.HtmlDecode(match.Groups[1].Value.Trim());
 }
 
-static string GetPageDescription(string document, string fallback)
+static string? GetPageDescription(string document)
 {
     var match = Regex.Match(document, "<meta\\s+name=\"description\"\\s+content=\"([^\"]*)\"", RegexOptions.IgnoreCase);
-    if (!match.Success) return fallback;
+    if (!match.Success) return null;
 
     var value = WebUtility.HtmlDecode(match.Groups[1].Value.Trim());
-    return string.IsNullOrWhiteSpace(value) ? fallback : value;
+    return string.IsNullOrWhiteSpace(value) ? null : value;
 }
 
-static string GetSocialMeta(string title, string description, string url, string imageUrl, string siteName)
+static string GetSocialMeta(
+    string title,
+    string description,
+    string url,
+    string imageUrl,
+    string siteName,
+    bool includeMetaDescription,
+    bool noIndex)
 {
     var encodedTitle = HtmlEncoder.Default.Encode(title);
     var encodedDescription = HtmlEncoder.Default.Encode(description);
@@ -83,8 +105,16 @@ static string GetSocialMeta(string title, string description, string url, string
     var encodedImage = HtmlEncoder.Default.Encode(imageUrl);
     var encodedSite = HtmlEncoder.Default.Encode(siteName);
 
+    var descriptionLine = includeMetaDescription
+        ? $"\n    <meta name=\"description\" content=\"{encodedDescription}\">"
+        : string.Empty;
+    var robotsLine = noIndex
+        ? "\n    <meta name=\"robots\" content=\"noindex, follow\">"
+        : string.Empty;
+
     return $"""
-    {marker}
+    {marker}{descriptionLine}{robotsLine}
+    <link rel="canonical" href="{encodedUrl}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{encodedSite}">
     <meta property="og:title" content="{encodedTitle}">
@@ -99,5 +129,23 @@ static string GetSocialMeta(string title, string description, string url, string
     <meta name="twitter:title" content="{encodedTitle}">
     <meta name="twitter:description" content="{encodedDescription}">
     <meta name="twitter:image" content="{encodedImage}">
+
 """;
+}
+
+static void NormalizeSitemap(string outputDirectory, string baseUrl)
+{
+    var sitemapPath = Path.Combine(outputDirectory, "sitemap.xml");
+    if (!File.Exists(sitemapPath)) return;
+
+    var content = File.ReadAllText(sitemapPath, Encoding.UTF8);
+    var normalized = content.Replace(
+        $"<loc>{baseUrl}index.html</loc>",
+        $"<loc>{baseUrl}</loc>",
+        StringComparison.Ordinal);
+
+    if (!string.Equals(content, normalized, StringComparison.Ordinal))
+    {
+        File.WriteAllText(sitemapPath, normalized, new UTF8Encoding(false));
+    }
 }

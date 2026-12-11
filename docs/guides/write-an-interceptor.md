@@ -1,3 +1,8 @@
+---
+title: Write a CLI command interceptor middleware in C#
+description: Wrap .NET CLI command execution for logging, timing, validation, auditing, or short-circuiting with typed global options and exit codes.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

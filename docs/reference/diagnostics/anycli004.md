@@ -1,3 +1,8 @@
+---
+title: "ANYCLI004: Duplicate parameter parser registration"
+description: Resolve AnyCLI compiler warning ANYCLI004 when multiple ParameterValueParserAttribute registrations target the same parameter type.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

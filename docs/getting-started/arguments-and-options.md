@@ -1,3 +1,8 @@
+---
+title: Parse positional arguments and named options in C#
+description: Define strongly typed positional arguments, named options, short aliases, enum values, and default values in a .NET CLI app with AnyCLI.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

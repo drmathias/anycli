@@ -1,3 +1,8 @@
+---
+title: How to test a Spectre.Console CLI app in .NET
+description: Test Spectre.Console markup, tables, error streams, and interactive prompts end-to-end with deterministic ANSI output using SpectreCliTestHarness.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

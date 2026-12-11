@@ -1,3 +1,8 @@
+---
+title: Set default values and runtime providers for CLI parameters
+description: Configure default values for .NET CLI options and arguments using property initializers, sync or async default value providers, and help display metadata.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

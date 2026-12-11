@@ -1,3 +1,8 @@
+---
+title: "ANYCLI013: Invalid option alias"
+description: Fix AnyCLI compiler error ANYCLI013 by using a valid short option alias such as -o or long alias such as --output.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 

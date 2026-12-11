@@ -1,3 +1,8 @@
+---
+title: ".NET CLI framework benchmarks: invocation speed and Native AOT cold start"
+description: BenchmarkDotNet comparison of AnyCLI, ConsoleAppFramework, XenoAtom.CommandLine, System.CommandLine, CliFx, and Spectre.Console.Cli for invocation, JIT cold start, and Native AOT cold start.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 
@@ -6,7 +11,7 @@ SPDX-License-Identifier: MIT
 
 # Benchmarks
 
-These benchmarks compare AnyCLI with several .NET command-line frameworks. They are intended as relative guidance, not as a guarantee of performance on every machine or workload.
+These benchmarks compare AnyCLI with five other .NET command-line frameworks: `ConsoleAppFramework`, `XenoAtom.CommandLine`, `System.CommandLine`, `CliFx`, and `Spectre.Console.Cli`. They are intended as relative guidance, not as a guarantee of performance on every machine or workload.
 
 The benchmark command is:
 
@@ -19,6 +24,14 @@ The scenarios are:
 - **Invocation** measures in-process command invocation and parameter binding.
 - **Cold start (JIT)** measures starting a separate process with the JIT runtime.
 - **Cold start (Native AOT)** measures starting a separate Native AOT executable. Spectre.Console.Cli is excluded because it does not support Native AOT.
+
+## Key takeaways
+
+- **Sub-microsecond invocation:** AnyCLI binds parameters and dispatches a command in under 1 microsecond (~958 ns, 1,360 B allocated) — roughly 2.2× faster than `XenoAtom.CommandLine`, 3.7× faster than `System.CommandLine`, 3.9× faster than `CliFx`, and over 110× faster than `Spectre.Console.Cli`, while trailing generator-only `ConsoleAppFramework`.
+- **~10× faster startup with Native AOT:** Publishing with `PublishAot=true` drops AnyCLI's cold start from ~109 ms under JIT to ~11 ms under Native AOT, tying for statistical rank 2 alongside `ConsoleAppFramework` and `CliFx`.
+- **Competitive JIT startup:** Under standard JIT execution, AnyCLI starts in ~109 ms — comparable to `CliFx`, slightly behind `XenoAtom.CommandLine` and `System.CommandLine`, and roughly twice as fast as `Spectre.Console.Cli` (~222 ms).
+
+## Results
 
 Results are generated from the latest benchmark run in the repository. The same snapshot is also published in the project README.
 

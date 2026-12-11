@@ -1,3 +1,8 @@
+---
+title: Parameter attributes reference
+description: Reference for Argument, OptionalArgument, VariadicArgument, Option, RequiredOption, GlobalOptions, collections, defaults, and help attributes in AnyCLI.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 
@@ -6,7 +11,7 @@ SPDX-License-Identifier: MIT
 
 # Parameter attributes
 
-This page describes how parameter attributes are declared and how their values affect parsing and help. For exact members and signatures, use the API reference in the top navigation.
+This page describes how parameter attributes are declared and how their values affect parsing and help. For exact members and signatures, see the [API reference](#api-reference) below.
 
 ## Attributes
 

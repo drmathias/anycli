@@ -1,3 +1,8 @@
+---
+title: Parameter parsing reference
+description: Compile-time parser resolution order for string, enum, ISpanParsable, IParsable, collections, and custom sync or async parameter parsers in AnyCLI.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 
@@ -6,7 +11,7 @@ SPDX-License-Identifier: MIT
 
 # Parameter parsing reference
 
-AnyCLI resolves a parser for every argument and option value at compile time. It does not use `TypeConverter` or a convention-based `TryParse` method. This page describes precedence and parsing behavior. For exact contracts and signatures, use the API reference in the top navigation.
+AnyCLI resolves a parser for every argument and option value at compile time. It does not use `TypeConverter` or a convention-based `TryParse` method. This page describes precedence and parsing behavior. For exact contracts and signatures, see the [API reference](#api-reference) below.
 
 ## Resolution order
 

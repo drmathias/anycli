@@ -1,3 +1,8 @@
+---
+title: "ANYCLI016: Conflicting parameters kind"
+description: Fix AnyCLI compiler error ANYCLI016 by separating GlobalOptions types from ICommandParameters types and using inheritance for shared options.
+---
+
 <!--
 SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
 
