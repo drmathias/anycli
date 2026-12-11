@@ -27,7 +27,29 @@ An option name or alias is reused within the parameter type.
 
 ## Resolution
 
-Make every option name and alias unique.
+Make every option name and alias unique within the parameter type (including inherited options):
+
+```csharp
+// Causes ANYCLI014: '-p' is used twice
+public sealed partial record BuildParameters
+{
+    [Option("--profile", "-p")]
+    public string Profile { get; init; } = "default";
+
+    [Option("--path", "-p")]
+    public string Path { get; init; } = ".";
+}
+
+// Fix
+public sealed partial record BuildParameters
+{
+    [Option("--profile", "-p")]
+    public string Profile { get; init; } = "default";
+
+    [Option("--path", "-d")]
+    public string Path { get; init; } = ".";
+}
+```
 
 ## Related
 

@@ -27,7 +27,16 @@ An interceptor requires a command exit code type that the application does not c
 
 ## Resolution
 
-Call `ConfigureCommands<TExitCode>(...)` with the required exit code type on the application builder.
+Call `ConfigureCommands<TExitCode>(...)` with the required exit code type on the application builder:
+
+```csharp
+var app = ConsoleAppBuilder.Create()
+    .WithName("todo")
+    .ConfigureCommands<TodoExitCode>(commands => commands
+        .AddAsyncCommand<ListCommand>("list"))
+    .AddInterceptor<LoggingInterceptor>() // implements ICommandInterceptorWithExitCode<TodoExitCode>
+    .Build();
+```
 
 ## Related
 

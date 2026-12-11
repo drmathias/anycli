@@ -27,7 +27,16 @@ More than one parser is registered for the same type.
 
 ## Resolution
 
-The last registration overrides the previous registration. Remove duplicate registrations to silence the warning.
+The last registration overrides the previous registration. Remove duplicate registrations to silence the warning:
+
+```csharp
+// Causes ANYCLI004
+[assembly: ParameterValueParser<TicketId, LegacyTicketIdParser>]
+[assembly: ParameterValueParser<TicketId, TicketIdParser>]
+
+// Fix: keep a single registration per value type
+[assembly: ParameterValueParser<TicketId, TicketIdParser>]
+```
 
 ## Related
 

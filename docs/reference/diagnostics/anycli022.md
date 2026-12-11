@@ -27,7 +27,19 @@ A required parameter has `HelpDefaultValue` metadata.
 
 ## Resolution
 
-The help default value metadata is ignored. Remove it or make the parameter optional.
+The help default value metadata is ignored. Remove `[HelpDefaultValue]` or make the parameter optional:
+
+```csharp
+// Causes ANYCLI022
+[RequiredOption("--config")]
+[HelpDefaultValue("config.json")]
+public required string Config { get; init; }
+
+// Fix: make the option optional with a default, or remove [HelpDefaultValue]
+[Option("--config")]
+[HelpDefaultValue("config.json")]
+public string Config { get; init; } = "config.json";
+```
 
 ## Related
 

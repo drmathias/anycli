@@ -27,7 +27,26 @@ Argument positions are not unique, non-negative, and contiguous starting at `0`.
 
 ## Resolution
 
-Correct the `Argument` or `OptionalArgument` positions so they are unique and start at zero.
+Correct the `Argument` or `OptionalArgument` positions so they are unique and contiguous starting at zero:
+
+```csharp
+// Causes ANYCLI007: skips position 0
+public sealed partial record CopyParameters
+{
+    [Argument(1)]
+    public required string Source { get; init; }
+}
+
+// Fix
+public sealed partial record CopyParameters
+{
+    [Argument(0)]
+    public required string Source { get; init; }
+
+    [OptionalArgument(1)]
+    public string? Destination { get; init; }
+}
+```
 
 ## Related
 

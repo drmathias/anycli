@@ -27,7 +27,25 @@ The configured `Parser` type does not implement `IParameterParser<T>` or `IAsync
 
 ## Resolution
 
-Make the parser implement the matching closed parser interface. Async parsers must be instantiable classes and are resolved from DI or a public parameterless constructor.
+Make the parser implement the matching closed parser interface. Async parsers must be instantiable classes and are resolved from DI or a public parameterless constructor:
+
+```csharp
+// Fix: implement IParameterParser<TicketId> (or IAsyncParameterParser<TicketId>)
+public sealed class TicketIdParser : IParameterParser<TicketId>
+{
+    public bool TryParse(string value, IFormatProvider? provider, out TicketId result)
+    {
+        if (int.TryParse(value, provider, out var id) && id > 0)
+        {
+            result = new TicketId(id);
+            return true;
+        }
+
+        result = default;
+        return false;
+    }
+}
+```
 
 ## Related
 

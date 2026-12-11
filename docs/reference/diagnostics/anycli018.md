@@ -27,7 +27,17 @@ An interceptor requires typed global options that the application does not confi
 
 ## Resolution
 
-Call `AddGlobalOptions<TGlobalOptions>()` with the required global options type on the application builder.
+Call `AddGlobalOptions<TGlobalOptions>()` with the required global options type on the application builder:
+
+```csharp
+var app = ConsoleAppBuilder.Create()
+    .WithName("todo")
+    .AddGlobalOptions<TodoGlobalOptions>()
+    .ConfigureCommands(commands => commands
+        .AddCommand<ListCommand, ListParameters>("list"))
+    .AddInterceptor<LogLevelInterceptor>() // implements ICommandInterceptor<TodoGlobalOptions>
+    .Build();
+```
 
 ## Related
 

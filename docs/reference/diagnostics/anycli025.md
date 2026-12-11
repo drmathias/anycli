@@ -27,7 +27,20 @@ A provider type implements both `IDefaultValueProvider<T>` and `IAsyncDefaultVal
 
 ## Resolution
 
-The async provider is used. Remove one implementation to silence the warning.
+The async provider is used. Implement only `IDefaultValueProvider<T>` or `IAsyncDefaultValueProvider<T>` to silence the warning:
+
+```csharp
+// Causes ANYCLI025: implements both sync and async provider interfaces
+public sealed class DataFileDefaultProvider
+    : IDefaultValueProvider<string>, IAsyncDefaultValueProvider<string> { /* ... */ }
+
+// Fix: keep only the interface you need
+public sealed class DataFileDefaultProvider : IAsyncDefaultValueProvider<string>
+{
+    public ValueTask<string> CreateDefaultAsync(CancellationToken cancellationToken) =>
+        ValueTask.FromResult("tasks.json");
+}
+```
 
 ## Related
 

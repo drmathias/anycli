@@ -27,7 +27,22 @@ A parser type implements both the sync and async parser interfaces for the param
 
 ## Resolution
 
-Async parsing is preferred. Remove one implementation to silence the warning.
+Async parsing is preferred. Implement only `IParameterParser<T>` or `IAsyncParameterParser<T>` to silence the warning:
+
+```csharp
+// Causes ANYCLI026: implements both sync and async parser interfaces
+public sealed class TicketIdParser
+    : IParameterParser<TicketId>, IAsyncParameterParser<TicketId> { /* ... */ }
+
+// Fix: keep only the interface you need
+public sealed class TicketIdParser : IAsyncParameterParser<TicketId>
+{
+    public ValueTask<ParameterParseResult<TicketId>> TryParseAsync(
+        string value,
+        IFormatProvider? provider,
+        CancellationToken cancellationToken) => /* ... */;
+}
+```
 
 ## Related
 

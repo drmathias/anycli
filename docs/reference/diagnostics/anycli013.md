@@ -27,7 +27,17 @@ An option alias is not a valid short name such as `-o` or long name such as `--o
 
 ## Resolution
 
-Correct the alias.
+Correct the alias to use a valid short (`-o`) or long (`--output`) prefix:
+
+```csharp
+// Causes ANYCLI013: '-out' is neither a single-character short flag nor a '--' long option
+[Option("--output", "-out")]
+public string Output { get; init; } = "";
+
+// Fix
+[Option("--output", "-o")]
+public string Output { get; init; } = "";
+```
 
 ## Related
 

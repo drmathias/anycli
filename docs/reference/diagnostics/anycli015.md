@@ -27,7 +27,25 @@ A property on a `[GlobalOptions]` type uses `[Argument]`.
 
 ## Resolution
 
-Global options must use `[Option]` or `[RequiredOption]`.
+Global options must use `[Option]` or `[RequiredOption]`:
+
+```csharp
+// Causes ANYCLI015
+[GlobalOptions]
+public abstract partial record AppGlobalOptions
+{
+    [Argument(0)]
+    public string Profile { get; init; } = "default";
+}
+
+// Fix
+[GlobalOptions]
+public abstract partial record AppGlobalOptions
+{
+    [Option("--profile", "-p")]
+    public string Profile { get; init; } = "default";
+}
+```
 
 ## Related
 

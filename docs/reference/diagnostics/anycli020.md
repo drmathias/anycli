@@ -27,7 +27,20 @@ A `DefaultValueProvider` type is not a non-abstract class implementing `IDefault
 
 ## Resolution
 
-Use a compatible provider type.
+Use a concrete class that implements `IDefaultValueProvider<T>` or `IAsyncDefaultValueProvider<T>` for the parameter's type:
+
+```csharp
+public sealed class DataFileDefaultProvider : IDefaultValueProvider<string>
+{
+    public string CreateDefault() => "tasks.json";
+}
+
+public sealed partial record SyncParameters
+{
+    [Option("--data", DefaultValueProvider = typeof(DataFileDefaultProvider))]
+    public string DataFile { get; init; } = "";
+}
+```
 
 ## Related
 

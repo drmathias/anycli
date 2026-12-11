@@ -27,7 +27,23 @@ A variadic argument or repeated option uses an unsupported collection type.
 
 ## Resolution
 
-Use an array or one of the supported collection types listed in the parameter attributes reference.
+Use an array or one of the supported collection types listed in the parameter attributes reference:
+
+```csharp
+// Causes ANYCLI003: Queue<string> is not a supported collection target
+public sealed partial record TagParameters
+{
+    [VariadicArgument(0)]
+    public Queue<string> Tags { get; init; } = [];
+}
+
+// Fix: use an array or a supported collection such as List<T>, HashSet<T>, or IReadOnlyList<T>
+public sealed partial record TagParameters
+{
+    [VariadicArgument(0)]
+    public string[] Tags { get; init; } = [];
+}
+```
 
 ## Related
 

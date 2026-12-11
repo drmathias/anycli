@@ -27,7 +27,19 @@ A parameter has `HelpDefaultValue` metadata but no default provider or property 
 
 ## Resolution
 
-The help default value metadata is ignored. Add a default source or remove the metadata.
+The help default value metadata is ignored. Add a property initializer or `DefaultValueProvider`, or remove `[HelpDefaultValue]`:
+
+```csharp
+// Causes ANYCLI023: no initializer or DefaultValueProvider
+[Option("--data")]
+[HelpDefaultValue("tasks.json")]
+public string? DataFile { get; init; }
+
+// Fix: provide a default source
+[Option("--data")]
+[HelpDefaultValue("tasks.json")]
+public string DataFile { get; init; } = "tasks.json";
+```
 
 ## Related
 

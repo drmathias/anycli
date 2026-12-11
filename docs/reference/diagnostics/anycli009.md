@@ -27,7 +27,17 @@ An option name is not a valid short name such as `-o` or long name such as `--ou
 
 ## Resolution
 
-Correct the option name.
+Correct the option name to use a valid short (`-o`) or long (`--output`) prefix:
+
+```csharp
+// Causes ANYCLI009: missing leading '-' or '--'
+[Option("output")]
+public string Output { get; init; } = "";
+
+// Fix
+[Option("--output", "-o")]
+public string Output { get; init; } = "";
+```
 
 ## Related
 

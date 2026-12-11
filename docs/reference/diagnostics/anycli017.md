@@ -27,7 +27,17 @@ SPDX-License-Identifier: MIT
 
 ## Resolution
 
-Set `MaximumCount` greater than one and at least `MinimumCount`, or use a scalar parameter.
+Set `MaximumCount` greater than one and at least `MinimumCount`, or use a scalar parameter:
+
+```csharp
+// Causes ANYCLI017: MaximumCount is less than MinimumCount
+[VariadicArgument(0, MinimumCount = 3, MaximumCount = 2)]
+public required string[] Tags { get; init; }
+
+// Fix
+[VariadicArgument(0, MinimumCount = 1, MaximumCount = 3)]
+public required string[] Tags { get; init; }
+```
 
 ## Related
 

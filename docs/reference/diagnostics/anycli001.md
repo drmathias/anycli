@@ -27,7 +27,23 @@ The parameter property type is not `string`, an enum, `ISpanParsable<T>`, or `IP
 
 ## Resolution
 
-Use a supported type, implement `IParsable<T>` or `ISpanParsable<T>`, set `Parser` on the attribute, or register a parser with `ParameterValueParserAttribute<TValue, TParser>`.
+Use a supported type, implement `IParsable<T>` or `ISpanParsable<T>`, set `Parser` on the attribute, or register a parser with `ParameterValueParserAttribute<TValue, TParser>`:
+
+```csharp
+// Causes ANYCLI001 if TicketId does not implement IParsable<TicketId>
+public sealed partial record InspectParameters
+{
+    [Argument(0)]
+    public TicketId Id { get; init; }
+}
+
+// Fix: specify a custom parser or register [assembly: ParameterValueParser<TicketId, TicketIdParser>]
+public sealed partial record InspectParameters
+{
+    [Argument(0, Parser = typeof(TicketIdParser))]
+    public TicketId Id { get; init; }
+}
+```
 
 ## Related
 

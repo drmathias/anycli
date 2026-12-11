@@ -27,7 +27,17 @@ SPDX-License-Identifier: MIT
 
 ## Resolution
 
-Set `MinimumCount` to zero or a positive value.
+Set `MinimumCount` to zero or a positive value:
+
+```csharp
+// Causes ANYCLI005
+[VariadicArgument(0, MinimumCount = -1)]
+public string[] Files { get; init; } = [];
+
+// Fix
+[VariadicArgument(0, MinimumCount = 1)]
+public required string[] Files { get; init; }
+```
 
 ## Related
 
