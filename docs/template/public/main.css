@@ -327,6 +327,18 @@ html[data-bs-theme="light"] .navbar-brand::before {
   display: block;
 }
 
+.anycli-static-nav {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .anycli-static-nav {
+    margin-left: 0.75rem;
+    gap: 0.25rem;
+  }
+}
+
 .navbar .nav-link {
   color: var(--term-fg-muted);
   font-family: var(--bs-font-monospace);

@@ -16,6 +16,18 @@ export default {
     }
   ],
   start: () => {
+    const staticNav = document.querySelector('.anycli-static-nav');
+    if (staticNav) {
+      for (const link of staticNav.querySelectorAll('a[data-active-path]')) {
+        const activePath = link.dataset.activePath;
+        if (activePath && window.location.pathname.includes(activePath)) {
+          link.classList.add('active');
+          link.setAttribute('aria-current', 'page');
+        }
+      }
+      return;
+    }
+
     const navbar = document.getElementById('navbar');
     if (!navbar) {
       return;

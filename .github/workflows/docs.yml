@@ -169,6 +169,9 @@ jobs:
           cp -R "$stable_site/." docs/_site/v2/
           rm -f docs/_site/v2/versions.json
 
+      - name: Generate LLM documentation index
+        run: dotnet run scripts/generate-llms-txt.cs -- docs docs/_site
+
       - name: Add social metadata
         run: dotnet run scripts/add-social-meta.cs -- docs/_site
 

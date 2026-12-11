@@ -7,12 +7,18 @@
 using System.Net;
 using System.Text;
 using System.Text.Encodings.Web;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 const string baseUrl = "https://drmathias.github.io/anycli/";
 const string imageUrl = baseUrl + "branding/anycli-social.png";
 const string description = "A source-generated, Native AOT-ready command-line framework for .NET.";
 const string siteName = "AnyCLI";
+const string repositoryUrl = "https://github.com/drmathias/anycli";
+const string nugetUrl = "https://www.nuget.org/packages/AnyCli";
+const string licenseUrl = "https://github.com/drmathias/anycli/blob/main/LICENSES/MIT.txt";
+const string authorName = "Adam Shirt";
+const string authorUrl = "https://github.com/drmathias";
 const string latestVersionPrefix = "v2/";
 const string marker = "<!-- anycli:social-meta -->";
 
@@ -47,6 +53,19 @@ foreach (var filePath in Directory.EnumerateFiles(outputDirectory, "*.html", Sea
         ? relativePath[latestVersionPrefix.Length..]
         : relativePath;
     var url = GetCanonicalUrl(canonicalRelativePath, baseUrl);
+    var jsonLd = GetJsonLd(
+        relativePath,
+        isVersionedPath,
+        title,
+        pageDescription,
+        url,
+        baseUrl,
+        siteName,
+        repositoryUrl,
+        nugetUrl,
+        licenseUrl,
+        authorName,
+        authorUrl);
     var meta = GetSocialMeta(
         title,
         pageDescription,
@@ -54,7 +73,8 @@ foreach (var filePath in Directory.EnumerateFiles(outputDirectory, "*.html", Sea
         imageUrl,
         siteName,
         includeMetaDescription: existingDescription is null,
-        noIndex: isVersionedPath);
+        noIndex: isVersionedPath,
+        jsonLd: jsonLd);
 
     document = document[..headCloseIndex] + meta + document[headCloseIndex..];
     File.WriteAllText(filePath, document, new UTF8Encoding(false));
@@ -97,7 +117,8 @@ static string GetSocialMeta(
     string imageUrl,
     string siteName,
     bool includeMetaDescription,
-    bool noIndex)
+    bool noIndex,
+    string? jsonLd)
 {
     var encodedTitle = HtmlEncoder.Default.Encode(title);
     var encodedDescription = HtmlEncoder.Default.Encode(description);
@@ -111,6 +132,9 @@ static string GetSocialMeta(
     var robotsLine = noIndex
         ? "\n    <meta name=\"robots\" content=\"noindex, follow\">"
         : string.Empty;
+    var jsonLdLine = jsonLd is null
+        ? string.Empty
+        : $"\n    <script type=\"application/ld+json\">{jsonLd}</script>";
 
     return $"""
     {marker}{descriptionLine}{robotsLine}
@@ -128,9 +152,99 @@ static string GetSocialMeta(
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{encodedTitle}">
     <meta name="twitter:description" content="{encodedDescription}">
-    <meta name="twitter:image" content="{encodedImage}">
+    <meta name="twitter:image" content="{encodedImage}">{jsonLdLine}
 
 """;
+}
+
+static string? GetJsonLd(
+    string relativePath,
+    bool isVersionedPath,
+    string title,
+    string description,
+    string url,
+    string baseUrl,
+    string siteName,
+    string repositoryUrl,
+    string nugetUrl,
+    string licenseUrl,
+    string authorName,
+    string authorUrl)
+{
+    if (isVersionedPath || relativePath.StartsWith("api/", StringComparison.Ordinal)) return null;
+
+    static void WriteAuthor(Utf8JsonWriter writer, string name, string url)
+    {
+        writer.WriteStartObject("author");
+        writer.WriteString("@type", "Person");
+        writer.WriteString("name", name);
+        writer.WriteString("url", url);
+        writer.WriteEndObject();
+    }
+
+    using var stream = new MemoryStream();
+    using (var writer = new Utf8JsonWriter(stream))
+    {
+        writer.WriteStartObject();
+        writer.WriteString("@context", "https://schema.org");
+
+        if (relativePath == "index.html")
+        {
+            writer.WriteStartArray("@graph");
+
+            writer.WriteStartObject();
+            writer.WriteString("@type", "SoftwareSourceCode");
+            writer.WriteString("name", siteName);
+            writer.WriteString("description", description);
+            writer.WriteString("url", baseUrl);
+            writer.WriteString("codeRepository", repositoryUrl);
+            writer.WriteString("programmingLanguage", "C#");
+            writer.WriteString("runtimePlatform", ".NET 10, .NET 11");
+            writer.WriteString("license", licenseUrl);
+            WriteAuthor(writer, authorName, authorUrl);
+            writer.WriteStartArray("sameAs");
+            writer.WriteStringValue(repositoryUrl);
+            writer.WriteStringValue(nugetUrl);
+            writer.WriteEndArray();
+            writer.WriteEndObject();
+
+            writer.WriteStartObject();
+            writer.WriteString("@type", "WebSite");
+            writer.WriteString("name", siteName);
+            writer.WriteString("url", baseUrl);
+            writer.WriteString("description", description);
+            writer.WriteString("inLanguage", "en");
+            writer.WriteEndObject();
+
+            writer.WriteEndArray();
+        }
+        else
+        {
+            writer.WriteString("@type", "TechArticle");
+            writer.WriteString("headline", StripSiteSuffix(title, siteName));
+            writer.WriteString("description", description);
+            writer.WriteString("url", url);
+            writer.WriteString("inLanguage", "en");
+            WriteAuthor(writer, authorName, authorUrl);
+            writer.WriteStartObject("isPartOf");
+            writer.WriteString("@type", "WebSite");
+            writer.WriteString("name", siteName);
+            writer.WriteString("url", baseUrl);
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndObject();
+    }
+
+    return Encoding.UTF8.GetString(stream.ToArray());
+}
+
+static string StripSiteSuffix(string title, string siteName)
+{
+    var suffix = $" | {siteName}";
+    return title.EndsWith(suffix, StringComparison.Ordinal)
+        ? title[..^suffix.Length].Trim()
+        : title;
 }
 
 static void NormalizeSitemap(string outputDirectory, string baseUrl)
