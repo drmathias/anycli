@@ -5,9 +5,11 @@
 const siteRoot = document.querySelector('meta[name="docfx:rel"]')?.content ?? '';
 const isVersionDocs = /\/v\d+\//.test(window.location.pathname);
 const versions = `${siteRoot}${isVersionDocs ? '../' : ''}versions.json`;
+const locales = `${siteRoot}${isVersionDocs ? '../' : ''}locales.json`;
 
 export default {
   versions,
+  locales,
   iconLinks: [
     {
       icon: 'github',

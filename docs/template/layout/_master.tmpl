@@ -71,7 +71,7 @@
       {{^_disableNavbar}}
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
-          <a class="navbar-brand" href="{{_appLogoUrl}}{{^_appLogoUrl}}{{_rel}}index.html{{/_appLogoUrl}}">
+          <a class="navbar-brand" href="{{_appLogoUrl}}{{^_appLogoUrl}}{{_rel}}{{_localeRoot}}index.html{{/_appLogoUrl}}">
             <img id="logo" class="svg" src="{{_rel}}{{{_appLogoPath}}}{{^_appLogoPath}}logo.svg{{/_appLogoPath}}" alt="{{_appName}}">
             {{_appName}}
           </a>
@@ -81,16 +81,16 @@
           <div class="collapse navbar-collapse" id="navpanel">
             <ul class="navbar-nav anycli-static-nav">
               <li class="nav-item">
-                <a class="nav-link" href="{{_rel}}getting-started/your-first-cli-app.html" data-nav-key="getting-started" data-active-path="/getting-started/">Getting Started</a>
+                <a class="nav-link" href="{{_rel}}{{_localeRoot}}getting-started/your-first-cli-app.html" data-nav-key="getting-started" data-active-path="/getting-started/">{{_navGettingStarted}}</a>
               </li>
               <li class="nav-item">
-                <a class="nav-link" href="{{_rel}}comparison/other-cli-frameworks.html" data-nav-key="comparison" data-active-path="/comparison/">Compare</a>
+                <a class="nav-link" href="{{_rel}}{{_localeRoot}}comparison/other-cli-frameworks.html" data-nav-key="comparison" data-active-path="/comparison/">{{_navCompare}}</a>
               </li>
               <li class="nav-item">
-                <a class="nav-link" href="{{_rel}}api/AnyCli.html" data-nav-key="api-reference" data-active-path="/api/">API Reference</a>
+                <a class="nav-link" href="{{_rel}}api/AnyCli.html" data-nav-key="api-reference" data-active-path="/api/">{{_navApiReference}}</a>
               </li>
               <li class="nav-item">
-                <a class="nav-link" href="{{_rel}}changelog.html" data-nav-key="changelog" data-active-path="/changelog">Changelog</a>
+                <a class="nav-link" href="{{_rel}}{{_localeRoot}}changelog.html" data-nav-key="changelog" data-active-path="/changelog">{{_navChangelog}}</a>
               </li>
             </ul>
             <div id="navbar">

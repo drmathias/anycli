@@ -46,6 +46,7 @@ foreach (var filePath in Directory.EnumerateFiles(outputDirectory, "*.html", Sea
 
     var relativePath = Path.GetRelativePath(outputDirectory, filePath).Replace('\\', '/');
     var title = GetPageTitle(document, siteName);
+    var language = GetPageLanguage(document);
     var existingDescription = GetPageDescription(document);
     var pageDescription = existingDescription ?? description;
     var isVersionedPath = Regex.IsMatch(relativePath, @"^v\d+/", RegexOptions.CultureInvariant);
@@ -58,6 +59,7 @@ foreach (var filePath in Directory.EnumerateFiles(outputDirectory, "*.html", Sea
         isVersionedPath,
         title,
         pageDescription,
+        language,
         url,
         baseUrl,
         siteName,
@@ -99,6 +101,15 @@ static string GetPageTitle(string document, string siteName)
 {
     var match = Regex.Match(document, "<title>(.*?)</title>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
     return !match.Success ? siteName : WebUtility.HtmlDecode(match.Groups[1].Value.Trim());
+}
+
+static string GetPageLanguage(string document)
+{
+    var match = Regex.Match(
+        document,
+        "<html\\s+lang=\"([^\"]+)\"",
+        RegexOptions.IgnoreCase);
+    return match.Success ? match.Groups[1].Value : "en";
 }
 
 static string? GetPageDescription(string document)
@@ -162,6 +173,7 @@ static string? GetJsonLd(
     bool isVersionedPath,
     string title,
     string description,
+    string language,
     string url,
     string baseUrl,
     string siteName,
@@ -213,7 +225,7 @@ static string? GetJsonLd(
             writer.WriteString("name", siteName);
             writer.WriteString("url", baseUrl);
             writer.WriteString("description", description);
-            writer.WriteString("inLanguage", "en");
+            writer.WriteString("inLanguage", language);
             writer.WriteEndObject();
 
             writer.WriteEndArray();
@@ -224,7 +236,7 @@ static string? GetJsonLd(
             writer.WriteString("headline", StripSiteSuffix(title, siteName));
             writer.WriteString("description", description);
             writer.WriteString("url", url);
-            writer.WriteString("inLanguage", "en");
+            writer.WriteString("inLanguage", language);
             WriteAuthor(writer, authorName, authorUrl);
             writer.WriteStartObject("isPartOf");
             writer.WriteString("@type", "WebSite");

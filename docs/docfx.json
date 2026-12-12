@@ -43,10 +43,17 @@
         "exclude": [
           "_site/**",
           "node_modules/**",
-          "obj/**"
-        ]
+          "obj/**",
+          "i18n/**"
+        ],
+        "group": "en"
       }
     ],
+    "groups": {
+      "en": {
+        "dest": "."
+      }
+    },
     "output": "_site",
     "template": [
       "default",
@@ -68,7 +75,12 @@
         "repo": "https://github.com/drmathias/anycli",
         "branch": "main"
       },
-      "_lang": "en"
+      "_lang": "en",
+      "_localeRoot": "",
+      "_navGettingStarted": "Getting Started",
+      "_navCompare": "Compare",
+      "_navApiReference": "API Reference",
+      "_navChangelog": "Changelog"
     },
     "resource": [
       {
@@ -76,19 +88,23 @@
           "images/**",
           "google*.html",
           "robots.txt"
-        ]
+        ],
+        "group": "en"
       },
       {
         "src": "../branding",
         "dest": "branding",
         "files": [
           "**"
-        ]
+        ],
+        "group": "en"
       },
       {
         "files": [
-          "versions.json"
-        ]
+          "versions.json",
+          "locales.json"
+        ],
+        "group": "en"
       }
     ],
     "sitemap": {

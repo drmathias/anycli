@@ -160,14 +160,15 @@ jobs:
           cp -R docs/_site "$stable_site"
 
           cp docs/versions.json docs/_site/versions.json
+          cp docs/locales.json docs/_site/locales.json
 
           mkdir -p docs/_site/v1
           cp -R .versions/v1/docs/_site/. docs/_site/v1/
-          rm -f docs/_site/v1/versions.json
+          rm -f docs/_site/v1/versions.json docs/_site/v1/locales.json
 
           mkdir -p docs/_site/v2
           cp -R "$stable_site/." docs/_site/v2/
-          rm -f docs/_site/v2/versions.json
+          rm -f docs/_site/v2/versions.json docs/_site/v2/locales.json
 
       - name: Generate LLM documentation index
         run: dotnet run scripts/generate-llms-txt.cs -- docs docs/_site

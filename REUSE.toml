@@ -15,6 +15,7 @@ path = [
     "docs/docfx.json",
     "docs/google*.html",
     "docs/images/**",
+    "docs/locales.json",
     "docs/versions.json",
     "docs/recordings/fixtures/**",
     "src/AnyCli.Generators/AnalyzerReleases.Shipped.md",
