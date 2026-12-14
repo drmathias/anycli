@@ -28,9 +28,9 @@ The scenarios are:
 ## Key takeaways
 
 <!-- key-takeaways:start -->
-- **Around one microsecond:** AnyCLI binds parameters and dispatches a command in ~1,323 ns (1,360 B allocated) — roughly 1.6× faster than `XenoAtom.CommandLine`, 2.9× faster than `CliFx`, 3.7× faster than `System.CommandLine`, and 80× faster than `Spectre.Console.Cli`, while trailing `ConsoleAppFramework`.
-- **~7.9× faster startup with Native AOT:** Publishing with `PublishAot=true` drops AnyCLI's cold start from ~107.2 ms under JIT to ~13.6 ms under Native AOT, sharing statistical rank 2 with `CliFx`.
-- **Competitive JIT startup:** Under standard JIT execution, AnyCLI starts in ~107.2 ms — behind `ConsoleAppFramework` and `XenoAtom.CommandLine`, comparable to `System.CommandLine` and `CliFx`, and ahead of `Spectre.Console.Cli`.
+- **Around one microsecond:** AnyCLI binds parameters and dispatches a command in ~1,236 ns (1,360 B allocated) — roughly 1.8× faster than `XenoAtom.CommandLine`, 2.9× faster than `System.CommandLine`, 3.3× faster than `CliFx`, and 88× faster than `Spectre.Console.Cli`, while trailing `ConsoleAppFramework`.
+- **~11× faster startup with Native AOT:** Publishing with `PublishAot=true` drops AnyCLI's cold start from ~147.8 ms under JIT to ~13.6 ms under Native AOT, sharing statistical rank 1 with `XenoAtom.CommandLine` and `CliFx`.
+- **Competitive JIT startup:** Under standard JIT execution, AnyCLI starts in ~147.8 ms — behind `ConsoleAppFramework`, `XenoAtom.CommandLine`, `CliFx`, and `System.CommandLine` and ahead of `Spectre.Console.Cli`.
 <!-- key-takeaways:end -->
 
 ## Results
@@ -44,33 +44,33 @@ _Environment: macOS Tahoe 26.2, Intel Core i7-9750H, 12 logical cores, .NET SDK 
 
 | Rank | Framework | Mean | Median | Ratio | Allocated |
 | ---: | --- | ---: | ---: | ---: | ---: |
-| 1 | ConsoleAppFramework | 6.680 ns | 6.681 ns | 0.005 | 0 B |
-| **2** | **AnyCLI** | **1,323.124 ns** | **1,198.699 ns** | **1.000** | **1360 B** |
-| 3 | XenoAtom.CommandLine | 2,092.605 ns | 2,092.409 ns | 1.643 | 2992 B |
-| 4 | CliFx | 3,814.523 ns | 3,807.791 ns | 2.995 | 4392 B |
-| 4 | System.CommandLine | 4,883.318 ns | 3,701.563 ns | 3.835 | 4848 B |
-| 5 | Spectre.Console.Cli | 105,482.631 ns | 105,510.638 ns | 82.833 | 45646 B |
+| 1 | ConsoleAppFramework | 6.033 ns | 5.996 ns | 0.005 | 0 B |
+| **2** | **AnyCLI** | **1,236.467 ns** | **1,200.570 ns** | **1.000** | **1360 B** |
+| 3 | XenoAtom.CommandLine | 2,200.389 ns | 2,201.517 ns | 1.804 | 2992 B |
+| 4 | System.CommandLine | 3,638.228 ns | 3,612.114 ns | 2.983 | 4848 B |
+| 5 | CliFx | 4,064.064 ns | 4,048.122 ns | 3.332 | 4392 B |
+| 6 | Spectre.Console.Cli | 108,254.274 ns | 108,085.632 ns | 88.753 | 45646 B |
 
 ### Cold start (JIT)
 
 | Rank | Framework | Mean | Median | Ratio |
 | ---: | --- | ---: | ---: | ---: |
-| 1 | ConsoleAppFramework | 70.73 ms | 69.63 ms | 0.66 |
-| 2 | XenoAtom.CommandLine | 92.75 ms | 92.48 ms | 0.86 |
-| 3 | System.CommandLine | 105.45 ms | 105.69 ms | 0.98 |
-| 3 | CliFx | 107.16 ms | 106.57 ms | 1.00 |
-| **3** | **AnyCLI** | **107.23 ms** | **107.30 ms** | **1.00** |
-| 4 | Spectre.Console.Cli | 208.81 ms | 208.50 ms | 1.95 |
+| 1 | ConsoleAppFramework | 66.39 ms | 66.40 ms | 0.47 |
+| 2 | XenoAtom.CommandLine | 95.46 ms | 95.03 ms | 0.68 |
+| 3 | CliFx | 105.48 ms | 105.43 ms | 0.75 |
+| 3 | System.CommandLine | 110.42 ms | 108.28 ms | 0.78 |
+| **4** | **AnyCLI** | **147.76 ms** | **126.51 ms** | **1.00** |
+| 5 | Spectre.Console.Cli | 217.19 ms | 217.19 ms | 1.54 |
 
 ### Cold start (NativeAOT)
 
 | Rank | Framework | Mean | Median | Ratio |
 | ---: | --- | ---: | ---: | ---: |
-| 1 | XenoAtom.CommandLine | 9.948 ms | 9.950 ms | 0.75 |
-| 2 | CliFx | 11.335 ms | 11.329 ms | 0.85 |
-| **2** | **AnyCLI** | **13.575 ms** | **13.302 ms** | **1.00** |
-| 3 | ConsoleAppFramework | 17.518 ms | 17.480 ms | 1.32 |
-| 4 | System.CommandLine | 18.870 ms | 18.871 ms | 1.42 |
+| 1 | XenoAtom.CommandLine | 10.64 ms | 10.44 ms | 0.81 |
+| 1 | CliFx | 11.94 ms | 11.93 ms | 0.91 |
+| **1** | **AnyCLI** | **13.63 ms** | **11.67 ms** | **1.00** |
+| 2 | ConsoleAppFramework | 18.12 ms | 18.16 ms | 1.38 |
+| 3 | System.CommandLine | 19.60 ms | 19.56 ms | 1.49 |
 
 _Ranks are BenchmarkDotNet statistical ranks; ties indicate statistically similar results._
 <!-- benchmarks:end -->
