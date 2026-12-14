@@ -169,6 +169,7 @@ Type-based registrations use DI or a parameterless constructor. Instance-based r
 ## Related
 
 - [Errors reference](../reference/errors.md)
+- [Configure typo suggestions](configure-typo-suggestions.md)
 - [Localize help and errors](localize-help-and-errors.md)
 - [Help reference](../reference/help.md)
 - [Spectre.Console adapter reference](../reference/spectre-console-adapter.md)

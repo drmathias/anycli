@@ -156,7 +156,7 @@ Marking a task that does not exist returns `TodoExitCode.TaskNotFound`, which is
 dotnet run -- done 99
 ```
 
-You now have a persisted todo CLI with typed exit codes, help, and structured error handling.
+You now have a persisted todo CLI with typed exit codes, help, and structured error handling with typo suggestions.
 
 ## See it in action
 

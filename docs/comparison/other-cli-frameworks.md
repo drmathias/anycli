@@ -86,6 +86,7 @@ AnyCLI includes a complete help and error pipeline:
 
 - help renderers
 - structured command errors
+- "did you mean" suggestions for mistyped command and option names
 - configurable error handlers and writers
 - exit code providers
 - localized help headings and error messages in seven languages (English, French, German, Spanish, Brazilian Portuguese, Italian, and Dutch)
@@ -143,7 +144,7 @@ Choose **AnyCLI** when you want:
 
 - Native AOT and trimming (including with Spectre.Console rendering)
 - a conventional .NET command and DI model with per-run scopes
-- built-in localization and structured error handling
+- built-in localization, structured error handling, and typo suggestions
 - customizability, end-to-end testing harnesses, and low overhead
 - strongly typed parameters, global options, and exit codes
 

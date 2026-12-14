@@ -74,7 +74,7 @@ todo list --log-level debug
 
 ## Errors
 
-Command-line parsing failures are structured errors. By default they are written to standard error and return exit code `2`. Error output and exit codes can be customized through `ConfigureErrorHandling`.
+Command-line parsing failures are structured errors. Unknown command and option names can include "did you mean" suggestions. By default errors are written to standard error and return exit code `2`. Error output and exit codes can be customized through `ConfigureErrorHandling`.
 
 See [Errors reference](errors.md) and [Customize command-line errors](../guides/customize-command-line-errors.md).
 

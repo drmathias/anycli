@@ -52,7 +52,7 @@ AnyCLI's Roslyn source generator emits the parameter parser and binder for `part
 
 ## Philosophy
 
-AnyCLI is designed to balance everyday utility with low runtime overhead. You write conventional C# command classes and typed parameter records, get help, structured errors, localization, dependency injection, and testing out of the box, and can replace any part of the pipeline without giving up Native AOT compatibility. If your use case isn't supported, please open an issue.
+AnyCLI is designed to balance everyday utility with low runtime overhead. You write conventional C# command classes and typed parameter records, get help, structured errors with "did you mean" suggestions, localization, dependency injection, and testing out of the box, and can replace any part of the pipeline without giving up Native AOT compatibility. If your use case isn't supported, please open an issue.
 
 ## Packages
 
@@ -77,7 +77,7 @@ AnyCLI is designed to balance everyday utility with low runtime overhead. You wr
 - Typed global options
 - Interceptor middleware
 - Full async and cancellation support for commands, parsers, default value providers, and interceptors
-- Fully customizable help and error handling
+- Fully customizable help and error handling, including "did you mean" suggestions for typos
 - Built-in localization with translated help and error messages for English, French, German, Spanish, Brazilian Portuguese, Italian, and Dutch
 - Configurable UI and formatting cultures
 - Optional Native AOT-compatible Spectre.Console adapter for styled terminal output, help, and error messages (tables, markup, progress bars, and prompts)

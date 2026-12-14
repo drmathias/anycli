@@ -1,6 +1,6 @@
 ---
 title: Build your first .NET CLI app in C#
-description: Create a Native AOT-compatible .NET command-line app in C# using AnyCLI with built-in help, structured errors, and async commands.
+description: Create a Native AOT-compatible .NET command-line app in C# using AnyCLI with built-in help, structured errors with typo suggestions, and async commands.
 ---
 
 <!--
@@ -11,7 +11,7 @@ SPDX-License-Identifier: MIT
 
 # Your first CLI app
 
-Following this tutorial, you'll build `todo`, a feature-complete task manager for the terminal. By the end, you'll have a complete CLI application with several commands, localized in 7 languages, with rich rendered output, help and error handling, typed exit codes, and more.
+Following this tutorial, you'll build `todo`, a feature-complete task manager for the terminal. By the end, you'll have a complete CLI application with several commands, localized in 7 languages, with rich rendered output, help, structured errors with typo suggestions, typed exit codes, and more.
 
 ## What you'll build
 

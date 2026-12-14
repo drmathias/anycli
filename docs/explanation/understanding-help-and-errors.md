@@ -21,7 +21,7 @@ A command-line application can fail in three different ways:
 - **Command exceptions** are thrown by the command body. They represent application failures, not parsing failures.
 - **Cancellation** is a signal to stop work. It is not an error in the command-line input.
 
-AnyCLI handles command-line input errors through its error pipeline. It does not convert command exceptions or cancellation into structured command errors.
+AnyCLI handles command-line input errors through its error pipeline. Unknown command and option names can include "did you mean" suggestions, which are enabled by default and can be configured or disabled. Command exceptions and cancellation are not converted into structured command errors.
 
 ## Help is assembled in layers
 
@@ -65,4 +65,5 @@ Use richer output when the audience is a person reading a terminal. Keep machine
 - [Errors reference](../reference/errors.md)
 - [Customize help output](../guides/customize-help-output.md)
 - [Customize command-line errors](../guides/customize-command-line-errors.md)
+- [Configure typo suggestions](../guides/configure-typo-suggestions.md)
 - [Spectre.Console adapter reference](../reference/spectre-console-adapter.md)

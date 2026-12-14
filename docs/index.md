@@ -18,7 +18,7 @@ SPDX-License-Identifier: MIT
 [![AOT Ready](https://img.shields.io/badge/AOT%20Ready-00AF00)](https://learn.microsoft.com/dotnet/core/deploying/native-aot/)
 [![GitHub Stars](https://img.shields.io/github/stars/drmathias/anycli?label=GitHub%20Stars)](https://github.com/drmathias/anycli)
 
-AnyCLI is a source-generated, Native AOT-ready command-line framework for C# and .NET 10 and 11. It binds typed positional arguments and named options at compile time with no runtime reflection, and includes built-in help, structured errors, provider-agnostic dependency injection, an end-to-end testing harness, an AOT-compatible Spectre.Console adapter, and out-of-the-box localization in English, French, German, Spanish, Brazilian Portuguese, Italian, and Dutch.
+AnyCLI is a source-generated, Native AOT-ready command-line framework for C# and .NET 10 and 11. It binds typed positional arguments and named options at compile time with no runtime reflection, and includes built-in help, structured errors with "did you mean" suggestions, provider-agnostic dependency injection, an end-to-end testing harness, an AOT-compatible Spectre.Console adapter, and out-of-the-box localization in English, French, German, Spanish, Brazilian Portuguese, Italian, and Dutch.
 
 <table>
   <tbody>
@@ -119,7 +119,7 @@ Commands and framework services support dependency injection through any `IServi
 
 ### Help and structured errors
 
-Help output is available by default and can be replaced. Parameter descriptions and default value display text are configurable, and failures are represented as structured errors with configurable handlers, messages, output writers, and exit codes.
+Help output is available by default and can be replaced. Parameter descriptions and default value display text are configurable, and failures are represented as structured errors with configurable handlers, messages, output writers, and exit codes. Mistyped command and option names receive "did you mean" suggestions by default, and the matching algorithm can be replaced.
 
 ### Localization, out of the box
 
