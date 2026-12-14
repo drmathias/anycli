@@ -16,7 +16,7 @@ SPDX-License-Identifier: MIT
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="CliFx" Version="3.0.1" />
+    <PackageReference Include="CliFx" Version="3.1.0" />
   </ItemGroup>
 
 </Project>
