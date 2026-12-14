@@ -14,6 +14,14 @@ SPDX-License-Identifier: MIT
 
 All notable changes to AnyCLI are documented here. Only stable releases are listed.
 
+## v2.1.1
+**14 December 2026**
+
+#### Highlights
+
+  - Invocation time reduced ~50% to 540.957 ns with allocations reduced from 1360B to 416B
+  - Improved cold start performance by ~30%
+
 ## v2.1.0
 **14 December 2026**
 
