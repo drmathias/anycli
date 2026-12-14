@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: MIT
 
+using System.Buffers;
+
 namespace AnyCli.Parameters.Parsing;
 
 internal static class CommandParameterParser
@@ -9,7 +11,7 @@ internal static class CommandParameterParser
     public static int ParseGlobalOptions(
         OptionLookup optionLookup,
         ReadOnlySpan<string> tokens,
-        IDictionary<string, OptionValue> globalValues,
+        OptionValue[]? globalValues,
         bool hasHelp,
         bool hasVersion,
         bool stopAtCommandOption,
@@ -87,167 +89,176 @@ internal static class CommandParameterParser
         IReadOnlyList<OptionDefinition> optionDefinitions,
         OptionLookup optionLookup,
         ReadOnlySpan<string> tokens,
-        IDictionary<string, OptionValue> globalValues,
+        OptionValue[]? globalValues,
         bool hasHelp,
         bool hasVersion,
         out bool helpRequested,
         out bool versionRequested)
     {
-        var commandOptionValues = new Dictionary<string, OptionValue>(
-            optionDefinitions.Count,
-            StringComparer.Ordinal);
-        var positionalValues = new List<string>();
+        var commandOptionValues = optionDefinitions.Count == 0
+            ? []
+            : new OptionValue[optionDefinitions.Count];
+        var positionalValues = tokens.Length == 0
+            ? null
+            : ArrayPool<string>.Shared.Rent(tokens.Length);
+        var positionalCount = 0;
         var endOfOptions = false;
 
         helpRequested = false;
         versionRequested = false;
 
-        for (var index = 0; index < tokens.Length; index++)
+        try
         {
-            var token = tokens[index];
-
-            if (endOfOptions)
+            for (var index = 0; index < tokens.Length; index++)
             {
-                positionalValues.Add(token);
-                continue;
+                var token = tokens[index];
+
+                if (endOfOptions)
+                {
+                    positionalValues![positionalCount++] = token;
+                    continue;
+                }
+
+                if (token == "--")
+                {
+                    endOfOptions = true;
+                    continue;
+                }
+
+                if (hasHelp && IsHelpFlag(token))
+                {
+                    helpRequested = true;
+                    return null;
+                }
+
+                if (hasVersion && IsVersionFlag(token))
+                {
+                    versionRequested = true;
+                    return null;
+                }
+
+                if (token.Length > 1 && token[0] == '-' && token[1] != '-')
+                {
+                    index = ParseShortOption(
+                        token,
+                        tokens,
+                        index,
+                        optionLookup,
+                        commandOptionValues,
+                        globalValues);
+                    continue;
+                }
+
+                if (token.Length > 2 && token[0] == '-' && token[1] == '-')
+                {
+                    ParseLongOption(
+                        token,
+                        tokens,
+                        ref index,
+                        optionLookup,
+                        commandOptionValues,
+                        globalValues);
+                    continue;
+                }
+
+                positionalValues![positionalCount++] = token;
             }
 
-            if (token == "--")
+            foreach (var option in optionDefinitions)
             {
-                endOfOptions = true;
-                continue;
-            }
-
-            if (hasHelp && IsHelpFlag(token))
-            {
-                helpRequested = true;
-                return null;
-            }
-
-            if (hasVersion && IsVersionFlag(token))
-            {
-                versionRequested = true;
-                return null;
-            }
-
-            if (token.Length > 1 && token[0] == '-' && token[1] != '-')
-            {
-                index = ParseShortOption(
-                    token,
-                    tokens,
-                    index,
-                    optionLookup,
-                    commandOptionValues,
-                    globalValues);
-                continue;
-            }
-
-            if (token.Length > 2 && token[0] == '-' && token[1] == '-')
-            {
-                ParseLongOption(
-                    token,
-                    tokens,
-                    ref index,
-                    optionLookup,
-                    commandOptionValues,
-                    globalValues);
-                continue;
-            }
-
-            positionalValues.Add(token);
-        }
-
-        foreach (var option in optionDefinitions)
-        {
-            if (option.Required && !commandOptionValues.ContainsKey(option.Name))
-            {
-                throw new CommandErrorException(
-                    new MissingRequiredOptionError(option.Name, IsGlobal: false));
-            }
-        }
-
-        var arities = new Dictionary<string, ArgumentArity>(
-            definitions.Count,
-            StringComparer.Ordinal);
-        var values = new Dictionary<string, object?>(
-            definitions.Count,
-            StringComparer.Ordinal);
-        HashSet<string>? supplied = null;
-        var position = 0;
-
-        foreach (var definition in definitions)
-        {
-            arities[definition.Name] = definition.Arity;
-
-            var available = positionalValues.Count - position;
-
-            var usesDefault = available == 0 && definition.HasDefaultValueSource;
-            if (definition.Arity.IsVariadic)
-            {
-                if (available < definition.Arity.Minimum && !usesDefault)
+                if (option.Required && !commandOptionValues[option.Index].IsSupplied)
                 {
                     throw new CommandErrorException(
-                        new TooFewVariadicValuesError(
-                            definition.Name,
-                            definition.Arity.Minimum,
-                            available));
+                        new MissingRequiredOptionError(option.Name, IsGlobal: false));
+                }
+            }
+
+            var values = definitions.Count == 0
+                ? []
+                : new object?[definitions.Count];
+            bool[]? supplied = null;
+            var position = 0;
+
+            for (var definitionIndex = 0; definitionIndex < definitions.Count; definitionIndex++)
+            {
+                var definition = definitions[definitionIndex];
+                var available = positionalCount - position;
+
+                var usesDefault = available == 0 && definition.HasDefaultValueSource;
+                if (definition.Arity.IsVariadic)
+                {
+                    if (available < definition.Arity.Minimum && !usesDefault)
+                    {
+                        throw new CommandErrorException(
+                            new TooFewVariadicValuesError(
+                                definition.Name,
+                                definition.Arity.Minimum,
+                                available));
+                    }
+
+                    if (definition.Arity.Maximum != int.MaxValue &&
+                        available > definition.Arity.Maximum)
+                    {
+                        throw new CommandErrorException(
+                            new TooManyVariadicValuesError(
+                                definition.Name,
+                                definition.Arity.Maximum,
+                                available));
+                    }
                 }
 
-                if (definition.Arity.Maximum != int.MaxValue &&
-                    available > definition.Arity.Maximum)
+                var count = definition.Arity.Maximum == int.MaxValue
+                    ? available
+                    : Math.Min(definition.Arity.Maximum, available);
+
+                if (count < definition.Arity.Minimum && !usesDefault)
                 {
                     throw new CommandErrorException(
-                        new TooManyVariadicValuesError(
-                            definition.Name,
-                            definition.Arity.Maximum,
-                            available));
+                        new MissingRequiredArgumentError(definition.Name));
+                }
+
+                if (definition.Arity.IsVariadic)
+                {
+                    var items = new List<string>(count);
+                    for (var itemIndex = 0; itemIndex < count; itemIndex++)
+                    {
+                        items.Add(positionalValues![position++]);
+                    }
+
+                    values[definitionIndex] = items;
+                }
+                else if (count > 0)
+                {
+                    values[definitionIndex] = positionalValues![position++];
+                    if (definition.Arity.Minimum == 0)
+                    {
+                        supplied ??= new bool[definitions.Count];
+                        supplied[definitionIndex] = true;
+                    }
+                }
+                else
+                {
+                    values[definitionIndex] = definition.DefaultFactory();
                 }
             }
 
-            var count = definition.Arity.Maximum == int.MaxValue
-                ? available
-                : Math.Min(definition.Arity.Maximum, available);
-
-            if (count < definition.Arity.Minimum && !usesDefault)
+            if (position < positionalCount)
             {
                 throw new CommandErrorException(
-                    new MissingRequiredArgumentError(definition.Name));
+                    new UnexpectedArgumentError(positionalValues![position]));
             }
 
-            if (definition.Arity.IsVariadic)
-            {
-                var items = new List<string>(count);
-                for (var itemIndex = 0; itemIndex < count; itemIndex++)
-                {
-                    items.Add(positionalValues[position++]);
-                }
-
-                values[definition.Name] = items;
-            }
-            else if (count > 0)
-            {
-                values[definition.Name] = positionalValues[position++];
-                if (definition.Arity.Minimum == 0)
-                {
-                    supplied ??= new HashSet<string>(StringComparer.Ordinal);
-                    supplied.Add(definition.Name);
-                }
-            }
-            else
-            {
-                values[definition.Name] = definition.DefaultFactory();
-            }
+            return new ParsedCommandParameters(
+                new CommandArgumentValues(definitions, values, supplied),
+                new CommandOptionValues(optionDefinitions, commandOptionValues));
         }
-
-        if (position < positionalValues.Count)
+        finally
         {
-            throw new CommandErrorException(
-                new UnexpectedArgumentError(positionalValues[position]));
+            if (positionalValues is not null)
+            {
+                ArrayPool<string>.Shared.Return(positionalValues, clearArray: true);
+            }
         }
-
-        return new ParsedCommandParameters(
-            new CommandArgumentValues(arities, values, supplied),
-            new CommandOptionValues(commandOptionValues));
     }
 
     private static bool IsShortGlobalOption(
@@ -290,8 +301,8 @@ internal static class CommandParameterParser
         ReadOnlySpan<string> tokens,
         int index,
         OptionLookup optionLookup,
-        IDictionary<string, OptionValue>? commandValues,
-        IDictionary<string, OptionValue> globalValues)
+        OptionValue[]? commandValues,
+        OptionValue[]? globalValues)
     {
         var equalsIndex = token.IndexOf('=');
         if (equalsIndex >= 0)
@@ -364,8 +375,8 @@ internal static class CommandParameterParser
         ReadOnlySpan<string> tokens,
         ref int index,
         OptionLookup optionLookup,
-        IDictionary<string, OptionValue>? commandValues,
-        IDictionary<string, OptionValue> globalValues)
+        OptionValue[]? commandValues,
+        OptionValue[]? globalValues)
     {
         var equalsIndex = token.IndexOf('=');
         var name = equalsIndex >= 0 ? token[..equalsIndex] : token;
@@ -404,16 +415,18 @@ internal static class CommandParameterParser
     }
 
     private static void AddOptionValue(
-        IDictionary<string, OptionValue>? commandValues,
-        IDictionary<string, OptionValue> globalValues,
+        OptionValue[]? commandValues,
+        OptionValue[]? globalValues,
         OptionBinding binding,
         string? value)
     {
         var optionValues = binding.IsGlobal
-            ? globalValues
+            ? globalValues ?? throw new InvalidOperationException(
+                "Global options are not configured.")
             : commandValues ?? throw new InvalidOperationException(
                 "Command options are not supported during global option parsing.");
-        if (optionValues.TryGetValue(binding.Definition.Name, out var optionValue))
+        ref var optionValue = ref optionValues[binding.Definition.Index];
+        if (optionValue.IsSupplied)
         {
             if (binding.Definition.ValueKind is not OptionValueKind.Collection)
             {
@@ -421,15 +434,7 @@ internal static class CommandParameterParser
                     new RepeatedOptionError(binding.Definition.Name));
             }
         }
-        else
-        {
-            optionValue = new OptionValue();
-            optionValues[binding.Definition.Name] = optionValue;
-        }
 
-        if (value is not null)
-        {
-            optionValue.Add(value, binding.Definition.ValueKind is OptionValueKind.Collection);
-        }
+        optionValue.Add(value!, binding.Definition.ValueKind is OptionValueKind.Collection);
     }
 }

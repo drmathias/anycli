@@ -14,7 +14,12 @@ namespace AnyCli.Commands.Execution;
 /// </remarks>
 public sealed class ConsoleApp
 {
-    private readonly ApplicationInfo _application;
+    private static readonly Task<int> ZeroTask = Task.FromResult(0);
+
+    private ApplicationInfo? _application;
+    private object? _applicationLock;
+    private bool _applicationInitialized;
+    private readonly ApplicationFeatures _applicationFeatures;
     private readonly IGlobalOptionsDefinition? _globalOptionsDefinition;
     private readonly IReadOnlyList<OptionDefinition> _globalOptions;
     private readonly OptionLookup _globalOptionLookup;
@@ -57,15 +62,23 @@ public sealed class ConsoleApp
         _errorHandlerFactory = errorHandlerFactory;
         _errorExitCodeProvider = errorExitCodeProvider;
         _interceptorFactories = interceptorFactories;
-        _application = new ApplicationInfo(
-            name ?? string.Empty,
+        _applicationFeatures = applicationFeatures;
+    }
+
+    internal ApplicationInfo Application => LazyInitializer.EnsureInitialized(
+        ref _application,
+        ref _applicationInitialized,
+        ref _applicationLock,
+        CreateApplicationInfo)!;
+
+    private ApplicationInfo CreateApplicationInfo() =>
+        new(_name ?? string.Empty,
             GetGlobalOptions(),
             GetFrameworkOptions(),
-            [.. root.Children.Select(child => CreateCommandInfo(child, []))])
+            [.. _root.Children.Select(child => CreateCommandInfo(child, []))])
         {
-            Features = applicationFeatures,
+            Features = _applicationFeatures,
         };
-    }
 
     /// <summary>
     /// Runs the application using the system console.
@@ -116,7 +129,7 @@ public sealed class ConsoleApp
     /// <exception cref="ArgumentNullException">
     /// <paramref name="args"/> or <paramref name="console"/> are <see langword="null"/>.
     /// </exception>
-    public async Task<int> RunAsync(
+    public Task<int> RunAsync(
         string[] args,
         IConsole console,
         CancellationToken cancellationToken = default)
@@ -125,16 +138,17 @@ public sealed class ConsoleApp
         ArgumentNullException.ThrowIfNull(console);
         cancellationToken.ThrowIfCancellationRequested();
 
-        if (_serviceScopeFactory is null)
-        {
-            return await RunWithProviderAsync(
-                args,
-                console,
-                _serviceProvider,
-                cancellationToken).ConfigureAwait(false);
-        }
+        return _serviceScopeFactory is null
+            ? RunWithProviderAsync(args, console, _serviceProvider, cancellationToken)
+            : RunWithScopeAsync(args, console, cancellationToken);
+    }
 
-        var scope = _serviceScopeFactory.CreateAsyncScope();
+    private async Task<int> RunWithScopeAsync(
+        string[] args,
+        IConsole console,
+        CancellationToken cancellationToken)
+    {
+        var scope = _serviceScopeFactory!.CreateAsyncScope();
         try
         {
             return await RunWithProviderAsync(
@@ -171,14 +185,15 @@ public sealed class ConsoleApp
         }
     }
 
-    private async Task<int> RunCoreAsync(
+    private Task<int> RunCoreAsync(
         string[] args,
         IConsole console,
         IServiceProvider? serviceProvider,
         CancellationToken cancellationToken)
     {
-        var outputWriter = console.Output;
-        var globalOptionValues = new Dictionary<string, OptionValue>(StringComparer.Ordinal);
+        var globalOptionValues = _globalOptions.Count == 0
+            ? null
+            : new OptionValue[_globalOptions.Count];
         var resolution = CommandResolver.Resolve(
             _root,
             args,
@@ -190,53 +205,41 @@ public sealed class ConsoleApp
         switch (resolution.Kind)
         {
             case CommandResolutionKind.Version:
-                outputWriter.WriteLine(_version);
-                return 0;
+                console.Output.WriteLine(_version);
+                return ZeroTask;
 
             case CommandResolutionKind.RootHelp:
-                await WriteRootHelpAsync(console, serviceProvider, cancellationToken).ConfigureAwait(false);
-                return 0;
+                return WriteRootHelpAndReturnZeroAsync(console, serviceProvider, cancellationToken);
 
             case CommandResolutionKind.CommandHelp:
-                await WriteCommandHelpAsync(
-                        console,
-                        resolution.Node!,
-                        resolution.Path,
-                        serviceProvider,
-                        cancellationToken)
-                    .ConfigureAwait(false);
-                return 0;
+                return WriteCommandHelpAndReturnZeroAsync(
+                    console,
+                    resolution.Node!,
+                    resolution.Path,
+                    serviceProvider,
+                    cancellationToken);
 
             case CommandResolutionKind.NoCommandSpecified:
-                return await HandleErrorAsync(
-                    console,
-                    [],
-                    new NoCommandSpecifiedError(),
-                    serviceProvider,
-                    cancellationToken).ConfigureAwait(false);
+                return HandleNoCommandSpecifiedAsync(console, serviceProvider, cancellationToken);
 
             case CommandResolutionKind.UnknownCommand:
-                return await HandleErrorAsync(
+                return HandleUnknownCommandAsync(
                     console,
                     resolution.AttemptedPath!,
-                    new UnknownCommandError(
-                        string.Join(' ', resolution.AttemptedPath!),
-                        resolution.ChildPaths!),
+                    resolution.ChildPaths!,
                     serviceProvider,
-                    cancellationToken).ConfigureAwait(false);
+                    cancellationToken);
 
             case CommandResolutionKind.MissingSubcommand:
-                return await HandleErrorAsync(
+                return HandleMissingSubcommandAsync(
                     console,
                     resolution.Path,
-                    new MissingSubcommandError(
-                        string.Join(' ', resolution.Path),
-                        resolution.ChildPaths!),
+                    resolution.ChildPaths!,
                     serviceProvider,
-                    cancellationToken).ConfigureAwait(false);
+                    cancellationToken);
 
             case CommandResolutionKind.ExecuteCommand:
-                return await ExecuteCommandAsync(
+                return ExecuteCommandAsync(
                     resolution.Node!,
                     resolution.Path,
                     args,
@@ -244,12 +247,49 @@ public sealed class ConsoleApp
                     console,
                     globalOptionValues,
                     serviceProvider,
-                    cancellationToken).ConfigureAwait(false);
+                    cancellationToken);
 
             default:
                 throw new InvalidOperationException("Unknown command resolution.");
         }
     }
+
+    private Task<int> HandleNoCommandSpecifiedAsync(
+        IConsole console,
+        IServiceProvider? serviceProvider,
+        CancellationToken cancellationToken) =>
+        HandleErrorAsync(
+            console,
+            [],
+            new NoCommandSpecifiedError(),
+            serviceProvider,
+            cancellationToken);
+
+    private Task<int> HandleUnknownCommandAsync(
+        IConsole console,
+        IReadOnlyList<string> attemptedPath,
+        IReadOnlyList<string> childPaths,
+        IServiceProvider? serviceProvider,
+        CancellationToken cancellationToken) =>
+        HandleErrorAsync(
+            console,
+            attemptedPath,
+            new UnknownCommandError(string.Join(' ', attemptedPath), childPaths),
+            serviceProvider,
+            cancellationToken);
+
+    private Task<int> HandleMissingSubcommandAsync(
+        IConsole console,
+        IReadOnlyList<string> path,
+        IReadOnlyList<string> childPaths,
+        IServiceProvider? serviceProvider,
+        CancellationToken cancellationToken) =>
+        HandleErrorAsync(
+            console,
+            path,
+            new MissingSubcommandError(string.Join(' ', path), childPaths),
+            serviceProvider,
+            cancellationToken);
 
     private async Task<int> ExecuteCommandAsync(
         CommandNode node,
@@ -257,20 +297,82 @@ public sealed class ConsoleApp
         string[] args,
         int startIndex,
         IConsole console,
-        Dictionary<string, OptionValue> globalOptionValues,
+        OptionValue[]? globalOptionValues,
         IServiceProvider? serviceProvider,
         CancellationToken cancellationToken)
     {
         try
         {
-            return await ExecuteCommandCoreAsync(
-                node,
-                path,
-                args,
-                startIndex,
-                console,
+            var command = node.Command!;
+            var arguments = CommandParameterParser.Parse(
+                command.Arguments,
+                command.Options,
+                command.OptionLookup,
+                args.AsSpan(startIndex),
                 globalOptionValues,
+                true,
+                _version is not null,
+                out var helpRequested,
+                out var versionRequested);
+
+            if (versionRequested)
+            {
+                console.Output.WriteLine(_version);
+                return 0;
+            }
+
+            if (helpRequested)
+            {
+                return await WriteCommandHelpAndReturnZeroAsync(
+                        console,
+                        node,
+                        path,
+                        serviceProvider,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+            }
+
+            ValidateRequiredGlobalOptions(globalOptionValues);
+
+            var suppliedGlobalOptionValues = _globalOptions.Count == 0
+                ? CommandOptionValues.Empty
+                : new CommandOptionValues(_globalOptions, globalOptionValues!);
+            var boundParameters = command.BindParameters is null
+                ? null
+                : await command.BindParameters(
+                        serviceProvider,
+                        arguments!,
+                        suppliedGlobalOptionValues,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+
+            var context = _globalOptionsDefinition is null
+                ? new CommandContext(path, console, this)
+                : _globalOptionsDefinition.CreateContext(
+                    path,
+                    console,
+                    boundParameters!,
+                    this);
+
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (_interceptorFactories.Count != 0)
+            {
+                return await ExecuteWithInterceptorsPreparedAsync(
+                        command,
+                        args,
+                        context,
+                        boundParameters,
+                        arguments!,
+                        serviceProvider,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+            }
+
+            return await command.Execute.Invoke(
                 serviceProvider,
+                context,
+                boundParameters,
                 cancellationToken).ConfigureAwait(false);
         }
         catch (CommandErrorException exception)
@@ -279,74 +381,18 @@ public sealed class ConsoleApp
         }
     }
 
-    private async Task<int> ExecuteCommandCoreAsync(
-        CommandNode node,
-        IReadOnlyList<string> path,
+    private async Task<int> ExecuteWithInterceptorsPreparedAsync(
+        CommandRegistration command,
         string[] args,
-        int startIndex,
-        IConsole console,
-        Dictionary<string, OptionValue> globalOptionValues,
+        CommandContext context,
+        object? boundParameters,
+        ParsedCommandParameters arguments,
         IServiceProvider? serviceProvider,
         CancellationToken cancellationToken)
     {
-        var command = node.Command!;
-        var arguments = CommandParameterParser.Parse(
-            command.Arguments,
-            command.Options,
-            command.OptionLookup,
-            args.AsSpan(startIndex),
-            globalOptionValues,
-            true,
-            _version is not null,
-            out var helpRequested,
-            out var versionRequested);
-
-        if (versionRequested)
-        {
-            console.Output.WriteLine(_version);
-            return 0;
-        }
-
-        if (helpRequested)
-        {
-            await WriteCommandHelpAsync(console, node, path, serviceProvider, cancellationToken).ConfigureAwait(false);
-            return 0;
-        }
-
-        ValidateRequiredGlobalOptions(globalOptionValues);
-
-        var suppliedGlobalOptionValues = new CommandOptionValues(globalOptionValues);
-        var boundParameters = command.BindParameters is null
-            ? null
-            : await command.BindParameters(
-                    serviceProvider,
-                    arguments!,
-                    suppliedGlobalOptionValues,
-                    cancellationToken)
-                .ConfigureAwait(false);
-
-        var context = _globalOptionsDefinition is null
-            ? new CommandContext(path, console, _application)
-            : _globalOptionsDefinition.CreateContext(
-                path,
-                console,
-                boundParameters!,
-                _application);
-
-        cancellationToken.ThrowIfCancellationRequested();
-
-        if (_interceptorFactories.Count == 0)
-        {
-            return await command.Execute.Invoke(
-                serviceProvider,
-                context,
-                boundParameters,
-                cancellationToken).ConfigureAwait(false);
-        }
-
         var interceptorContext = CreateInterceptorContext(
             context,
-            arguments!,
+            arguments,
             CreateRawCommand(args));
 
         return await ExecuteWithInterceptorsAsync(
@@ -410,9 +456,9 @@ public sealed class ConsoleApp
             : $"\"{value.Replace("\\", "\\\\").Replace("\"", "\\\"")}\"";
     }
 
-    private Task<int> ExecuteWithInterceptorsAsync(
+    private ValueTask<int> ExecuteWithInterceptorsAsync(
         CommandInterceptorContext context,
-        Func<CancellationToken, Task<int>> next,
+        Func<CancellationToken, ValueTask<int>> next,
         IServiceProvider? serviceProvider,
         CancellationToken cancellationToken)
     {
@@ -424,7 +470,8 @@ public sealed class ConsoleApp
             interceptors[index] = _interceptorFactories[index](serviceProvider);
         }
 
-        var pipeline = next;
+        Func<CancellationToken, Task<int>> pipeline = async token =>
+            await next(token).ConfigureAwait(false);
         for (var index = interceptors.Length - 1; index >= 0; index--)
         {
             var interceptor = interceptors[index];
@@ -432,7 +479,7 @@ public sealed class ConsoleApp
             pipeline = token => interceptor.InterceptAsync(context, inner, token);
         }
 
-        return pipeline(cancellationToken);
+        return new ValueTask<int>(pipeline(cancellationToken));
     }
 
     private static CommandInfo CreateCommandInfo(
@@ -483,7 +530,7 @@ public sealed class ConsoleApp
         CancellationToken cancellationToken)
     {
         var context = new CommandErrorContext(
-            _application,
+            Application,
             commandPath,
             error,
             console);
@@ -495,13 +542,39 @@ public sealed class ConsoleApp
         return _errorExitCodeProvider(error);
     }
 
+    private async Task<int> WriteRootHelpAndReturnZeroAsync(
+        IConsole console,
+        IServiceProvider? serviceProvider,
+        CancellationToken cancellationToken)
+    {
+        await WriteRootHelpAsync(console, serviceProvider, cancellationToken).ConfigureAwait(false);
+        return 0;
+    }
+
+    private async Task<int> WriteCommandHelpAndReturnZeroAsync(
+        IConsole console,
+        CommandNode command,
+        IReadOnlyList<string> commandPath,
+        IServiceProvider? serviceProvider,
+        CancellationToken cancellationToken)
+    {
+        await WriteCommandHelpAsync(
+                console,
+                command,
+                commandPath,
+                serviceProvider,
+                cancellationToken)
+            .ConfigureAwait(false);
+        return 0;
+    }
+
     private Task WriteRootHelpAsync(
         IConsole console,
         IServiceProvider? serviceProvider,
         CancellationToken cancellationToken)
     {
         return _helpRendererFactory(serviceProvider).WriteRootHelpAsync(
-            new RootHelpContext(console, _application),
+            new RootHelpContext(console, Application),
             cancellationToken).AsTask();
     }
 
@@ -515,7 +588,7 @@ public sealed class ConsoleApp
         return _helpRendererFactory(serviceProvider).WriteCommandHelpAsync(
             new CommandHelpContext(
                 console,
-                _application,
+                Application,
                 FindCommandInfo(commandPath, command)),
             cancellationToken).AsTask();
     }
@@ -524,7 +597,7 @@ public sealed class ConsoleApp
         IReadOnlyList<string> commandPath,
         CommandNode command)
     {
-        var current = _application.Commands;
+        var current = Application.Commands;
         CommandInfo? currentInfo = null;
 
         foreach (var segment in commandPath)
@@ -547,12 +620,15 @@ public sealed class ConsoleApp
             : CreateCommandInfo(command, [.. commandPath.Take(commandPath.Count - 1)]);
     }
 
-    private void ValidateRequiredGlobalOptions(
-        IReadOnlyDictionary<string, OptionValue> globalOptionValues)
+    private void ValidateRequiredGlobalOptions(OptionValue[]? globalOptionValues)
     {
-        foreach (var option in _globalOptions)
+        if (_globalOptions.Count == 0) return;
+
+        for (var index = 0; index < _globalOptions.Count; index++)
         {
-            if (option.Required && !globalOptionValues.ContainsKey(option.Name))
+            var option = _globalOptions[index];
+            if (option.Required &&
+                (globalOptionValues is null || !globalOptionValues[index].IsSupplied))
             {
                 throw new CommandErrorException(
                     new MissingRequiredOptionError(option.Name, IsGlobal: true));

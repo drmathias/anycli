@@ -21,6 +21,16 @@ public sealed class CommandContext<TGlobalOptions> : CommandContext
         GlobalOptions = globalOptions;
     }
 
+    internal CommandContext(
+        IReadOnlyList<string> commandPath,
+        IConsole console,
+        TGlobalOptions globalOptions,
+        ConsoleApp applicationOwner)
+        : base(commandPath, console, applicationOwner)
+    {
+        GlobalOptions = globalOptions;
+    }
+
     /// <summary>
     /// Gets the parsed global options that apply to every command.
     /// </summary>

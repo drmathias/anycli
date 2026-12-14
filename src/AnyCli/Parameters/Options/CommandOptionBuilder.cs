@@ -82,14 +82,32 @@ public sealed class CommandOptionBuilder
 
     private void Validate()
     {
-        var names = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var option in _options)
+        for (var optionIndex = 0; optionIndex < _options.Count; optionIndex++)
         {
-            foreach (var name in option.Names)
+            var names = _options[optionIndex].Names;
+            for (var nameIndex = 0; nameIndex < names.Count; nameIndex++)
             {
-                if (!names.Add(name))
+                var name = names[nameIndex];
+                for (var earlierNameIndex = 0; earlierNameIndex < nameIndex; earlierNameIndex++)
                 {
-                    throw new InvalidOperationException($"Duplicate option name '{name}'.");
+                    if (names[earlierNameIndex] == name)
+                    {
+                        throw new InvalidOperationException($"Duplicate option name '{name}'.");
+                    }
+                }
+
+                for (var earlierOptionIndex = 0; earlierOptionIndex < optionIndex; earlierOptionIndex++)
+                {
+                    var earlierNames = _options[earlierOptionIndex].Names;
+                    for (var earlierOptionNameIndex = 0;
+                         earlierOptionNameIndex < earlierNames.Count;
+                         earlierOptionNameIndex++)
+                    {
+                        if (earlierNames[earlierOptionNameIndex] == name)
+                        {
+                            throw new InvalidOperationException($"Duplicate option name '{name}'.");
+                        }
+                    }
                 }
             }
         }

@@ -29,11 +29,19 @@ internal static class ServiceResolver
     {
         return services is not null && services.GetService(typeof(T)) is T registeredService
             ? registeredService
-            : typeof(T).GetConstructor(Type.EmptyTypes) is not null
-                ? Activator.CreateInstance<T>()
-                    ?? throw new InvalidOperationException(
-                        $"Could not create {serviceDescription} '{typeof(T).FullName}'.")
-                : throw new InvalidOperationException(
-                    $"{serviceDescription} '{typeof(T).FullName}' is not registered in the service provider and has no public parameterless constructor.");
+            : !ConstructorCache<T>.HasParameterlessConstructor
+                ? throw new InvalidOperationException(
+                    $"{serviceDescription} '{typeof(T).FullName}' is not registered in the service provider and has no public parameterless constructor.")
+                : Activator.CreateInstance<T>()
+                ?? throw new InvalidOperationException(
+                $"Could not create {serviceDescription} '{typeof(T).FullName}'.");
+    }
+
+    private static class ConstructorCache<
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] T>
+        where T : class
+    {
+        public static readonly bool HasParameterlessConstructor =
+            typeof(T).GetConstructor(Type.EmptyTypes) is not null;
     }
 }

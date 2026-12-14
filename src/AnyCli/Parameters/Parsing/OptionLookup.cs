@@ -8,15 +8,28 @@ internal readonly record struct OptionBinding(OptionDefinition Definition, bool 
 
 internal sealed class OptionLookup
 {
-    private readonly IReadOnlyDictionary<string, OptionBinding> _bindings;
+    private static readonly string[] HelpSuggestionNames = ["-h", "--help"];
+    private static readonly string[] HelpAndVersionSuggestionNames = ["-h", "--help", "-v", "--version"];
+    private static readonly string[] EmptyNames = [];
+    private static readonly OptionBinding[] EmptyBindings = [];
 
-    private OptionLookup(IReadOnlyDictionary<string, OptionBinding> bindings, IReadOnlyList<string> names)
+    private readonly string[] _bindingNames;
+    private readonly OptionBinding[] _bindings;
+    private readonly int _bindingCount;
+
+    private OptionLookup(
+        string[] bindingNames,
+        OptionBinding[] bindings,
+        int bindingCount,
+        IReadOnlyList<string> names)
     {
+        _bindingNames = bindingNames;
         _bindings = bindings;
+        _bindingCount = bindingCount;
         Names = names;
     }
 
-    public static OptionLookup Empty { get; } = new(new Dictionary<string, OptionBinding>(StringComparer.Ordinal), []);
+    public static OptionLookup Empty { get; } = new(EmptyNames, EmptyBindings, 0, EmptyNames);
 
     /// <summary>
     /// Gets the option names known at this level, including names that are only used for
@@ -24,60 +37,129 @@ internal sealed class OptionLookup
     /// </summary>
     public IReadOnlyList<string> Names { get; }
 
-    public bool ContainsKey(string name) => _bindings.ContainsKey(name);
+    public bool ContainsKey(string name)
+    {
+        var bindingNames = _bindingNames;
+        for (var index = 0; index < _bindingCount; index++)
+        {
+            if (string.Equals(bindingNames[index], name, StringComparison.Ordinal)) return true;
+        }
 
-    public bool TryGetValue(string name, out OptionBinding binding) => _bindings.TryGetValue(name, out binding);
+        return false;
+    }
+
+    public bool TryGetValue(string name, out OptionBinding binding)
+    {
+        var bindingNames = _bindingNames;
+        for (var index = 0; index < _bindingCount; index++)
+        {
+            if (string.Equals(bindingNames[index], name, StringComparison.Ordinal))
+            {
+                binding = _bindings[index];
+                return true;
+            }
+        }
+
+        binding = default;
+        return false;
+    }
 
     /// <summary>
     /// Gets the framework option names that can be suggested but are not part of the binding
     /// lookup.
     /// </summary>
     public static IReadOnlyList<string> FrameworkSuggestionNames(bool hasVersion) =>
-        hasVersion ? ["-h", "--help", "-v", "--version"] : ["-h", "--help"];
+        hasVersion ? HelpAndVersionSuggestionNames : HelpSuggestionNames;
 
     public static OptionLookup Create(
         IReadOnlyList<OptionDefinition> optionDefinitions,
         IReadOnlyList<OptionDefinition> globalOptionDefinitions,
         IReadOnlyList<string>? additionalNames = null)
     {
+        var additionalCount = additionalNames?.Count ?? 0;
         if (optionDefinitions.Count == 0 &&
             globalOptionDefinitions.Count == 0 &&
-            (additionalNames is null || additionalNames.Count == 0)) return Empty;
+            additionalCount == 0) return Empty;
 
         var capacity = 0;
-        foreach (var option in globalOptionDefinitions) capacity += option.Names.Count;
-        foreach (var option in optionDefinitions) capacity += option.Names.Count;
-
-        var bindings = new Dictionary<string, OptionBinding>(capacity, StringComparer.Ordinal);
-        var names = new List<string>(capacity + (additionalNames?.Count ?? 0));
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-
-        foreach (var option in globalOptionDefinitions)
+        for (var index = 0; index < globalOptionDefinitions.Count; index++)
         {
-            foreach (var name in option.Names)
+            capacity += globalOptionDefinitions[index].Names.Count;
+        }
+
+        for (var index = 0; index < optionDefinitions.Count; index++)
+        {
+            capacity += optionDefinitions[index].Names.Count;
+        }
+
+        var bindingNames = capacity == 0 ? EmptyNames : new string[capacity];
+        var bindings = capacity == 0 ? EmptyBindings : new OptionBinding[capacity];
+        var bindingCount = 0;
+        var names = new List<string>(capacity + additionalCount);
+
+        for (var index = 0; index < globalOptionDefinitions.Count; index++)
+        {
+            var option = globalOptionDefinitions[index];
+            var optionNames = option.Names;
+            for (var nameIndex = 0; nameIndex < optionNames.Count; nameIndex++)
             {
-                bindings[name] = new OptionBinding(option, IsGlobal: true);
-                if (seen.Add(name)) names.Add(name);
+                var name = optionNames[nameIndex];
+                AddBinding(bindingNames, bindings, ref bindingCount, name, new OptionBinding(option, IsGlobal: true));
+                AddSuggestionName(names, name);
             }
         }
 
-        foreach (var option in optionDefinitions)
+        for (var index = 0; index < optionDefinitions.Count; index++)
         {
-            foreach (var name in option.Names)
+            var option = optionDefinitions[index];
+            var optionNames = option.Names;
+            for (var nameIndex = 0; nameIndex < optionNames.Count; nameIndex++)
             {
-                bindings[name] = new OptionBinding(option, IsGlobal: false);
-                if (seen.Add(name)) names.Add(name);
+                var name = optionNames[nameIndex];
+                AddBinding(bindingNames, bindings, ref bindingCount, name, new OptionBinding(option, IsGlobal: false));
+                AddSuggestionName(names, name);
             }
         }
 
         if (additionalNames is not null)
         {
-            foreach (var name in additionalNames)
+            for (var index = 0; index < additionalNames.Count; index++)
             {
-                if (seen.Add(name)) names.Add(name);
+                AddSuggestionName(names, additionalNames[index]);
             }
         }
 
-        return new OptionLookup(bindings, names);
+        return new OptionLookup(bindingNames, bindings, bindingCount, names);
+    }
+
+    private static void AddBinding(
+        string[] names,
+        OptionBinding[] bindings,
+        ref int count,
+        string name,
+        OptionBinding binding)
+    {
+        for (var index = 0; index < count; index++)
+        {
+            if (string.Equals(names[index], name, StringComparison.Ordinal))
+            {
+                bindings[index] = binding;
+                return;
+            }
+        }
+
+        names[count] = name;
+        bindings[count] = binding;
+        count++;
+    }
+
+    private static void AddSuggestionName(List<string> names, string name)
+    {
+        for (var index = 0; index < names.Count; index++)
+        {
+            if (string.Equals(names[index], name, StringComparison.Ordinal)) return;
+        }
+
+        names.Add(name);
     }
 }

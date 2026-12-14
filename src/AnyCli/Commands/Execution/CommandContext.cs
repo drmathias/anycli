@@ -9,6 +9,9 @@ namespace AnyCli.Commands.Execution;
 /// </summary>
 public class CommandContext
 {
+    private readonly ApplicationInfo? _application;
+    private readonly ConsoleApp? _applicationOwner;
+
     internal CommandContext(
         IReadOnlyList<string> commandPath,
         IConsole console,
@@ -17,7 +20,18 @@ public class CommandContext
         CommandPath = commandPath;
         Name = commandPath[^1];
         Console = console;
-        Application = application;
+        _application = application;
+    }
+
+    internal CommandContext(
+        IReadOnlyList<string> commandPath,
+        IConsole console,
+        ConsoleApp applicationOwner)
+    {
+        CommandPath = commandPath;
+        Name = commandPath[^1];
+        Console = console;
+        _applicationOwner = applicationOwner;
     }
 
     /// <summary>
@@ -31,12 +45,13 @@ public class CommandContext
     public IReadOnlyList<string> CommandPath { get; }
 
     /// <summary>
-    /// Gets the console used by the command.
+    /// Gets the console used for the command.
     /// </summary>
     public IConsole Console { get; }
 
     /// <summary>
     /// Gets the application metadata.
     /// </summary>
-    public ApplicationInfo Application { get; }
+    public ApplicationInfo Application =>
+        _application ?? _applicationOwner!.Application;
 }

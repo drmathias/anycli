@@ -10,7 +10,7 @@ internal delegate ValueTask<object?> CommandParameterBinder(
     CommandOptionValues globalOptionValues,
     CancellationToken cancellationToken);
 
-internal delegate Task<int> CommandExecutor(
+internal delegate ValueTask<int> CommandExecutor(
     IServiceProvider? services,
     CommandContext context,
     object? parameters,

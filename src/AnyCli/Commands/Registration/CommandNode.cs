@@ -19,13 +19,12 @@ internal sealed class CommandNode(string name, HelpText description)
 
     public void AddChild(CommandNode child)
     {
-        if (_childrenByName.ContainsKey(child.Name))
+        if (!_childrenByName.TryAdd(child.Name, child))
         {
             throw new InvalidOperationException(
                 $"Command '{child.Name}' is already registered in this command group.");
         }
 
-        _childrenByName[child.Name] = child;
         _children.Add(child);
     }
 

@@ -15,6 +15,8 @@ internal sealed class OptionDefinition(
 {
     public string Name { get; } = name;
 
+    internal int Index { get; set; }
+
     public IReadOnlyList<string> Aliases { get; private set; } = aliases;
 
     public IReadOnlyList<string> Names { get; private set; } = [name, .. aliases];

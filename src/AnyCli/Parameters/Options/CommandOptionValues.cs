@@ -9,18 +9,29 @@ namespace AnyCli.Parameters.Options;
 /// </summary>
 public sealed class CommandOptionValues
 {
-    private readonly IReadOnlyDictionary<string, OptionValue> _values;
+    private readonly IReadOnlyList<OptionDefinition> _definitions;
+    private readonly OptionValue[] _values;
 
-    internal CommandOptionValues(IReadOnlyDictionary<string, OptionValue> values)
+    internal CommandOptionValues(
+        IReadOnlyList<OptionDefinition> definitions,
+        OptionValue[] values)
     {
+        _definitions = definitions;
         _values = values;
     }
 
+    internal static CommandOptionValues Empty { get; } =
+        new([], []);
+
     internal IReadOnlyDictionary<string, object?> ToDictionary()
     {
-        var values = new Dictionary<string, object?>(_values.Count, StringComparer.Ordinal);
+        var values = new Dictionary<string, object?>(_definitions.Count, StringComparer.Ordinal);
 
-        foreach (var (name, option) in _values) values[name] = GetValue(option);
+        for (var index = 0; index < _definitions.Count; index++)
+        {
+            var option = _values[index];
+            if (option.IsSupplied) values[_definitions[index].Name] = GetValue(option);
+        }
 
         return values;
     }
@@ -32,7 +43,7 @@ public sealed class CommandOptionValues
     /// <returns><see langword="true"/> when the option was supplied; otherwise, <see langword="false"/>.</returns>
     public bool Has(string name)
     {
-        return _values.ContainsKey(NormalizeName(name));
+        return TryGetSuppliedOption(name, out _);
     }
 
     /// <summary>
@@ -48,7 +59,7 @@ public sealed class CommandOptionValues
     /// </returns>
     public bool TryGetValue(string name, out string? value)
     {
-        if (!_values.TryGetValue(NormalizeName(name), out var option))
+        if (!TryGetSuppliedOption(name, out var option))
         {
             value = null;
             return false;
@@ -65,9 +76,31 @@ public sealed class CommandOptionValues
     /// <returns>The supplied values, or an empty list when the option was not supplied.</returns>
     public IReadOnlyList<string> GetValues(string name)
     {
-        return _values.TryGetValue(NormalizeName(name), out var option)
+        return TryGetSuppliedOption(name, out var option)
             ? option.Values
             : [];
+    }
+
+    private bool TryGetSuppliedOption(string name, out OptionValue option)
+    {
+        var normalizedName = NormalizeName(name);
+
+        for (var index = 0; index < _definitions.Count; index++)
+        {
+            if (_definitions[index].Name != normalizedName) continue;
+
+            var value = _values[index];
+            if (value.IsSupplied)
+            {
+                option = value;
+                return true;
+            }
+
+            break;
+        }
+
+        option = default;
+        return false;
     }
 
     private static object? GetValue(OptionValue option) =>

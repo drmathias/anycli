@@ -4,17 +4,22 @@
 
 namespace AnyCli.Parameters.Options;
 
-internal sealed class OptionValue
+internal struct OptionValue
 {
+    private bool _supplied;
     private string? _value;
     private List<string>? _values;
 
-    public string? LastValue => _values is { Count: > 0 } ? _values[^1] : _value;
+    public readonly bool IsSupplied => _supplied;
 
-    public IReadOnlyList<string> Values => _values ?? (_value is null ? [] : [_value]);
+    public readonly string? LastValue => _values is { Count: > 0 } ? _values[^1] : _value;
+
+    public readonly IReadOnlyList<string> Values => _values ?? (_value is null ? [] : [_value]);
 
     public void Add(string value, bool multiple)
     {
+        _supplied = true;
+
         if (!multiple)
         {
             _value = value;

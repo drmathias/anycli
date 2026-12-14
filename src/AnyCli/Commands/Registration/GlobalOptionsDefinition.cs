@@ -10,7 +10,7 @@ internal interface IGlobalOptionsDefinition
         IReadOnlyList<string> commandPath,
         IConsole console,
         object globalOptions,
-        ApplicationInfo application);
+        ConsoleApp application);
 
     CommandInterceptorContext CreateInterceptorContext(
         CommandContext context,
@@ -26,7 +26,7 @@ internal sealed class GlobalOptionsDefinition<TGlobalOptions> : IGlobalOptionsDe
         IReadOnlyList<string> commandPath,
         IConsole console,
         object globalOptions,
-        ApplicationInfo application) =>
+        ConsoleApp application) =>
         new CommandContext<TGlobalOptions>(
             commandPath,
             console,

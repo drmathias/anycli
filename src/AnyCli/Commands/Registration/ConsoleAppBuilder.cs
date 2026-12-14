@@ -149,7 +149,7 @@ public sealed class ConsoleAppBuilder
         var registration = new CommandRegistration(
             null,
             (serviceProvider, context, _, _) =>
-                Task.FromResult(ResolveCommand<TCommand>(serviceProvider).Execute(context)),
+                new ValueTask<int>(ResolveCommand<TCommand>(serviceProvider).Execute(context)),
             [],
             []);
         var command = new CommandNode(name, description) { Command = registration };
@@ -182,8 +182,8 @@ public sealed class ConsoleAppBuilder
 
         var registration = new CommandRegistration(
             null,
-            (serviceProvider, context, _, cancellationToken) =>
-                ResolveCommand<TCommand>(serviceProvider).ExecuteAsync(context, cancellationToken),
+            (serviceProvider, context, _, cancellationToken) => new ValueTask<int>(
+                ResolveCommand<TCommand>(serviceProvider).ExecuteAsync(context, cancellationToken)),
             [],
             []);
         var command = new CommandNode(name, description) { Command = registration };
@@ -213,7 +213,7 @@ public sealed class ConsoleAppBuilder
 
         var registration = new CommandRegistration(
             null,
-            (serviceProvider, context, _, _) => Task.FromResult(
+            (serviceProvider, context, _, _) => new ValueTask<int>(
                 Convert.ToInt32(
                     ResolveCommand<TCommand>(serviceProvider).Execute(context),
                     CultureInfo.InvariantCulture)),
@@ -246,8 +246,9 @@ public sealed class ConsoleAppBuilder
 
         var registration = new CommandRegistration(
             null,
-            (serviceProvider, context, _, cancellationToken) => ConvertExitCodeAsync(
-                ResolveCommand<TCommand>(serviceProvider).ExecuteAsync(context, cancellationToken)),
+            (serviceProvider, context, _, cancellationToken) => new ValueTask<int>(
+                ConvertExitCodeAsync(
+                    ResolveCommand<TCommand>(serviceProvider).ExecuteAsync(context, cancellationToken))),
             [],
             []);
         var command = new CommandNode(name, description) { Command = registration };
@@ -284,7 +285,7 @@ public sealed class ConsoleAppBuilder
                     globalOptionValues,
                     cancellationToken),
             (serviceProvider, context, parameters, _) =>
-                Task.FromResult(
+                new ValueTask<int>(
                     ResolveCommand<TCommand>(serviceProvider)
                         .Execute(context, (TParameters)parameters!)),
             definitions.Arguments,
@@ -332,7 +333,8 @@ public sealed class ConsoleAppBuilder
             {
                 var exitCode = ResolveCommand<TCommand>(serviceProvider)
                     .Execute(context, (TParameters)parameters!);
-                return Task.FromResult(Convert.ToInt32(exitCode, CultureInfo.InvariantCulture));
+                return new ValueTask<int>(
+                    Convert.ToInt32(exitCode, CultureInfo.InvariantCulture));
             },
             definitions.Arguments,
             definitions.Options)
@@ -372,9 +374,9 @@ public sealed class ConsoleAppBuilder
                     commandArguments,
                     globalOptionValues,
                     cancellationToken),
-            (serviceProvider, context, parameters, cancellationToken) =>
+            (serviceProvider, context, parameters, cancellationToken) => new ValueTask<int>(
                 ResolveCommand<TCommand>(serviceProvider)
-                    .ExecuteAsync(context, (TParameters)parameters!, cancellationToken),
+                    .ExecuteAsync(context, (TParameters)parameters!, cancellationToken)),
             definitions.Arguments,
             definitions.Options)
         {
@@ -416,10 +418,10 @@ public sealed class ConsoleAppBuilder
                     commandArguments,
                     globalOptionValues,
                     cancellationToken),
-            (serviceProvider, context, parameters, cancellationToken) =>
+            (serviceProvider, context, parameters, cancellationToken) => new ValueTask<int>(
                 ConvertExitCodeAsync(
                     ResolveCommand<TCommand>(serviceProvider)
-                        .ExecuteAsync(context, (TParameters)parameters!, cancellationToken)),
+                        .ExecuteAsync(context, (TParameters)parameters!, cancellationToken))),
             definitions.Arguments,
             definitions.Options)
         {
@@ -687,19 +689,46 @@ public sealed class ConsoleAppBuilder
             CreateErrorHandlerFactory(),
             _errorExitCodeProvider,
             [.. _interceptorFactories],
-            new ApplicationFeatures(_applicationFeatures));
+            _applicationFeatures.Count == 0
+                ? ApplicationFeatures.Empty
+                : new ApplicationFeatures(_applicationFeatures));
     }
 
     private void ConfigureOptionLookups(IReadOnlyList<OptionDefinition> globalOptions)
     {
-        var frameworkNames = OptionLookup.FrameworkSuggestionNames(_version is not null);
-
-        foreach (var (_, command) in EnumerateCommands(Root, string.Empty))
+        for (var index = 0; index < globalOptions.Count; index++)
         {
-            command.OptionLookup = OptionLookup.Create(
-                command.Options,
-                globalOptions,
-                frameworkNames);
+            globalOptions[index].Index = index;
+        }
+
+        var frameworkNames = OptionLookup.FrameworkSuggestionNames(_version is not null);
+        ConfigureOptionLookups(Root, globalOptions, frameworkNames);
+    }
+
+    private static void ConfigureOptionLookups(
+        CommandNode parent,
+        IReadOnlyList<OptionDefinition> globalOptions,
+        IReadOnlyList<string> frameworkNames)
+    {
+        var children = parent.Children;
+        for (var childIndex = 0; childIndex < children.Count; childIndex++)
+        {
+            var child = children[childIndex];
+            if (child.Command is { } command)
+            {
+                var options = command.Options;
+                for (var index = 0; index < options.Count; index++)
+                {
+                    options[index].Index = index;
+                }
+
+                command.OptionLookup = OptionLookup.Create(
+                    options,
+                    globalOptions,
+                    frameworkNames);
+            }
+
+            ConfigureOptionLookups(child, globalOptions, frameworkNames);
         }
     }
 

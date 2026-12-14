@@ -9,22 +9,31 @@ namespace AnyCli.Parameters.Arguments;
 /// </summary>
 public sealed class CommandArgumentValues
 {
-    private readonly IReadOnlyDictionary<string, ArgumentArity> _arities;
-    private readonly IReadOnlySet<string>? _supplied;
-    private readonly IReadOnlyDictionary<string, object?> _values;
+    private readonly IReadOnlyList<ArgumentDefinition> _definitions;
+    private readonly object?[] _values;
+    private readonly bool[]? _supplied;
 
     internal CommandArgumentValues(
-        IReadOnlyDictionary<string, ArgumentArity> arities,
-        IReadOnlyDictionary<string, object?> values,
-        IReadOnlySet<string>? supplied)
+        IReadOnlyList<ArgumentDefinition> definitions,
+        object?[] values,
+        bool[]? supplied)
     {
-        _arities = arities;
+        _definitions = definitions;
         _values = values;
         _supplied = supplied;
     }
 
-    internal IReadOnlyDictionary<string, object?> ToDictionary() =>
-        new Dictionary<string, object?>(_values, StringComparer.Ordinal);
+    internal IReadOnlyDictionary<string, object?> ToDictionary()
+    {
+        var values = new Dictionary<string, object?>(_definitions.Count, StringComparer.Ordinal);
+
+        for (var index = 0; index < _definitions.Count; index++)
+        {
+            values[_definitions[index].Name] = _values[index];
+        }
+
+        return values;
+    }
 
     /// <summary>
     /// Gets the value of a required argument.
@@ -36,10 +45,11 @@ public sealed class CommandArgumentValues
     /// </exception>
     public string GetRequired(string name)
     {
-        return GetArity(name) != ArgumentArity.ExactlyOne
+        var index = GetIndex(name);
+        return _definitions[index].Arity != ArgumentArity.ExactlyOne
             ? throw new InvalidOperationException(
                 $"Argument '{name}' does not accept exactly one required value.")
-            : (string)_values[name]!;
+            : (string)_values[index]!;
     }
 
     /// <summary>
@@ -52,10 +62,11 @@ public sealed class CommandArgumentValues
     /// </exception>
     public string? GetOptional(string name)
     {
-        return GetArity(name) != ArgumentArity.ZeroOrOne
+        var index = GetIndex(name);
+        return _definitions[index].Arity != ArgumentArity.ZeroOrOne
             ? throw new InvalidOperationException(
                 $"Argument '{name}' does not accept zero or one value.")
-            : (string?)_values[name];
+            : (string?)_values[index];
     }
 
     /// <summary>
@@ -69,14 +80,15 @@ public sealed class CommandArgumentValues
     /// </exception>
     public bool TryGetOptional(string name, out string? value)
     {
-        if (GetArity(name) != ArgumentArity.ZeroOrOne)
+        var index = GetIndex(name);
+        if (_definitions[index].Arity != ArgumentArity.ZeroOrOne)
         {
             throw new InvalidOperationException(
                 $"Argument '{name}' does not accept zero or one value.");
         }
 
-        value = (string?)_values[name];
-        return _supplied?.Contains(name) == true;
+        value = (string?)_values[index];
+        return _supplied?[index] == true;
     }
 
     /// <summary>
@@ -89,18 +101,22 @@ public sealed class CommandArgumentValues
     /// </exception>
     public IReadOnlyList<string> GetVariadic(string name)
     {
-        return !GetArity(name).IsVariadic
+        var index = GetIndex(name);
+        return !_definitions[index].Arity.IsVariadic
             ? throw new InvalidOperationException(
                 $"Argument '{name}' does not accept multiple values.")
-            : (IReadOnlyList<string>)_values[name]!;
+            : (IReadOnlyList<string>)_values[index]!;
     }
 
-    private ArgumentArity GetArity(string name)
+    private int GetIndex(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
 
-        return !_arities.TryGetValue(name, out var arity)
-            ? throw new InvalidOperationException($"No argument named '{name}' is defined for this command.")
-            : arity;
+        for (var index = 0; index < _definitions.Count; index++)
+        {
+            if (_definitions[index].Name == name) return index;
+        }
+
+        throw new InvalidOperationException($"No argument named '{name}' is defined for this command.");
     }
 }

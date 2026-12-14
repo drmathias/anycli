@@ -15,7 +15,7 @@ internal enum CommandResolutionKind
     MissingSubcommand,
 }
 
-internal sealed record CommandResolution(
+internal readonly record struct CommandResolution(
     CommandResolutionKind Kind,
     CommandNode? Node,
     IReadOnlyList<string> Path,
@@ -67,11 +67,11 @@ internal static class CommandResolver
         string[] args,
         OptionLookup globalOptionLookup,
         bool hasVersion,
-        IDictionary<string, OptionValue> globalOptionValues,
+        OptionValue[]? globalOptionValues,
         CancellationToken cancellationToken)
     {
         var current = root;
-        var path = new List<string>();
+        List<string>? path = null;
         var index = 0;
 
         while (true)
@@ -80,7 +80,7 @@ internal static class CommandResolver
 
             if (current.Command is not null && current.Children.Count == 0)
             {
-                return CommandResolution.Execute(current, path, index);
+                return CommandResolution.Execute(current, path ?? [], index);
             }
 
             var nextIndex = CommandParameterParser.ParseGlobalOptions(
@@ -97,7 +97,7 @@ internal static class CommandResolver
             if (versionRequested) return CommandResolution.Version();
             if (helpRequested)
             {
-                return path.Count == 0
+                return path is null || path.Count == 0
                     ? CommandResolution.RootHelp(root)
                     : CommandResolution.CommandHelp(current, path);
             }
@@ -105,8 +105,8 @@ internal static class CommandResolver
             if (nextIndex < 0)
             {
                 return current.Command is not null
-                    ? CommandResolution.Execute(current, path, args.Length)
-                    : path.Count == 0
+                    ? CommandResolution.Execute(current, path ?? [], args.Length)
+                    : path is null || path.Count == 0
                         ? CommandResolution.NoCommandSpecified()
                         : CommandResolution.MissingSubcommand(
                             path,
@@ -116,6 +116,7 @@ internal static class CommandResolver
             var token = args[nextIndex];
             if (current.TryGetChild(token, out var child))
             {
+                path ??= new List<string>(1);
                 path.Add(token);
                 index = nextIndex + 1;
                 current = child;
@@ -125,13 +126,15 @@ internal static class CommandResolver
             if (current.Command is not null &&
                 (token.Length == 0 || token[0] == '-'))
             {
-                return CommandResolution.Execute(current, path, nextIndex);
+                return CommandResolution.Execute(current, path ?? [], nextIndex);
             }
 
-            var attemptedPath = new List<string>(path) { token };
+            var attemptedPath = path is null
+                ? new List<string>(1) { token }
+                : new List<string>(path) { token };
             return CommandResolution.UnknownCommand(
                 attemptedPath,
-                GetChildPaths(current, path));
+                GetChildPaths(current, path ?? []));
         }
     }
 

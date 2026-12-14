@@ -380,15 +380,18 @@ public sealed class CommandArgumentBuilder
 
     private void Validate()
     {
-        var names = new HashSet<string>(StringComparer.Ordinal);
         var optionalSeen = false;
         var variadicSeen = false;
 
-        foreach (var argument in _arguments)
+        for (var index = 0; index < _arguments.Count; index++)
         {
-            if (!names.Add(argument.Name))
+            var argument = _arguments[index];
+            for (var earlierIndex = 0; earlierIndex < index; earlierIndex++)
             {
-                throw new InvalidOperationException($"Duplicate argument '{argument.Name}'.");
+                if (_arguments[earlierIndex].Name == argument.Name)
+                {
+                    throw new InvalidOperationException($"Duplicate argument '{argument.Name}'.");
+                }
             }
 
             if (variadicSeen)
