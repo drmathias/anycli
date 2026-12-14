@@ -25,6 +25,13 @@ var packageProjects = new[]
     "./src/AnyCli.SpectreConsole/AnyCli.SpectreConsole.csproj",
     "./src/AnyCli.SpectreConsole.Testing/AnyCli.SpectreConsole.Testing.csproj",
 };
+var benchmarkDocFiles = new[]
+{
+    "README.md",
+    "docs/comparison/benchmarks.md",
+    "docs/index.md",
+    "docs/comparison/other-cli-frameworks.md",
+};
 
 //////////////////////////////////////////////////////////////////////
 // TASKS
@@ -90,11 +97,16 @@ Task("PrepareRelease")
         throw new CakeException($"Benchmark run failed with exit code {benchmarkExitCode}.");
     }
 
-    RunGit("add", "README.md", "docs/comparison/benchmarks.md");
+    RunGit(
+        "add",
+        "README.md",
+        "docs/comparison/benchmarks.md",
+        "docs/index.md",
+        "docs/comparison/other-cli-frameworks.md");
 
     var hasBenchmarkChanges = StartProcess("git", new ProcessSettings
     {
-        Arguments = "diff --cached --quiet -- README.md docs/comparison/benchmarks.md",
+        Arguments = $"diff --cached --quiet -- {string.Join(' ', benchmarkDocFiles)}",
     }) != 0;
 
     if (hasBenchmarkChanges)
@@ -114,8 +126,7 @@ Task("PrepareRelease")
     }
     else
     {
-        Console.WriteLine(
-            "Benchmark results did not change README.md or docs/comparison/benchmarks.md.");
+        Console.WriteLine("Benchmark results did not change any documentation files.");
     }
 
     Console.WriteLine("Run this command to complete the release:");
