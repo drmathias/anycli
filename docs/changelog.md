@@ -14,6 +14,22 @@ SPDX-License-Identifier: MIT
 
 All notable changes to AnyCLI are documented here. Only stable releases are listed.
 
+## v2.1.0
+**14 December 2026**
+
+#### Highlights
+
+- Suggestions are now included in error messages for command and options typos
+
+#### Added
+
+- Default error suggestions for commands and options
+- `SuggestionOptions.MaxSuggestions` can control how many suggestions are displayed and the matching algorithm can be customised with a custom `ISuggestionMatcher`
+
+#### Deprecated
+
+- `UnknownCommandError.AvailableCommands` and `MissingSubcommandError.AvailableCommands`. These properties will be removed in the next major release. Use `UnknownCommandError.ValidCandidates` and `MissingSubcommandError.ValidCandidates` instead.
+
 ## v2.0.1
 **08 December 2026**
 
