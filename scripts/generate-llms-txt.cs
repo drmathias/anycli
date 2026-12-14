@@ -180,8 +180,8 @@ static (string Title, string Description, string Body) ParseMarkdown(string cont
     }
 
     body = Regex.Replace(
-        body.TrimStart(),
-        @"^<!--[\s\S]*?-->\s*",
+        body,
+        @"<!--[\s\S]*?-->",
         string.Empty,
         RegexOptions.CultureInvariant);
 

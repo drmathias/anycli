@@ -32,28 +32,70 @@ var frameworkNames = new Dictionary<string, string>(StringComparer.Ordinal)
 
 const string startMarker = "<!-- benchmarks:start -->";
 const string endMarker = "<!-- benchmarks:end -->";
+const string takeawaysStartMarker = "<!-- key-takeaways:start -->";
+const string takeawaysEndMarker = "<!-- key-takeaways:end -->";
+const string performanceSummaryStartMarker = "<!-- performance-summary:start -->";
+const string performanceSummaryEndMarker = "<!-- performance-summary:end -->";
+const string anyCliPerformanceStartMarker = "<!-- anycli-performance:start -->";
+const string anyCliPerformanceEndMarker = "<!-- anycli-performance:end -->";
 
 var section = BuildSection();
-UpdateBenchmarkSection(readmePath, section);
+UpdateSection(readmePath, startMarker, endMarker, section);
 
 var benchmarksDocPath = Path.Combine(
     repoRoot,
     "docs",
     "comparison",
     "benchmarks.md");
-if (File.Exists(benchmarksDocPath)) UpdateBenchmarkSection(benchmarksDocPath, section);
+if (File.Exists(benchmarksDocPath))
+{
+    UpdateSection(benchmarksDocPath, startMarker, endMarker, section);
+    UpdateSection(
+        benchmarksDocPath,
+        takeawaysStartMarker,
+        takeawaysEndMarker,
+        BuildKeyTakeaways());
+}
 
-void UpdateBenchmarkSection(string path, string replacementSection)
+var indexPath = Path.Combine(repoRoot, "docs", "index.md");
+if (File.Exists(indexPath))
+{
+    UpdateSection(
+        indexPath,
+        performanceSummaryStartMarker,
+        performanceSummaryEndMarker,
+        BuildIndexPerformanceSummary());
+}
+
+var otherFrameworksPath = Path.Combine(
+    repoRoot,
+    "docs",
+    "comparison",
+    "other-cli-frameworks.md");
+if (File.Exists(otherFrameworksPath))
+{
+    UpdateSection(
+        otherFrameworksPath,
+        anyCliPerformanceStartMarker,
+        anyCliPerformanceEndMarker,
+        BuildOtherFrameworksPerformanceBullet());
+}
+
+void UpdateSection(
+    string path,
+    string start,
+    string end,
+    string replacementSection)
 {
     var content = File.ReadAllText(path);
-    var startIndex = content.IndexOf(startMarker, StringComparison.Ordinal);
-    var endIndex = content.IndexOf(endMarker, StringComparison.Ordinal);
+    var startIndex = content.IndexOf(start, StringComparison.Ordinal);
+    var endIndex = content.IndexOf(end, StringComparison.Ordinal);
     if (startIndex < 0 || endIndex < startIndex)
     {
-        throw new InvalidOperationException($"Benchmark markers were not found in '{path}'.");
+        throw new InvalidOperationException($"Section markers were not found in '{path}'.");
     }
 
-    startIndex += startMarker.Length;
+    startIndex += start.Length;
     var replacement = $"\n{replacementSection}\n";
     content = string.Concat(content.AsSpan(0, startIndex), replacement, content.AsSpan(endIndex));
     File.WriteAllText(path, content, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
@@ -88,6 +130,320 @@ string BuildSection()
     }
 
     return string.Join('\n', lines);
+}
+
+string BuildKeyTakeaways()
+{
+    var bullets = new List<string>();
+
+    var invocationRows = ReadScenarioRows("InvokeTypicalBenchmarks");
+    if (invocationRows is not null &&
+        FindRow(invocationRows, "AnyCli") is { } invocationAny)
+    {
+        var anyNs = ParseDuration(invocationAny["Mean"]);
+        var allocated = FormatAllocation(invocationAny.GetValueOrDefault("Allocated"));
+        var title = GetInvocationTitle(anyNs);
+
+        var faster = new List<(string Name, double Ratio)>();
+        var slower = new List<(string Name, double Mean)>();
+
+        foreach (var row in invocationRows)
+        {
+            var method = row["Method"];
+            if (method == "AnyCli") continue;
+
+            var mean = ParseDuration(row["Mean"]);
+            var name = frameworkNames.GetValueOrDefault(method, method);
+
+            if (mean > anyNs && anyNs > 0) faster.Add((name, mean / anyNs));
+            else if (mean < anyNs) slower.Add((name, mean));
+        }
+
+        faster.Sort(static (left, right) => left.Ratio.CompareTo(right.Ratio));
+        slower.Sort(static (left, right) => left.Mean.CompareTo(right.Mean));
+
+        var bullet =
+            $"- **{title}:** AnyCLI binds parameters and dispatches a command in " +
+            $"~{FormatNanoseconds(anyNs)} ({allocated} allocated)";
+        var clauses = new List<string>();
+
+        if (faster.Count > 0)
+        {
+            var phrases = faster
+                .Select(item => $"{FormatRatio(item.Ratio)}× faster than `{item.Name}`")
+                .ToList();
+            clauses.Add($"roughly {JoinWithAnd(phrases)}");
+        }
+
+        if (slower.Count > 0)
+        {
+            var names = slower.Select(item => item.Name).ToList();
+            var phrase = JoinNames(names);
+            clauses.Add(faster.Count > 0 ? $"while trailing {phrase}" : $"trailing {phrase}");
+        }
+
+        if (clauses.Count > 0) bullet += " — " + string.Join(", ", clauses);
+        bullet += ".";
+        bullets.Add(bullet);
+    }
+
+    var jitRows = ReadScenarioRows("ColdStartJitBenchmarks");
+    var aotRows = ReadScenarioRows("ColdStartAotBenchmarks");
+    var jitAny = jitRows is null ? null : FindRow(jitRows, "AnyCli");
+    var aotAny = aotRows is null ? null : FindRow(aotRows, "AnyCli");
+
+    if (jitAny is not null && aotAny is not null)
+    {
+        var jitMs = ParseMilliseconds(jitAny["Mean"]);
+        var aotMs = ParseMilliseconds(aotAny["Mean"]);
+        var speedup = aotMs > 0 ? jitMs / aotMs : 0;
+        var aotRank = ParseRank(aotAny);
+        var peers = aotRows!
+            .Where(row => row["Method"] != "AnyCli" && ParseRank(row) == aotRank)
+            .OrderBy(row => ParseDuration(row["Mean"]))
+            .Select(row => frameworkNames.GetValueOrDefault(row["Method"], row["Method"]))
+            .ToList();
+
+        var peerPhrase = peers.Count > 0
+            ? $"sharing statistical rank {aotRank} with {JoinNames(peers)}"
+            : $"achieving statistical rank {aotRank}";
+        var title = speedup >= 1
+            ? $"**~{FormatRatio(speedup)}× faster startup with Native AOT:**"
+            : "**Native AOT startup:**";
+        var verb = speedup >= 1 ? "drops" : "changes";
+
+        bullets.Add(
+            $"- {title} Publishing with `PublishAot=true` {verb} AnyCLI's cold start from " +
+            $"~{FormatMilliseconds(jitMs)} ms under JIT to ~{FormatMilliseconds(aotMs)} ms under " +
+            $"Native AOT, {peerPhrase}.");
+    }
+
+    if (jitRows is not null && jitAny is not null)
+    {
+        var anyMs = ParseMilliseconds(jitAny["Mean"]);
+        var anyRank = ParseRank(jitAny);
+        var faster = new List<(string Name, double Mean)>();
+        var peers = new List<(string Name, double Mean)>();
+        var slower = new List<(string Name, double Mean)>();
+
+        foreach (var row in jitRows)
+        {
+            var method = row["Method"];
+            if (method == "AnyCli") continue;
+
+            var mean = ParseDuration(row["Mean"]);
+            var rank = ParseRank(row);
+            var name = frameworkNames.GetValueOrDefault(method, method);
+            var entry = (Name: name, Mean: mean);
+
+            if (rank < anyRank) faster.Add(entry);
+            else if (rank == anyRank) peers.Add(entry);
+            else slower.Add(entry);
+        }
+
+        faster.Sort(static (left, right) => left.Mean.CompareTo(right.Mean));
+        peers.Sort(static (left, right) => left.Mean.CompareTo(right.Mean));
+        slower.Sort(static (left, right) => left.Mean.CompareTo(right.Mean));
+
+        var clauses = new List<string>();
+        if (faster.Count > 0)
+        {
+            clauses.Add($"behind {JoinNames(faster.Select(item => item.Name).ToList())}");
+        }
+
+        if (peers.Count > 0)
+        {
+            clauses.Add($"comparable to {JoinNames(peers.Select(item => item.Name).ToList())}");
+        }
+
+        if (slower.Count > 0)
+        {
+            clauses.Add($"ahead of {JoinNames(slower.Select(item => item.Name).ToList())}");
+        }
+
+        var bullet =
+            $"- **Competitive JIT startup:** Under standard JIT execution, AnyCLI starts in " +
+            $"~{FormatMilliseconds(anyMs)} ms";
+        if (clauses.Count > 0) bullet += " — " + JoinWithAnd(clauses);
+        bullet += ".";
+        bullets.Add(bullet);
+    }
+
+    if (bullets.Count == 0) return "_No benchmark results are available yet._";
+    return string.Join('\n', bullets);
+}
+
+string BuildIndexPerformanceSummary()
+{
+    var invocationRows = ReadScenarioRows("InvokeTypicalBenchmarks");
+    var aotRows = ReadScenarioRows("ColdStartAotBenchmarks");
+    var invocationAny = invocationRows is null
+        ? null
+        : FindRow(invocationRows, "AnyCli");
+    var aotAny = aotRows is null ? null : FindRow(aotRows, "AnyCli");
+
+    var sentences = new List<string>
+    {
+        "AnyCLI supports Native AOT and trimming across both the core package and the Spectre.Console adapter.",
+    };
+
+    if (invocationAny is not null)
+    {
+        sentences.Add(BuildIndexInvocationSentence(ParseDuration(invocationAny["Mean"])));
+    }
+
+    if (aotAny is not null)
+    {
+        sentences.Add(
+            $"Native AOT cold start takes ~{FormatMilliseconds(ParseMilliseconds(aotAny["Mean"]))} ms.");
+    }
+
+    sentences.Add("See the [benchmarks](comparison/benchmarks.md) for full details.");
+    return string.Join(' ', sentences);
+}
+
+static string BuildIndexInvocationSentence(double nanoseconds) =>
+    nanoseconds switch
+    {
+        < 1_000 =>
+            $"On the repository benchmark suite, in-process command invocation runs in under one microsecond (~{FormatNanoseconds(nanoseconds)}).",
+        < 1_500 =>
+            $"On the repository benchmark suite, in-process command invocation takes around one microsecond (~{FormatNanoseconds(nanoseconds)}).",
+        _ =>
+            $"On the repository benchmark suite, in-process command invocation takes ~{FormatNanoseconds(nanoseconds)}.",
+    };
+
+string BuildOtherFrameworksPerformanceBullet()
+{
+    var invocationRows = ReadScenarioRows("InvokeTypicalBenchmarks");
+    var invocationAny = invocationRows is null
+        ? null
+        : FindRow(invocationRows, "AnyCli");
+
+    if (invocationRows is null || invocationAny is null)
+    {
+        return "- AnyCLI provides a stronger built-in help, error, and localization layer.";
+    }
+
+    var anyNs = ParseDuration(invocationAny["Mean"]);
+    var faster = new List<(string Name, double Mean)>();
+    var slower = new List<(string Name, double Mean)>();
+    var comparedMethods = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "ConsoleAppFramework",
+        "SystemCommandLine",
+        "SpectreConsoleCli",
+    };
+
+    foreach (var row in invocationRows)
+    {
+        var method = row["Method"];
+        if (!comparedMethods.Contains(method)) continue;
+
+        var mean = ParseDuration(row["Mean"]);
+        var name = frameworkNames.GetValueOrDefault(method, method);
+        if (mean > anyNs) faster.Add((name, mean));
+        else if (mean < anyNs) slower.Add((name, mean));
+    }
+
+    faster.Sort(static (left, right) => left.Mean.CompareTo(right.Mean));
+    slower.Sort(static (left, right) => left.Mean.CompareTo(right.Mean));
+
+    var fasterNames = faster.Select(item => item.Name).ToList();
+    var slowerNames = slower.Select(item => item.Name).ToList();
+    var comparison = fasterNames.Count > 0 && slowerNames.Count > 0
+        ? $" — slower than {JoinNames(slowerNames)}, yet faster than {JoinNames(fasterNames)}"
+        : slowerNames.Count > 0
+            ? $" — slower than {JoinNames(slowerNames)}"
+            : fasterNames.Count > 0
+                ? $" — faster than {JoinNames(fasterNames)}"
+                : string.Empty;
+
+    return $"- {BuildInvocationPhrase(anyNs)}{comparison}, while providing a stronger built-in help, error, and localization layer.";
+}
+
+static string BuildInvocationPhrase(double nanoseconds) =>
+    nanoseconds switch
+    {
+        < 1_000 =>
+            $"AnyCLI invokes in under one microsecond (~{FormatNanoseconds(nanoseconds)})",
+        < 1_500 =>
+            $"AnyCLI invokes in around one microsecond (~{FormatNanoseconds(nanoseconds)})",
+        _ => $"AnyCLI invokes in ~{FormatNanoseconds(nanoseconds)}",
+    };
+
+static string GetInvocationTitle(double nanoseconds) =>
+    nanoseconds switch
+    {
+        < 1_000 => "Under one microsecond",
+        < 1_500 => "Around one microsecond",
+        _ => "Low-overhead invocation",
+    };
+
+List<Dictionary<string, string>>? ReadScenarioRows(string className)
+{
+    var reportPath = Path.Combine(
+        resultsDirectory,
+        $"AnyCli.Benchmarks.{className}-report.csv");
+    if (!File.Exists(reportPath)) return null;
+
+    var rows = ReadRows(reportPath);
+    return rows.Count == 0 ? null : rows;
+}
+
+static Dictionary<string, string>? FindRow(
+    List<Dictionary<string, string>> rows,
+    string method) =>
+    rows.FirstOrDefault(row =>
+        row.TryGetValue("Method", out var value) && value == method);
+
+static int ParseRank(Dictionary<string, string> row) =>
+    int.Parse(row["Rank"], CultureInfo.InvariantCulture);
+
+static double ParseMilliseconds(string value) =>
+    ParseDuration(value) / 1_000_000.0;
+
+static string FormatNanoseconds(double nanoseconds) =>
+    $"{nanoseconds.ToString("N0", CultureInfo.InvariantCulture)} ns";
+
+static string FormatMilliseconds(double milliseconds) =>
+    milliseconds.ToString("0.#", CultureInfo.InvariantCulture);
+
+static string FormatRatio(double ratio) =>
+    ratio >= 10
+        ? Math.Round(ratio, MidpointRounding.AwayFromZero)
+            .ToString("0", CultureInfo.InvariantCulture)
+        : ratio.ToString("0.#", CultureInfo.InvariantCulture);
+
+static string FormatAllocation(string? value)
+{
+    if (string.IsNullOrWhiteSpace(value)) return "0 B";
+
+    var parts = value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    if (parts.Length == 2 &&
+        parts[1] == "B" &&
+        double.TryParse(
+            parts[0].Replace(",", string.Empty),
+            NumberStyles.Float,
+            CultureInfo.InvariantCulture,
+            out var bytes))
+    {
+        return $"{bytes.ToString("N0", CultureInfo.InvariantCulture)} B";
+    }
+
+    return value;
+}
+
+static string JoinNames(IReadOnlyList<string> names) =>
+    JoinWithAnd(names.Select(name => $"`{name}`").ToList());
+
+static string JoinWithAnd(IReadOnlyList<string> values)
+{
+    if (values.Count == 0) return string.Empty;
+    if (values.Count == 1) return values[0];
+    if (values.Count == 2) return $"{values[0]} and {values[1]}";
+
+    return string.Join(", ", values.Take(values.Count - 1)) + ", and " + values[^1];
 }
 
 string? ReadEnvironment()

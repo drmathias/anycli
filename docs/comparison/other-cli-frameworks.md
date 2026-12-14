@@ -125,7 +125,9 @@ System.CommandLine is also plain-text by default. It focuses on parsing, help, c
 As a general summary:
 
 - ConsoleAppFramework is usually the fastest command dispatch option and has the smallest generated runtime footprint.
-- AnyCLI invokes in under 1 microsecond (~958 ns) — slower than ConsoleAppFramework, yet substantially faster than reflection-heavy command frameworks, while providing a stronger built-in help, error, and localization layer.
+<!-- anycli-performance:start -->
+- AnyCLI invokes in around one microsecond (~1,323 ns) — slower than `ConsoleAppFramework`, yet faster than `System.CommandLine` and `Spectre.Console.Cli`, while providing a stronger built-in help, error, and localization layer.
+<!-- anycli-performance:end -->
 - System.CommandLine sits between AnyCLI and Spectre.Console.Cli on in-process invocation cost. Its Native AOT cold start is competitive with the other AOT-capable frameworks.
 - Spectre.Console.Cli carries Spectre.Console's rendering and reflection costs, and it cannot be measured fairly in a Native AOT comparison because it does not support AOT.
 

@@ -27,9 +27,11 @@ The scenarios are:
 
 ## Key takeaways
 
-- **Sub-microsecond invocation:** AnyCLI binds parameters and dispatches a command in under 1 microsecond (~958 ns, 1,360 B allocated) — roughly 2.2× faster than `XenoAtom.CommandLine`, 3.7× faster than `System.CommandLine`, 3.9× faster than `CliFx`, and over 110× faster than `Spectre.Console.Cli`, while trailing generator-only `ConsoleAppFramework`.
-- **~10× faster startup with Native AOT:** Publishing with `PublishAot=true` drops AnyCLI's cold start from ~109 ms under JIT to ~11 ms under Native AOT, tying for statistical rank 2 alongside `ConsoleAppFramework` and `CliFx`.
-- **Competitive JIT startup:** Under standard JIT execution, AnyCLI starts in ~109 ms — comparable to `CliFx`, slightly behind `XenoAtom.CommandLine` and `System.CommandLine`, and roughly twice as fast as `Spectre.Console.Cli` (~222 ms).
+<!-- key-takeaways:start -->
+- **Around one microsecond:** AnyCLI binds parameters and dispatches a command in ~1,323 ns (1,360 B allocated) — roughly 1.6× faster than `XenoAtom.CommandLine`, 2.9× faster than `CliFx`, 3.7× faster than `System.CommandLine`, and 80× faster than `Spectre.Console.Cli`, while trailing `ConsoleAppFramework`.
+- **~7.9× faster startup with Native AOT:** Publishing with `PublishAot=true` drops AnyCLI's cold start from ~107.2 ms under JIT to ~13.6 ms under Native AOT, sharing statistical rank 2 with `CliFx`.
+- **Competitive JIT startup:** Under standard JIT execution, AnyCLI starts in ~107.2 ms — behind `ConsoleAppFramework` and `XenoAtom.CommandLine`, comparable to `System.CommandLine` and `CliFx`, and ahead of `Spectre.Console.Cli`.
+<!-- key-takeaways:end -->
 
 ## Results
 
