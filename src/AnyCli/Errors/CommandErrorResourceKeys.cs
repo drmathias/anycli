@@ -83,4 +83,14 @@ public static class CommandErrorResourceKeys
     /// An unexpected error occurred.
     /// </summary>
     public const string UnexpectedError = nameof(UnexpectedError);
+
+    /// <summary>
+    /// A single suggested replacement for a mistyped token.
+    /// </summary>
+    public const string DidYouMean = nameof(DidYouMean);
+
+    /// <summary>
+    /// Multiple suggested replacements for a mistyped token.
+    /// </summary>
+    public const string DidYouMeanOneOf = nameof(DidYouMeanOneOf);
 }

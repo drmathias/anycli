@@ -136,6 +136,59 @@ public sealed class CommandErrorHandlingBuilder
     }
 
     /// <summary>
+    /// Configures suggestions for mistyped command and option names.
+    /// </summary>
+    /// <param name="options">The suggestion options.</param>
+    /// <returns>The current builder.</returns>
+    /// <remarks>
+    /// Suggestions are enabled by default. This method configures their options and re-enables
+    /// them when they were disabled.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="options"/> is <see langword="null"/>.
+    /// </exception>
+    public CommandErrorHandlingBuilder ConfigureSuggestions(SuggestionOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+
+        _builder.ConfigureSuggestionsCore(options);
+        return this;
+    }
+
+    /// <summary>
+    /// Registers the matcher used to rank suggestion candidates.
+    /// </summary>
+    /// <typeparam name="TMatcher">The matcher type.</typeparam>
+    /// <returns>The current builder.</returns>
+    /// <remarks>
+    /// When the matcher is registered in the configured service provider, that instance is used;
+    /// otherwise, a public parameterless constructor is used. This method does not change whether
+    /// suggestions are enabled.
+    /// </remarks>
+    public CommandErrorHandlingBuilder UseSuggestionMatcher<
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TMatcher>()
+        where TMatcher : class, ISuggestionMatcher
+    {
+        _builder.UseSuggestionMatcherCore<TMatcher>();
+        return this;
+    }
+
+    /// <summary>
+    /// Uses the specified matcher to rank suggestion candidates.
+    /// </summary>
+    /// <param name="matcher">The matcher.</param>
+    /// <returns>The current builder.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="matcher"/> is <see langword="null"/>.
+    /// </exception>
+    public CommandErrorHandlingBuilder UseSuggestionMatcher(ISuggestionMatcher matcher)
+    {
+        ArgumentNullException.ThrowIfNull(matcher);
+        _builder.UseSuggestionMatcherCore(matcher);
+        return this;
+    }
+
+    /// <summary>
     /// Registers the writer used for command-line error messages.
     /// </summary>
     /// <typeparam name="TWriter">The error writer type.</typeparam>

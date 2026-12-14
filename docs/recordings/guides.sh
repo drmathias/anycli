@@ -100,6 +100,35 @@ record_guide_customize_command_line_errors() {
         "dotnet run -- run --unknown"
 }
 
+record_guide_suggest_corrections_for_typos() {
+    local app_dir
+    app_dir="$(record_guide_app suggest-corrections-for-typos)"
+    record_guide_finish suggest-corrections-for-typos "$app_dir"
+    record_guide_gif suggest-corrections-for-typos "$app_dir" \
+        "dotnet run -- remot" \
+        "dotnet run -- remote ad" \
+        "dotnet run -- list --verbsoe"
+    record_guide_gif suggest-corrections-for-typos-one-of "$app_dir" \
+        "dotnet run -- list --forma"
+
+    local styled_dir
+    styled_dir="$(record_guide_app suggest-corrections-for-typos-spectre)"
+    record_add_package "$styled_dir" AnyCli.SpectreConsole "$RECORDING_PACKAGE_VERSION" "$PACKAGE_DIR"
+    record_guide_finish suggest-corrections-for-typos-spectre "$styled_dir"
+    record_guide_gif suggest-corrections-for-typos-styled "$styled_dir" \
+        "dotnet run -- remot" \
+        "dotnet run -- list --verbsoe" \
+        "dotnet run -- list --forma"
+
+    local newline_dir
+    newline_dir="$(record_guide_app suggest-corrections-for-typos-newline)"
+    record_add_package "$newline_dir" AnyCli.SpectreConsole "$RECORDING_PACKAGE_VERSION" "$PACKAGE_DIR"
+    record_guide_finish suggest-corrections-for-typos-newline "$newline_dir"
+    record_guide_gif suggest-corrections-for-typos-newline "$newline_dir" \
+        "dotnet run -- remot" \
+        "dotnet run -- list --verbsoe"
+}
+
 record_guide_localize_help_and_errors() {
     local app_dir
     app_dir="$(record_guide_app localize-help-and-errors)"
@@ -113,7 +142,7 @@ record_main() {
     PACKAGE_DIR="$(record_pack_anycli)"
     GUIDE_OUTPUT_DIR="$RECORDING_OUTPUT_DIR/recordings/guides"
 
-    local guides="${RECORDING_GUIDES:-required-options repeated-options default-values custom-value-parsers write-an-interceptor handle-cancellation customize-help-output customize-command-line-errors localize-help-and-errors}"
+    local guides="${RECORDING_GUIDES:-required-options repeated-options default-values custom-value-parsers write-an-interceptor handle-cancellation customize-help-output customize-command-line-errors suggest-corrections-for-typos localize-help-and-errors}"
     local guide
 
     for guide in $guides; do
@@ -126,6 +155,7 @@ record_main() {
             handle-cancellation) record_guide_handle_cancellation ;;
             customize-help-output) record_guide_customize_help_output ;;
             customize-command-line-errors) record_guide_customize_command_line_errors ;;
+            suggest-corrections-for-typos) record_guide_suggest_corrections_for_typos ;;
             localize-help-and-errors) record_guide_localize_help_and_errors ;;
             *) printf 'Unknown guide recording: %s\n' "$guide" >&2; return 1 ;;
         esac

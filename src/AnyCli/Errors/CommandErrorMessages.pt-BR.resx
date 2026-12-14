@@ -103,4 +103,10 @@
   <data name="UnexpectedError" xml:space="preserve">
     <value>Ocorreu um erro inesperado.</value>
   </data>
+  <data name="DidYouMean" xml:space="preserve">
+    <value>Você quis dizer '{0}'?</value>
+  </data>
+  <data name="DidYouMeanOneOf" xml:space="preserve">
+    <value>Você quis dizer um dos seguintes: {0}?</value>
+  </data>
 </root>

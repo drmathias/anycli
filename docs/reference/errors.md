@@ -55,6 +55,14 @@ CommandError
 
 A custom handler can be created with `UseHandler(Func<CommandErrorHandlerContext, ICommandErrorHandler>)`. `CommandErrorHandlerContext` supplies the configured message provider, the configured writer, the localization options, and a `DefaultHandler` that uses those configured components.
 
+## Suggestions
+
+Suggestions are enabled by default. Configure them with `ConfigureSuggestions`, and disable them by setting `SuggestionOptions.MaxSuggestions` to `0`. The default localized message provider appends a "did you mean" suggestion when the structured error implements `ICommandErrorTypo` and `ICommandErrorCandidateSource`. AnyCLI attaches candidates for unknown commands and options, including framework options such as `--help` and, when a version is configured, `--version`.
+
+The computed suggestion is available on `CommandErrorContext.Suggestion` before the error handler runs, so custom message providers, writers, and handlers created with `UseHandler` can use it. `ISuggestionMatcher` ranks candidates and can be replaced with `UseSuggestionMatcher`. See [Configure typo suggestions](../guides/configure-typo-suggestions.md).
+
+Value and enum suggestions are not yet included.
+
 ## Exit codes
 
 Command-line errors return exit code `2` by default.
@@ -75,6 +83,11 @@ Cancellation is separate. Cancellation propagates through `RunAsync` and is not 
 - [`ICommandErrorHandler`](xref:AnyCli.Errors.ICommandErrorHandler), [`DefaultCommandErrorHandler`](xref:AnyCli.Errors.DefaultCommandErrorHandler)
 - [`ICommandErrorMessageProvider`](xref:AnyCli.Errors.ICommandErrorMessageProvider), [`LocalizedCommandErrorMessageProvider`](xref:AnyCli.Errors.LocalizedCommandErrorMessageProvider)
 - [`ICommandErrorWriter`](xref:AnyCli.Errors.ICommandErrorWriter), [`PlainCommandErrorWriter`](xref:AnyCli.Errors.PlainCommandErrorWriter)
+- [`ICommandErrorTypo`](xref:AnyCli.Errors.ICommandErrorTypo), [`ICommandErrorCandidateSource`](xref:AnyCli.Errors.ICommandErrorCandidateSource), [`TypoSuggestion`](xref:AnyCli.Errors.TypoSuggestion)
+- [`ISuggestionMatcher`](xref:AnyCli.Errors.ISuggestionMatcher), [`DefaultSuggestionMatcher`](xref:AnyCli.Errors.DefaultSuggestionMatcher)
+- [`SuggestionOptions`](xref:AnyCli.Errors.SuggestionOptions)
+- [`ISegmentedCommandErrorMessageProvider`](xref:AnyCli.Errors.ISegmentedCommandErrorMessageProvider), [`ISegmentedCommandErrorWriter`](xref:AnyCli.Errors.ISegmentedCommandErrorWriter)
+- [`CommandErrorMessage`](xref:AnyCli.Errors.CommandErrorMessage), [`CommandErrorMessagePart`](xref:AnyCli.Errors.CommandErrorMessagePart), [`CommandErrorMessagePartKind`](xref:AnyCli.Errors.CommandErrorMessagePartKind)
 - [`ParameterSource`](xref:AnyCli.Errors.ParameterSource), [`CommandErrorResourceKeys`](xref:AnyCli.Errors.CommandErrorResourceKeys)
 - [`CommandErrorHandlingBuilder`](xref:AnyCli.Commands.Registration.CommandErrorHandlingBuilder)
 - [`IConsoleWriter`](xref:AnyCli.Console.IConsoleWriter), [`IOutputWriter`](xref:AnyCli.Console.IOutputWriter)

@@ -40,6 +40,7 @@ public abstract record CommandError;
 /// </summary>
 public sealed record NoCommandSpecifiedError : CommandError;
 
+// TODO(v3): remove AvailableCommands and make ValidCandidates the positional parameter
 /// <summary>
 /// A command was not recognized.
 /// </summary>
@@ -47,8 +48,24 @@ public sealed record NoCommandSpecifiedError : CommandError;
 /// <param name="AvailableCommands">The commands available at the current level.</param>
 public sealed record UnknownCommandError(
     string AttemptedCommandPath,
-    IReadOnlyList<string> AvailableCommands) : CommandError;
+    [property: Obsolete("Use ValidCandidates instead.")]
+    IReadOnlyList<string> AvailableCommands) : CommandError, ICommandErrorTypo, ICommandErrorCandidateSource
+{
+    /// <inheritdoc/>
+    public string Typo
+    {
+        get
+        {
+            var index = AttemptedCommandPath.LastIndexOf(' ');
+            return index < 0 ? AttemptedCommandPath : AttemptedCommandPath[(index + 1)..];
+        }
+    }
 
+    /// <inheritdoc/>
+    public IReadOnlyList<string> ValidCandidates { get; } = AvailableCommands;
+}
+
+// TODO(v3): remove AvailableCommands and make ValidCandidates the positional parameter
 /// <summary>
 /// A command was recognized but requires a subcommand.
 /// </summary>
@@ -56,19 +73,46 @@ public sealed record UnknownCommandError(
 /// <param name="AvailableCommands">The commands available at the current level.</param>
 public sealed record MissingSubcommandError(
     string CommandPath,
-    IReadOnlyList<string> AvailableCommands) : CommandError;
+    [property: Obsolete("Use ValidCandidates instead.")]
+    IReadOnlyList<string> AvailableCommands) : CommandError, ICommandErrorCandidateSource
+{
+    /// <inheritdoc/>
+    public IReadOnlyList<string> ValidCandidates { get; } = AvailableCommands;
+}
 
 /// <summary>
 /// An option name was not recognized.
 /// </summary>
 /// <param name="OptionName">The unrecognized option name.</param>
-public sealed record UnknownOptionError(string OptionName) : CommandError;
+public sealed record UnknownOptionError(string OptionName) : CommandError,
+    ICommandErrorTypo,
+    ICommandErrorCandidateSource
+{
+    // TODO(v3): promote ValidCandidates to the primary constructor
+    /// <summary>
+    /// Gets the option names that would have been accepted.
+    /// </summary>
+    public IReadOnlyList<string> ValidCandidates { get; init; } = [];
+
+    /// <inheritdoc/>
+    public string Typo => OptionName;
+}
 
 /// <summary>
 /// An option token was malformed.
 /// </summary>
 /// <param name="Token">The malformed option token.</param>
-public sealed record MalformedOptionError(string Token) : CommandError;
+public sealed record MalformedOptionError(string Token) : CommandError,
+    ICommandErrorTypo,
+    ICommandErrorCandidateSource
+{
+    // TODO(v3): promote ValidCandidates to the primary constructor
+    /// <inheritdoc/>
+    public IReadOnlyList<string> ValidCandidates { get; init; } = [];
+
+    /// <inheritdoc/>
+    public string Typo => Token;
+}
 
 /// <summary>
 /// A value-taking option was used in a short-option cluster.

@@ -13,7 +13,9 @@ namespace AnyCli.Errors;
 /// <remarks>
 /// Derive from this class and override individual methods to customise or localise messages.
 /// </remarks>
-public class LocalizedCommandErrorMessageProvider : ICommandErrorMessageProvider
+public class LocalizedCommandErrorMessageProvider :
+    ICommandErrorMessageProvider,
+    ISegmentedCommandErrorMessageProvider
 {
     private const string ResourceBaseName = "AnyCli.Errors.CommandErrorMessages";
 
@@ -42,7 +44,21 @@ public class LocalizedCommandErrorMessageProvider : ICommandErrorMessageProvider
     }
 
     /// <inheritdoc/>
-    public string GetMessage(CommandErrorContext context) =>
+    public string GetMessage(CommandErrorContext context) => GetMessageParts(context).Text;
+
+    /// <inheritdoc/>
+    public CommandErrorMessage GetMessageParts(CommandErrorContext context)
+    {
+        var parts = new List<CommandErrorMessagePart>
+        {
+            new(GetBaseMessage(context), CommandErrorMessagePartKind.Text),
+        };
+
+        AppendSuggestionParts(context, parts);
+        return new CommandErrorMessage(parts);
+    }
+
+    private string GetBaseMessage(CommandErrorContext context) =>
         context.Error switch
         {
             NoCommandSpecifiedError error => GetMessage(context, error),
@@ -68,10 +84,8 @@ public class LocalizedCommandErrorMessageProvider : ICommandErrorMessageProvider
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(
-        CommandErrorContext context,
-        NoCommandSpecifiedError error) =>
-        Format(context, CommandErrorResourceKeys.NoCommandSpecified);
+    protected virtual string GetMessage(CommandErrorContext context, NoCommandSpecifiedError error) =>
+        Format(CommandErrorResourceKeys.NoCommandSpecified);
 
     /// <summary>
     /// Gets the message for an unknown command.
@@ -79,10 +93,8 @@ public class LocalizedCommandErrorMessageProvider : ICommandErrorMessageProvider
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(
-        CommandErrorContext context,
-        UnknownCommandError error) =>
-        Format(context, CommandErrorResourceKeys.UnknownCommand, error.AttemptedCommandPath);
+    protected virtual string GetMessage(CommandErrorContext context, UnknownCommandError error) =>
+        Format(CommandErrorResourceKeys.UnknownCommand, error.AttemptedCommandPath);
 
     /// <summary>
     /// Gets the message for a missing subcommand.
@@ -90,10 +102,8 @@ public class LocalizedCommandErrorMessageProvider : ICommandErrorMessageProvider
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(
-        CommandErrorContext context,
-        MissingSubcommandError error) =>
-        Format(context, CommandErrorResourceKeys.MissingSubcommand, error.CommandPath);
+    protected virtual string GetMessage(CommandErrorContext context, MissingSubcommandError error) =>
+        Format(CommandErrorResourceKeys.MissingSubcommand, error.CommandPath);
 
     /// <summary>
     /// Gets the message for an unknown option.
@@ -101,10 +111,8 @@ public class LocalizedCommandErrorMessageProvider : ICommandErrorMessageProvider
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(
-        CommandErrorContext context,
-        UnknownOptionError error) =>
-        Format(context, CommandErrorResourceKeys.UnknownOption, error.OptionName);
+    protected virtual string GetMessage(CommandErrorContext context, UnknownOptionError error) =>
+        Format(CommandErrorResourceKeys.UnknownOption, error.OptionName);
 
     /// <summary>
     /// Gets the message for a malformed option.
@@ -112,10 +120,8 @@ public class LocalizedCommandErrorMessageProvider : ICommandErrorMessageProvider
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(
-        CommandErrorContext context,
-        MalformedOptionError error) =>
-        Format(context, CommandErrorResourceKeys.MalformedOption, error.Token);
+    protected virtual string GetMessage(CommandErrorContext context, MalformedOptionError error) =>
+        Format(CommandErrorResourceKeys.MalformedOption, error.Token);
 
     /// <summary>
     /// Gets the message for a value-taking option in a short-option cluster.
@@ -123,13 +129,8 @@ public class LocalizedCommandErrorMessageProvider : ICommandErrorMessageProvider
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(
-        CommandErrorContext context,
-        OptionRequiresSeparateValueError error) =>
-        Format(
-            context,
-            CommandErrorResourceKeys.OptionRequiresSeparateValue,
-            error.OptionName);
+    protected virtual string GetMessage(CommandErrorContext context, OptionRequiresSeparateValueError error) =>
+        Format(CommandErrorResourceKeys.OptionRequiresSeparateValue, error.OptionName);
 
     /// <summary>
     /// Gets the message for a missing option value.
@@ -137,10 +138,8 @@ public class LocalizedCommandErrorMessageProvider : ICommandErrorMessageProvider
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(
-        CommandErrorContext context,
-        MissingOptionValueError error) =>
-        Format(context, CommandErrorResourceKeys.MissingOptionValue, error.OptionName);
+    protected virtual string GetMessage(CommandErrorContext context, MissingOptionValueError error) =>
+        Format(CommandErrorResourceKeys.MissingOptionValue, error.OptionName);
 
     /// <summary>
     /// Gets the message for a repeated scalar option.
@@ -148,10 +147,8 @@ public class LocalizedCommandErrorMessageProvider : ICommandErrorMessageProvider
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(
-        CommandErrorContext context,
-        RepeatedOptionError error) =>
-        Format(context, CommandErrorResourceKeys.RepeatedOption, error.OptionName);
+    protected virtual string GetMessage(CommandErrorContext context, RepeatedOptionError error) =>
+        Format(CommandErrorResourceKeys.RepeatedOption, error.OptionName);
 
     /// <summary>
     /// Gets the message for a missing required option.
@@ -159,10 +156,8 @@ public class LocalizedCommandErrorMessageProvider : ICommandErrorMessageProvider
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(
-        CommandErrorContext context,
-        MissingRequiredOptionError error) =>
-        Format(context, CommandErrorResourceKeys.MissingRequiredOption, error.OptionName);
+    protected virtual string GetMessage(CommandErrorContext context, MissingRequiredOptionError error) =>
+        Format(CommandErrorResourceKeys.MissingRequiredOption, error.OptionName);
 
     /// <summary>
     /// Gets the message for a missing required argument.
@@ -170,10 +165,8 @@ public class LocalizedCommandErrorMessageProvider : ICommandErrorMessageProvider
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(
-        CommandErrorContext context,
-        MissingRequiredArgumentError error) =>
-        Format(context, CommandErrorResourceKeys.MissingRequiredArgument, error.ArgumentName);
+    protected virtual string GetMessage(CommandErrorContext context, MissingRequiredArgumentError error) =>
+        Format(CommandErrorResourceKeys.MissingRequiredArgument, error.ArgumentName);
 
     /// <summary>
     /// Gets the message for an unexpected argument.
@@ -181,10 +174,8 @@ public class LocalizedCommandErrorMessageProvider : ICommandErrorMessageProvider
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(
-        CommandErrorContext context,
-        UnexpectedArgumentError error) =>
-        Format(context, CommandErrorResourceKeys.UnexpectedArgument, error.Value);
+    protected virtual string GetMessage(CommandErrorContext context, UnexpectedArgumentError error) =>
+        Format(CommandErrorResourceKeys.UnexpectedArgument, error.Value);
 
     /// <summary>
     /// Gets the message for too few variadic values.
@@ -192,15 +183,8 @@ public class LocalizedCommandErrorMessageProvider : ICommandErrorMessageProvider
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(
-        CommandErrorContext context,
-        TooFewVariadicValuesError error) =>
-        Format(
-            context,
-            CommandErrorResourceKeys.TooFewVariadicValues,
-            error.ArgumentName,
-            error.Minimum,
-            error.Actual);
+    protected virtual string GetMessage(CommandErrorContext context, TooFewVariadicValuesError error) =>
+        Format(CommandErrorResourceKeys.TooFewVariadicValues, error.ArgumentName, error.Minimum, error.Actual);
 
     /// <summary>
     /// Gets the message for too many variadic values.
@@ -208,15 +192,8 @@ public class LocalizedCommandErrorMessageProvider : ICommandErrorMessageProvider
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(
-        CommandErrorContext context,
-        TooManyVariadicValuesError error) =>
-        Format(
-            context,
-            CommandErrorResourceKeys.TooManyVariadicValues,
-            error.ArgumentName,
-            error.Maximum,
-            error.Actual);
+    protected virtual string GetMessage(CommandErrorContext context, TooManyVariadicValuesError error) =>
+        Format(CommandErrorResourceKeys.TooManyVariadicValues, error.ArgumentName, error.Maximum, error.Actual);
 
     /// <summary>
     /// Gets the message for an invalid parameter value.
@@ -224,15 +201,8 @@ public class LocalizedCommandErrorMessageProvider : ICommandErrorMessageProvider
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(
-        CommandErrorContext context,
-        InvalidParameterValueError error) =>
-        Format(
-            context,
-            CommandErrorResourceKeys.InvalidParameterValue,
-            error.Value,
-            error.ParameterName,
-            error.TargetType.Name);
+    protected virtual string GetMessage(CommandErrorContext context, InvalidParameterValueError error) =>
+        Format(CommandErrorResourceKeys.InvalidParameterValue, error.Value, error.ParameterName, error.TargetType.Name);
 
     /// <summary>
     /// Gets the fallback message for an unhandled error type.
@@ -240,43 +210,115 @@ public class LocalizedCommandErrorMessageProvider : ICommandErrorMessageProvider
     /// <param name="context">The error context.</param>
     /// <returns>The error message.</returns>
     protected virtual string GetFallbackMessage(CommandErrorContext context) =>
-        Format(context, CommandErrorResourceKeys.UnexpectedError);
+        Format(CommandErrorResourceKeys.UnexpectedError);
 
     /// <summary>
     /// Gets the UI culture used to select error messages.
     /// </summary>
     /// <returns>The UI culture.</returns>
-    protected virtual CultureInfo GetUICulture() =>
-        _localization.GetUICulture();
+    protected virtual CultureInfo GetUICulture() => _localization.GetUICulture();
 
     /// <summary>
     /// Gets the culture used to format values in error messages.
     /// </summary>
     /// <returns>The formatting culture.</returns>
-    protected virtual CultureInfo GetFormatCulture() =>
-        _localization.GetFormatCulture();
+    protected virtual CultureInfo GetFormatCulture() => _localization.GetFormatCulture();
 
-    private string Format(
+    /// <summary>
+    /// Gets the text placed between a command-line error message and its suggestion.
+    /// </summary>
+    /// <remarks>
+    /// Override this property to place suggestions on a new line or to add indentation.
+    /// </remarks>
+    protected virtual string SuggestionSeparator => " ";
+
+    /// <summary>
+    /// Appends suggestion segments to a command-line error message.
+    /// </summary>
+    /// <param name="context">The error context.</param>
+    /// <param name="parts">The message segments to append to.</param>
+    protected virtual void AppendSuggestionParts(
         CommandErrorContext context,
+        List<CommandErrorMessagePart> parts)
+    {
+        var suggestion = context.Suggestion;
+        if (suggestion is null || suggestion.Values.Count == 0) return;
+
+        var isSingle = suggestion.Values.Count == 1;
+        var resourceKey = isSingle
+            ? CommandErrorResourceKeys.DidYouMean
+            : CommandErrorResourceKeys.DidYouMeanOneOf;
+        var value = isSingle
+            ? suggestion.Values[0]
+            : string.Join(", ", suggestion.Values.Select(item => $"'{item}'"));
+
+        parts.Add(new CommandErrorMessagePart(SuggestionSeparator, CommandErrorMessagePartKind.SuggestionLabel));
+        AppendTemplateParts(parts, resourceKey, value);
+    }
+
+    private void AppendTemplateParts(
+        List<CommandErrorMessagePart> parts,
         string resourceKey,
-        params object?[] arguments)
+        string value)
+    {
+        var template = GetTemplate(resourceKey);
+        if (template is null)
+        {
+            parts.Add(new CommandErrorMessagePart(
+                Format(resourceKey, value),
+                CommandErrorMessagePartKind.SuggestionLabel));
+            return;
+        }
+
+        const string placeholder = "{0}";
+        var index = template.IndexOf(placeholder, StringComparison.Ordinal);
+
+        if (index < 0 ||
+            template.IndexOf(placeholder, index + placeholder.Length, StringComparison.Ordinal) >= 0)
+        {
+            parts.Add(new CommandErrorMessagePart(
+                string.Format(GetFormatCulture(), template, value),
+                CommandErrorMessagePartKind.SuggestionLabel));
+            return;
+        }
+
+        var prefix = UnescapeBraces(template[..index]);
+        var suffix = UnescapeBraces(template[(index + placeholder.Length)..]);
+
+        if (prefix.Length > 0)
+        {
+            parts.Add(new CommandErrorMessagePart(prefix, CommandErrorMessagePartKind.SuggestionLabel));
+        }
+
+        parts.Add(new CommandErrorMessagePart(value, CommandErrorMessagePartKind.SuggestionValue));
+
+        if (suffix.Length > 0)
+        {
+            parts.Add(new CommandErrorMessagePart(suffix, CommandErrorMessagePartKind.SuggestionLabel));
+        }
+    }
+
+    private static string UnescapeBraces(string value) =>
+        value.Replace("{{", "{", StringComparison.Ordinal)
+            .Replace("}}", "}", StringComparison.Ordinal);
+
+    private string Format(string resourceKey, params object?[] arguments) =>
+        string.Format(
+            GetFormatCulture(),
+            GetTemplate(resourceKey) ?? resourceKey,
+            arguments);
+
+    private string? GetTemplate(string resourceKey)
     {
         var culture = GetUICulture();
-        string? template = null;
 
         foreach (var resources in _messageResources)
         {
-            template = TryGetString(resources, resourceKey, culture);
-            if (template is not null)
-            {
-                break;
-            }
+            var template = TryGetString(resources, resourceKey, culture);
+            if (template is not null) return template;
         }
 
-        return string.Format(
-            GetFormatCulture(),
-            template ?? resourceKey,
-            arguments);
+        return null;
     }
 
     private static string? TryGetString(

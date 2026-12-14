@@ -12,7 +12,9 @@ namespace AnyCli.SpectreConsole;
 /// <param name="options">
 /// The error output options, or <see langword="null"/> to use defaults.
 /// </param>
-public sealed class SpectreCommandErrorWriter(SpectreErrorOptions? options = null) : ICommandErrorWriter
+public sealed class SpectreCommandErrorWriter(SpectreErrorOptions? options = null) :
+    ICommandErrorWriter,
+    ISegmentedCommandErrorWriter
 {
     private readonly SpectreErrorOptions _options = options ?? new SpectreErrorOptions();
 
@@ -34,6 +36,35 @@ public sealed class SpectreCommandErrorWriter(SpectreErrorOptions? options = nul
 
         var console = context.GetAnsiConsole(WritingTo.Error);
         console.Write(new Text(message, _options.ErrorStyle));
+        console.WriteLine();
+
+        return ValueTask.CompletedTask;
+    }
+
+    /// <inheritdoc/>
+    public ValueTask WriteAsync(
+        CommandErrorContext context,
+        CommandErrorMessage message,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(message);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var console = context.GetAnsiConsole(WritingTo.Error);
+
+        foreach (var part in message.Parts)
+        {
+            var style = part.Kind switch
+            {
+                CommandErrorMessagePartKind.SuggestionValue => _options.SuggestionValueStyle,
+                CommandErrorMessagePartKind.SuggestionLabel => _options.SuggestionLabelStyle,
+                _ => _options.ErrorStyle,
+            };
+
+            console.Write(new Text(part.Text, style));
+        }
+
         console.WriteLine();
 
         return ValueTask.CompletedTask;

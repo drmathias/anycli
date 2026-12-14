@@ -45,7 +45,10 @@ public sealed class ConsoleApp
         _version = version;
         _root = root;
         _globalOptions = globalOptions;
-        _globalOptionLookup = OptionLookup.Create([], globalOptions);
+        _globalOptionLookup = OptionLookup.Create(
+            [],
+            globalOptions,
+            OptionLookup.FrameworkSuggestionNames(version is not null));
         _globalOptionsDefinition = globalOptionsDefinition;
         _serviceProvider = serviceProvider;
         _serviceScopeFactory = serviceProvider as IServiceScopeFactory

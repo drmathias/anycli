@@ -299,12 +299,14 @@ internal static class CommandParameterParser
             var name = token[..equalsIndex];
             if (name.Length != 2)
             {
-                throw new CommandErrorException(new MalformedOptionError(name));
+                throw new CommandErrorException(
+                    new MalformedOptionError(name) { ValidCandidates = optionLookup.Names });
             }
 
             if (!optionLookup.TryGetValue(name, out var binding))
             {
-                throw new CommandErrorException(new UnknownOptionError(name));
+                throw new CommandErrorException(
+                    new UnknownOptionError(name) { ValidCandidates = optionLookup.Names });
             }
 
             AddOptionValue(
@@ -319,7 +321,8 @@ internal static class CommandParameterParser
         {
             if (!optionLookup.TryGetValue(token, out var binding))
             {
-                throw new CommandErrorException(new UnknownOptionError(token));
+                throw new CommandErrorException(
+                    new UnknownOptionError(token) { ValidCandidates = optionLookup.Names });
             }
 
             if (binding.Definition.ValueKind is not OptionValueKind.Flag)
@@ -341,7 +344,8 @@ internal static class CommandParameterParser
             var name = "-" + token[characterIndex];
             if (!optionLookup.TryGetValue(name, out var binding))
             {
-                throw new CommandErrorException(new UnknownOptionError(name));
+                throw new CommandErrorException(
+                    new UnknownOptionError(name) { ValidCandidates = optionLookup.Names });
             }
 
             if (binding.Definition.ValueKind is not OptionValueKind.Flag)
@@ -367,7 +371,8 @@ internal static class CommandParameterParser
         var name = equalsIndex >= 0 ? token[..equalsIndex] : token;
         if (!optionLookup.TryGetValue(name, out var binding))
         {
-            throw new CommandErrorException(new UnknownOptionError(name));
+            throw new CommandErrorException(
+                new UnknownOptionError(name) { ValidCandidates = optionLookup.Names });
         }
 
         if (binding.Definition.ValueKind is not OptionValueKind.Flag)

@@ -37,6 +37,8 @@ public class ErrorHandlingTests
             "TooManyVariadicValues",
             "InvalidParameterValue",
             "UnexpectedError",
+            "DidYouMean",
+            "DidYouMeanOneOf",
         })
         {
             await Assert.That(resources.GetString(key, english)).IsNotNull();

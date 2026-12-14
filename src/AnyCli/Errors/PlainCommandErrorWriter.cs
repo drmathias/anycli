@@ -7,7 +7,7 @@ namespace AnyCli.Errors;
 /// <summary>
 /// Writes command-line errors as plain text without styling.
 /// </summary>
-public sealed class PlainCommandErrorWriter : ICommandErrorWriter
+public sealed class PlainCommandErrorWriter : ICommandErrorWriter, ISegmentedCommandErrorWriter
 {
     /// <inheritdoc/>
     public ValueTask WriteAsync(
@@ -19,6 +19,20 @@ public sealed class PlainCommandErrorWriter : ICommandErrorWriter
         cancellationToken.ThrowIfCancellationRequested();
 
         context.Console.Error.WriteLine(message);
+        return ValueTask.CompletedTask;
+    }
+
+    /// <inheritdoc/>
+    public ValueTask WriteAsync(
+        CommandErrorContext context,
+        CommandErrorMessage message,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(message);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        context.Console.Error.WriteLine(message.Text);
         return ValueTask.CompletedTask;
     }
 }

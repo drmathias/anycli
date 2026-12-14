@@ -22,6 +22,15 @@ public sealed class DefaultCommandErrorHandler(
         ArgumentNullException.ThrowIfNull(messageProvider);
         ArgumentNullException.ThrowIfNull(writer);
 
+        if (writer is ISegmentedCommandErrorWriter segmentedWriter &&
+            messageProvider is ISegmentedCommandErrorMessageProvider segmentedProvider)
+        {
+            var segmentedMessage = segmentedProvider.GetMessageParts(context);
+            await segmentedWriter.WriteAsync(context, segmentedMessage, cancellationToken)
+                .ConfigureAwait(false);
+            return;
+        }
+
         var message = messageProvider.GetMessage(context);
         await writer.WriteAsync(context, message, cancellationToken).ConfigureAwait(false);
     }

@@ -15,4 +15,15 @@ public sealed record CommandErrorContext(
     ApplicationInfo Application,
     IReadOnlyList<string> CommandPath,
     CommandError Error,
-    IConsoleWriter Console);
+    IConsoleWriter Console)
+{
+    // TODO(v3): move Suggestion into the primary constructor
+    /// <summary>
+    /// Gets the typo suggestion for the error, when suggestions are enabled and apply.
+    /// </summary>
+    /// <remarks>
+    /// Error writers, message providers, and custom handlers can use this value to format or
+    /// include suggestions. The built-in localized message provider appends it automatically.
+    /// </remarks>
+    public TypoSuggestion? Suggestion { get; init; }
+}

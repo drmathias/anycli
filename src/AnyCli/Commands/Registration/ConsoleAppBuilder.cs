@@ -29,6 +29,8 @@ public sealed class ConsoleAppBuilder
     private IServiceProvider? _serviceProvider;
     private string? _name;
     private string? _version;
+    private SuggestionOptions _suggestionOptions = new();
+    private Func<IServiceProvider?, ISuggestionMatcher>? _suggestionMatcherFactory;
 
     private ConsoleAppBuilder()
     {
@@ -599,6 +601,34 @@ public sealed class ConsoleAppBuilder
             _localization);
     }
 
+    internal void ConfigureSuggestionsCore(SuggestionOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        _suggestionOptions = options;
+    }
+
+    internal void UseSuggestionMatcherCore<
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TMatcher>()
+        where TMatcher : class, ISuggestionMatcher
+    {
+        _suggestionMatcherFactory = serviceProvider =>
+            ResolveSuggestionMatcher<TMatcher>(serviceProvider);
+    }
+
+    internal void UseSuggestionMatcherCore(ISuggestionMatcher matcher)
+    {
+        ArgumentNullException.ThrowIfNull(matcher);
+        _suggestionMatcherFactory = _ => matcher;
+    }
+
+    private ISuggestionMatcher? CreateSuggestionMatcher(IServiceProvider? serviceProvider)
+    {
+        if (_suggestionOptions.MaxSuggestions <= 0) return null;
+
+        return _suggestionMatcherFactory?.Invoke(serviceProvider)
+            ?? new DefaultSuggestionMatcher();
+    }
+
     internal void UseErrorWriterCore<
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TWriter>()
         where TWriter : class, ICommandErrorWriter
@@ -662,9 +692,14 @@ public sealed class ConsoleAppBuilder
 
     private void ConfigureOptionLookups(IReadOnlyList<OptionDefinition> globalOptions)
     {
+        var frameworkNames = OptionLookup.FrameworkSuggestionNames(_version is not null);
+
         foreach (var (_, command) in EnumerateCommands(Root, string.Empty))
         {
-            command.OptionLookup = OptionLookup.Create(command.Options, globalOptions);
+            command.OptionLookup = OptionLookup.Create(
+                command.Options,
+                globalOptions,
+                frameworkNames);
         }
     }
 
@@ -700,9 +735,15 @@ public sealed class ConsoleAppBuilder
                 _errorWriterFactory(serviceProvider),
                 _localization);
 
-            return _errorHandlerFactory is null
+            var handler = _errorHandlerFactory is null
                 ? context.DefaultHandler
                 : _errorHandlerFactory(serviceProvider, context);
+
+            var matcher = CreateSuggestionMatcher(serviceProvider);
+
+            return matcher is null
+                ? handler
+                : new SuggestingCommandErrorHandler(handler, matcher, _suggestionOptions);
         };
 
     private static void ValidateCommandTree(CommandNode parent)
@@ -872,6 +913,12 @@ public sealed class ConsoleAppBuilder
         IServiceProvider? serviceProvider)
         where TInterceptor : class =>
         ServiceResolver.Resolve<TInterceptor>(serviceProvider, "command interceptor");
+
+    private static TMatcher ResolveSuggestionMatcher<
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TMatcher>(
+        IServiceProvider? serviceProvider)
+        where TMatcher : class, ISuggestionMatcher =>
+        ServiceResolver.Resolve<TMatcher>(serviceProvider, "suggestion matcher");
 
     private static TCommand ResolveCommand<
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TCommand>(

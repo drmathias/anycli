@@ -43,7 +43,7 @@ Help rendering uses only the output stream. The underlying help context also exp
 
 ## Error behavior
 
-`SpectreCommandErrorWriter` renders the plain error message with Spectre styling. `SpectreErrorOptions` controls the error style. The default error style is red. Error output uses the application-level Spectre console configuration, the same as command and help output.
+`SpectreCommandErrorWriter` renders the error message with Spectre styling. `SpectreErrorOptions` controls the error style, which defaults to red. When suggestions are enabled (the default), the "Did you mean" label is rendered with `SuggestionLabelStyle`, which defaults to the terminal's default text color, and the suggested value is rendered with `SuggestionValueStyle`, which defaults to green. Error output uses the application-level Spectre console configuration, the same as command and help output.
 
 ## Console options
 

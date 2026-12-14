@@ -15,4 +15,17 @@ public sealed record SpectreErrorOptions
     /// Gets the style used for error messages.
     /// </summary>
     public Style ErrorStyle { get; init; } = new(foreground: Color.Red);
+
+    /// <summary>
+    /// Gets the style used for the label that introduces a suggestion.
+    /// </summary>
+    /// <remarks>
+    /// Defaults to the terminal's default text color.
+    /// </remarks>
+    public Style SuggestionLabelStyle { get; init; } = Style.Plain;
+
+    /// <summary>
+    /// Gets the style used for suggested replacement values in typo suggestions.
+    /// </summary>
+    public Style SuggestionValueStyle { get; init; } = new(foreground: Color.Green);
 }

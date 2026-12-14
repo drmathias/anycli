@@ -187,6 +187,8 @@ AnyCLI already provides localized command-line error messages. Put replacements 
 
 Keys correspond to `CommandErrorResourceKeys`, such as `UnknownCommand`, `UnknownOption`, or `MissingRequiredArgument`. Override resources are searched before the built-in messages.
 
+When typo suggestions are enabled, the `DidYouMean` and `DidYouMeanOneOf` keys control the suggestion wording. See [Configure typo suggestions](configure-typo-suggestions.md).
+
 For a custom message format rather than resource replacement, use a custom `ICommandErrorMessageProvider` and see [Customize command-line errors](customize-command-line-errors.md).
 
 ## Add another language to your app
