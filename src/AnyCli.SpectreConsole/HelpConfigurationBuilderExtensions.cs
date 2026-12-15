@@ -15,23 +15,16 @@ public static class HelpConfigurationBuilderExtensions
     /// Uses the default Spectre.Console help renderer.
     /// </summary>
     /// <param name="help">The help configuration builder.</param>
-    /// <param name="configure">An optional callback for configuring the renderer.</param>
+    /// <param name="options">The options for configuring the renderer, or <see langword="null"/> to use defaults.</param>
     /// <returns>The current builder.</returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="help"/> is <see langword="null"/>.
     /// </exception>
     public static HelpConfigurationBuilder UseSpectreHelpRenderer(
         this HelpConfigurationBuilder help,
-        Action<SpectreHelpOptions>? configure = null)
+        SpectreHelpOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(help);
-
-        var options = new SpectreHelpOptions();
-        configure?.Invoke(options);
-
-        return help.UseRenderer(context => new SpectreHelpRenderer(
-            context.TextProvider,
-            context.ValueFormatter,
-            options));
+        return help.UseRenderer(context => new SpectreHelpRenderer(context.TextProvider, context.ValueFormatter, options));
     }
 }
