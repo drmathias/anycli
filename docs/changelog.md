@@ -14,6 +14,11 @@ SPDX-License-Identifier: MIT
 
 All notable changes to AnyCLI are documented here. Only stable releases are listed.
 
+## v2.1.2
+**15 December 2026**
+
+- Fixes AnyCli.SpectreConsole convenience extension method `UseSpectreHelpRenderer` signature. Now accepts `SpectreHelpOptions` as intended, instead of `Action<SpectreHelpOptions>`.
+
 ## v2.1.1
 **14 December 2026**
 
