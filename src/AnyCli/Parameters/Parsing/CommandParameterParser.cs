@@ -169,7 +169,7 @@ internal static class CommandParameterParser
                 if (option.Required && !commandOptionValues[option.Index].IsSupplied)
                 {
                     throw new CommandErrorException(
-                        new MissingRequiredOptionError(option.Name, IsGlobal: false));
+                        new CommandError.MissingRequiredOption(option.Name, isGlobal: false));
                 }
             }
 
@@ -190,7 +190,7 @@ internal static class CommandParameterParser
                     if (available < definition.Arity.Minimum && !usesDefault)
                     {
                         throw new CommandErrorException(
-                            new TooFewVariadicValuesError(
+                            new CommandError.TooFewVariadicValues(
                                 definition.Name,
                                 definition.Arity.Minimum,
                                 available));
@@ -200,7 +200,7 @@ internal static class CommandParameterParser
                         available > definition.Arity.Maximum)
                     {
                         throw new CommandErrorException(
-                            new TooManyVariadicValuesError(
+                            new CommandError.TooManyVariadicValues(
                                 definition.Name,
                                 definition.Arity.Maximum,
                                 available));
@@ -214,7 +214,7 @@ internal static class CommandParameterParser
                 if (count < definition.Arity.Minimum && !usesDefault)
                 {
                     throw new CommandErrorException(
-                        new MissingRequiredArgumentError(definition.Name));
+                        new CommandError.MissingRequiredArgument(definition.Name));
                 }
 
                 if (definition.Arity.IsVariadic)
@@ -245,7 +245,7 @@ internal static class CommandParameterParser
             if (position < positionalCount)
             {
                 throw new CommandErrorException(
-                    new UnexpectedArgumentError(positionalValues![position]));
+                    new CommandError.UnexpectedArgument(positionalValues![position]));
             }
 
             return new ParsedCommandParameters(
@@ -311,13 +311,13 @@ internal static class CommandParameterParser
             if (name.Length != 2)
             {
                 throw new CommandErrorException(
-                    new MalformedOptionError(name) { ValidCandidates = optionLookup.Names });
+                    new CommandError.MalformedOption(name) { ValidCandidates = optionLookup.Names });
             }
 
             if (!optionLookup.TryGetValue(name, out var binding))
             {
                 throw new CommandErrorException(
-                    new UnknownOptionError(name) { ValidCandidates = optionLookup.Names });
+                    new CommandError.UnknownOption(name) { ValidCandidates = optionLookup.Names });
             }
 
             AddOptionValue(
@@ -333,14 +333,14 @@ internal static class CommandParameterParser
             if (!optionLookup.TryGetValue(token, out var binding))
             {
                 throw new CommandErrorException(
-                    new UnknownOptionError(token) { ValidCandidates = optionLookup.Names });
+                    new CommandError.UnknownOption(token) { ValidCandidates = optionLookup.Names });
             }
 
             if (binding.Definition.ValueKind is not OptionValueKind.Flag)
             {
                 if (index + 1 >= tokens.Length || tokens[index + 1] == "--")
                 {
-                    throw new CommandErrorException(new MissingOptionValueError(token));
+                    throw new CommandErrorException(new CommandError.MissingOptionValue(token));
                 }
 
                 AddOptionValue(commandValues, globalValues, binding, tokens[++index]);
@@ -356,12 +356,12 @@ internal static class CommandParameterParser
             if (!optionLookup.TryGetValue(name, out var binding))
             {
                 throw new CommandErrorException(
-                    new UnknownOptionError(name) { ValidCandidates = optionLookup.Names });
+                    new CommandError.UnknownOption(name) { ValidCandidates = optionLookup.Names });
             }
 
             if (binding.Definition.ValueKind is not OptionValueKind.Flag)
             {
-                throw new CommandErrorException(new OptionRequiresSeparateValueError(name));
+                throw new CommandErrorException(new CommandError.OptionRequiresSeparateValue(name));
             }
 
             AddOptionValue(commandValues, globalValues, binding, null);
@@ -383,7 +383,7 @@ internal static class CommandParameterParser
         if (!optionLookup.TryGetValue(name, out var binding))
         {
             throw new CommandErrorException(
-                new UnknownOptionError(name) { ValidCandidates = optionLookup.Names });
+                new CommandError.UnknownOption(name) { ValidCandidates = optionLookup.Names });
         }
 
         if (binding.Definition.ValueKind is not OptionValueKind.Flag)
@@ -400,7 +400,7 @@ internal static class CommandParameterParser
 
             if (index + 1 >= tokens.Length || tokens[index + 1] == "--")
             {
-                throw new CommandErrorException(new MissingOptionValueError(name));
+                throw new CommandErrorException(new CommandError.MissingOptionValue(name));
             }
 
             AddOptionValue(commandValues, globalValues, binding, tokens[++index]);
@@ -431,7 +431,7 @@ internal static class CommandParameterParser
             if (binding.Definition.ValueKind is not OptionValueKind.Collection)
             {
                 throw new CommandErrorException(
-                    new RepeatedOptionError(binding.Definition.Name));
+                    new CommandError.RepeatedOption(binding.Definition.Name));
             }
         }
 

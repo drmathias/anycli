@@ -39,7 +39,7 @@ public sealed class MyErrorMessageProvider : ICommandErrorMessageProvider
     public string GetMessage(CommandErrorContext context) =>
         context.Error switch
         {
-            UnknownOptionError error => $"Unknown option: {error.OptionName}",
+            CommandError.UnknownOption error => $"Unknown option: {error.OptionName}",
             _ => "Invalid command-line input.",
         };
 }
@@ -148,14 +148,14 @@ Derive a value from the error:
 
 ```csharp
 .ConfigureErrorHandling(errors => errors.UseExitCode(error =>
-    error is InvalidParameterValueError ? 65 : 2))
+    error is CommandError.InvalidParameterValue ? 65 : 2))
 ```
 
 You can also return a typed exit-code enum:
 
 ```csharp
 .ConfigureErrorHandling(errors => errors.UseExitCode(error =>
-    error is InvalidParameterValueError
+    error is CommandError.InvalidParameterValue
         ? TodoExitCode.InvalidInput
         : TodoExitCode.CommandLineError))
 ```

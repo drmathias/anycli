@@ -94,7 +94,7 @@ public class ErrorHandlingTests
         var context = new CommandErrorContext(
             new ApplicationInfo("anycli", [], [], []),
             [],
-            new UnknownOptionError("--nope"),
+            new CommandError.UnknownOption("--nope"),
             console);
 
         var message = provider.GetMessage(context);
@@ -244,9 +244,9 @@ public class ErrorHandlingTests
         await Assert.That(result.ExitCode).IsEqualTo(5);
         await Assert.That(result.Output).IsEmpty();
         await Assert.That(handler.Application!.AppName).IsEqualTo("anycli");
-        await Assert.That(handler.Error is TooFewVariadicValuesError).IsTrue();
+        await Assert.That(handler.Error is CommandError.TooFewVariadicValues).IsTrue();
 
-        var error = (TooFewVariadicValuesError)handler.Error!;
+        var error = (CommandError.TooFewVariadicValues)handler.Error!;
         await Assert.That(error.ArgumentName).IsEqualTo("values");
         await Assert.That(error.Minimum).IsEqualTo(2);
         await Assert.That(error.Actual).IsEqualTo(1);
@@ -264,9 +264,9 @@ public class ErrorHandlingTests
 
         await Assert.That(result.ExitCode).IsEqualTo(5);
         await Assert.That(result.Output).IsEmpty();
-        await Assert.That(handler.Error is TooManyVariadicValuesError).IsTrue();
+        await Assert.That(handler.Error is CommandError.TooManyVariadicValues).IsTrue();
 
-        var error = (TooManyVariadicValuesError)handler.Error!;
+        var error = (CommandError.TooManyVariadicValues)handler.Error!;
         await Assert.That(error.ArgumentName).IsEqualTo("values");
         await Assert.That(error.Maximum).IsEqualTo(3);
         await Assert.That(error.Actual).IsEqualTo(4);
@@ -283,9 +283,9 @@ public class ErrorHandlingTests
         var result = await TestAppHarness.RunAsync(app, ["parse", "nope"]);
 
         await Assert.That(result.ExitCode).IsEqualTo(5);
-        await Assert.That(handler.Error is InvalidParameterValueError).IsTrue();
+        await Assert.That(handler.Error is CommandError.InvalidParameterValue).IsTrue();
 
-        var error = (InvalidParameterValueError)handler.Error!;
+        var error = (CommandError.InvalidParameterValue)handler.Error!;
         await Assert.That(error.ParameterName).IsEqualTo("count");
         await Assert.That(error.Value).IsEqualTo("nope");
         await Assert.That(error.Source).IsEqualTo(ParameterSource.Argument);
@@ -302,9 +302,9 @@ public class ErrorHandlingTests
         var result = await TestAppHarness.RunAsync(app, ["parse", "--count", "nope"]);
 
         await Assert.That(result.ExitCode).IsEqualTo(5);
-        await Assert.That(handler.Error is InvalidParameterValueError).IsTrue();
+        await Assert.That(handler.Error is CommandError.InvalidParameterValue).IsTrue();
 
-        var error = (InvalidParameterValueError)handler.Error!;
+        var error = (CommandError.InvalidParameterValue)handler.Error!;
         await Assert.That(error.ParameterName).IsEqualTo("--count");
         await Assert.That(error.Value).IsEqualTo("nope");
         await Assert.That(error.Source).IsEqualTo(ParameterSource.Option);
@@ -337,7 +337,7 @@ public class ErrorHandlingTests
     {
         protected override string GetMessage(
             CommandErrorContext context,
-            UnknownOptionError error) =>
+            CommandError.UnknownOption error) =>
             $"custom option: {error.OptionName}";
     }
 

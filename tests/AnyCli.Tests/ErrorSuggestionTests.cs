@@ -194,8 +194,8 @@ public class ErrorSuggestionTests
     {
         string[] available = ["remote", "run"];
 
-        var unknown = new UnknownCommandError("remot", available);
-        var missing = new MissingSubcommandError("remote", available);
+        var unknown = new CommandError.UnknownCommand("remot", available);
+        var missing = new CommandError.MissingSubcommand("remote", available);
 
         await Assert.That(unknown.ValidCandidates.Count).IsEqualTo(2);
         await Assert.That(unknown.ValidCandidates[0]).IsEqualTo("remote");

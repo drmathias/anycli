@@ -61,20 +61,20 @@ public class LocalizedCommandErrorMessageProvider :
     private string GetBaseMessage(CommandErrorContext context) =>
         context.Error switch
         {
-            NoCommandSpecifiedError error => GetMessage(context, error),
-            UnknownCommandError error => GetMessage(context, error),
-            MissingSubcommandError error => GetMessage(context, error),
-            UnknownOptionError error => GetMessage(context, error),
-            MalformedOptionError error => GetMessage(context, error),
-            OptionRequiresSeparateValueError error => GetMessage(context, error),
-            MissingOptionValueError error => GetMessage(context, error),
-            RepeatedOptionError error => GetMessage(context, error),
-            MissingRequiredOptionError error => GetMessage(context, error),
-            MissingRequiredArgumentError error => GetMessage(context, error),
-            UnexpectedArgumentError error => GetMessage(context, error),
-            TooFewVariadicValuesError error => GetMessage(context, error),
-            TooManyVariadicValuesError error => GetMessage(context, error),
-            InvalidParameterValueError error => GetMessage(context, error),
+            CommandError.NoCommandSpecified error => GetMessage(context, error),
+            CommandError.UnknownCommand error => GetMessage(context, error),
+            CommandError.MissingSubcommand error => GetMessage(context, error),
+            CommandError.UnknownOption error => GetMessage(context, error),
+            CommandError.MalformedOption error => GetMessage(context, error),
+            CommandError.OptionRequiresSeparateValue error => GetMessage(context, error),
+            CommandError.MissingOptionValue error => GetMessage(context, error),
+            CommandError.RepeatedOption error => GetMessage(context, error),
+            CommandError.MissingRequiredOption error => GetMessage(context, error),
+            CommandError.MissingRequiredArgument error => GetMessage(context, error),
+            CommandError.UnexpectedArgument error => GetMessage(context, error),
+            CommandError.TooFewVariadicValues error => GetMessage(context, error),
+            CommandError.TooManyVariadicValues error => GetMessage(context, error),
+            CommandError.InvalidParameterValue error => GetMessage(context, error),
             _ => GetFallbackMessage(context),
         };
 
@@ -84,7 +84,7 @@ public class LocalizedCommandErrorMessageProvider :
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(CommandErrorContext context, NoCommandSpecifiedError error) =>
+    protected virtual string GetMessage(CommandErrorContext context, CommandError.NoCommandSpecified error) =>
         Format(CommandErrorResourceKeys.NoCommandSpecified);
 
     /// <summary>
@@ -93,7 +93,7 @@ public class LocalizedCommandErrorMessageProvider :
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(CommandErrorContext context, UnknownCommandError error) =>
+    protected virtual string GetMessage(CommandErrorContext context, CommandError.UnknownCommand error) =>
         Format(CommandErrorResourceKeys.UnknownCommand, error.AttemptedCommandPath);
 
     /// <summary>
@@ -102,7 +102,7 @@ public class LocalizedCommandErrorMessageProvider :
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(CommandErrorContext context, MissingSubcommandError error) =>
+    protected virtual string GetMessage(CommandErrorContext context, CommandError.MissingSubcommand error) =>
         Format(CommandErrorResourceKeys.MissingSubcommand, error.CommandPath);
 
     /// <summary>
@@ -111,7 +111,7 @@ public class LocalizedCommandErrorMessageProvider :
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(CommandErrorContext context, UnknownOptionError error) =>
+    protected virtual string GetMessage(CommandErrorContext context, CommandError.UnknownOption error) =>
         Format(CommandErrorResourceKeys.UnknownOption, error.OptionName);
 
     /// <summary>
@@ -120,7 +120,7 @@ public class LocalizedCommandErrorMessageProvider :
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(CommandErrorContext context, MalformedOptionError error) =>
+    protected virtual string GetMessage(CommandErrorContext context, CommandError.MalformedOption error) =>
         Format(CommandErrorResourceKeys.MalformedOption, error.Token);
 
     /// <summary>
@@ -129,7 +129,7 @@ public class LocalizedCommandErrorMessageProvider :
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(CommandErrorContext context, OptionRequiresSeparateValueError error) =>
+    protected virtual string GetMessage(CommandErrorContext context, CommandError.OptionRequiresSeparateValue error) =>
         Format(CommandErrorResourceKeys.OptionRequiresSeparateValue, error.OptionName);
 
     /// <summary>
@@ -138,7 +138,7 @@ public class LocalizedCommandErrorMessageProvider :
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(CommandErrorContext context, MissingOptionValueError error) =>
+    protected virtual string GetMessage(CommandErrorContext context, CommandError.MissingOptionValue error) =>
         Format(CommandErrorResourceKeys.MissingOptionValue, error.OptionName);
 
     /// <summary>
@@ -147,7 +147,7 @@ public class LocalizedCommandErrorMessageProvider :
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(CommandErrorContext context, RepeatedOptionError error) =>
+    protected virtual string GetMessage(CommandErrorContext context, CommandError.RepeatedOption error) =>
         Format(CommandErrorResourceKeys.RepeatedOption, error.OptionName);
 
     /// <summary>
@@ -156,7 +156,7 @@ public class LocalizedCommandErrorMessageProvider :
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(CommandErrorContext context, MissingRequiredOptionError error) =>
+    protected virtual string GetMessage(CommandErrorContext context, CommandError.MissingRequiredOption error) =>
         Format(CommandErrorResourceKeys.MissingRequiredOption, error.OptionName);
 
     /// <summary>
@@ -165,7 +165,7 @@ public class LocalizedCommandErrorMessageProvider :
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(CommandErrorContext context, MissingRequiredArgumentError error) =>
+    protected virtual string GetMessage(CommandErrorContext context, CommandError.MissingRequiredArgument error) =>
         Format(CommandErrorResourceKeys.MissingRequiredArgument, error.ArgumentName);
 
     /// <summary>
@@ -174,7 +174,7 @@ public class LocalizedCommandErrorMessageProvider :
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(CommandErrorContext context, UnexpectedArgumentError error) =>
+    protected virtual string GetMessage(CommandErrorContext context, CommandError.UnexpectedArgument error) =>
         Format(CommandErrorResourceKeys.UnexpectedArgument, error.Value);
 
     /// <summary>
@@ -183,7 +183,7 @@ public class LocalizedCommandErrorMessageProvider :
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(CommandErrorContext context, TooFewVariadicValuesError error) =>
+    protected virtual string GetMessage(CommandErrorContext context, CommandError.TooFewVariadicValues error) =>
         Format(CommandErrorResourceKeys.TooFewVariadicValues, error.ArgumentName, error.Minimum, error.Actual);
 
     /// <summary>
@@ -192,7 +192,7 @@ public class LocalizedCommandErrorMessageProvider :
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(CommandErrorContext context, TooManyVariadicValuesError error) =>
+    protected virtual string GetMessage(CommandErrorContext context, CommandError.TooManyVariadicValues error) =>
         Format(CommandErrorResourceKeys.TooManyVariadicValues, error.ArgumentName, error.Maximum, error.Actual);
 
     /// <summary>
@@ -201,7 +201,7 @@ public class LocalizedCommandErrorMessageProvider :
     /// <param name="context">The error context.</param>
     /// <param name="error">The command error.</param>
     /// <returns>The error message.</returns>
-    protected virtual string GetMessage(CommandErrorContext context, InvalidParameterValueError error) =>
+    protected virtual string GetMessage(CommandErrorContext context, CommandError.InvalidParameterValue error) =>
         Format(CommandErrorResourceKeys.InvalidParameterValue, error.Value, error.ParameterName, error.TargetType.Name);
 
     /// <summary>

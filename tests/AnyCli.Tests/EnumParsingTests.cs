@@ -73,9 +73,9 @@ public class EnumParsingTests
         }
 
         await Assert.That(exception).IsNotNull();
-        await Assert.That(exception!.Error is InvalidParameterValueError).IsTrue();
+        await Assert.That(exception!.Error is CommandError.InvalidParameterValue).IsTrue();
 
-        var error = (InvalidParameterValueError)exception.Error;
+        var error = (CommandError.InvalidParameterValue)exception.Error;
         await Assert.That(error.Value).IsEqualTo("1");
         await Assert.That(error.ParameterName).IsEqualTo("mode");
     }

@@ -33,7 +33,7 @@ internal sealed class SuggestingCommandErrorHandler(
         if (context.Error is not ICommandErrorCandidateSource source) return null;
         if (source.ValidCandidates.Count == 0) return null;
 
-        var matches = context.Error is UnknownCommandError
+        var matches = context.Error is CommandError.UnknownCommand
             ? MatchCommandPaths(typo.Typo, source.ValidCandidates)
             : matcher.Match(typo.Typo, source.ValidCandidates);
 

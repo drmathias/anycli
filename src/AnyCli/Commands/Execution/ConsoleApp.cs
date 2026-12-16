@@ -261,7 +261,7 @@ public sealed class ConsoleApp
         HandleErrorAsync(
             console,
             [],
-            new NoCommandSpecifiedError(),
+            new CommandError.NoCommandSpecified(),
             serviceProvider,
             cancellationToken);
 
@@ -274,7 +274,7 @@ public sealed class ConsoleApp
         HandleErrorAsync(
             console,
             attemptedPath,
-            new UnknownCommandError(string.Join(' ', attemptedPath), childPaths),
+            new CommandError.UnknownCommand(string.Join(' ', attemptedPath), childPaths),
             serviceProvider,
             cancellationToken);
 
@@ -287,7 +287,7 @@ public sealed class ConsoleApp
         HandleErrorAsync(
             console,
             path,
-            new MissingSubcommandError(string.Join(' ', path), childPaths),
+            new CommandError.MissingSubcommand(string.Join(' ', path), childPaths),
             serviceProvider,
             cancellationToken);
 
@@ -631,7 +631,7 @@ public sealed class ConsoleApp
                 (globalOptionValues is null || !globalOptionValues[index].IsSupplied))
             {
                 throw new CommandErrorException(
-                    new MissingRequiredOptionError(option.Name, IsGlobal: true));
+                    new CommandError.MissingRequiredOption(option.Name, isGlobal: true));
             }
         }
     }

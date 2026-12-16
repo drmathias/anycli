@@ -28,7 +28,7 @@ public sealed class CustomErrorMessageProvider : ICommandErrorMessageProvider
     public string GetMessage(CommandErrorContext context) =>
         context.Error switch
         {
-            UnknownOptionError error => $"Unknown option: {error.OptionName}",
+            CommandError.UnknownOption error => $"Unknown option: {error.OptionName}",
             _ => "Invalid command-line input.",
         };
 }

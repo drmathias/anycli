@@ -62,7 +62,7 @@ public class UnrecognizedCommandTests
             .WithName("anycli")
             .ConfigureCommands(_ => { })
             .ConfigureErrorHandling(errors => errors.UseExitCode(error =>
-                error is UnknownCommandError ? 42 : 2))
+                error is CommandError.UnknownCommand ? 42 : 2))
             .Build();
 
         var result = await TestAppHarness.RunAsync(app, ["nope"]);
@@ -79,7 +79,7 @@ public class UnrecognizedCommandTests
             .WithName("anycli")
             .ConfigureCommands(_ => { })
             .ConfigureErrorHandling(errors => errors.UseExitCode(error =>
-                error is UnknownCommandError
+                error is CommandError.UnknownCommand
                     ? UnrecognizedExitCode.UnknownCommand
                     : UnrecognizedExitCode.CommandLineError))
             .Build();
@@ -162,7 +162,7 @@ public class UnrecognizedCommandTests
             CommandErrorContext context,
             CancellationToken cancellationToken)
         {
-            var path = context.Error is UnknownCommandError unknown
+            var path = context.Error is CommandError.UnknownCommand unknown
                 ? unknown.AttemptedCommandPath
                 : context.CommandPath.Count == 0
                     ? string.Empty

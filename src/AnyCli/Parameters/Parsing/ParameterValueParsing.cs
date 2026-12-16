@@ -211,5 +211,5 @@ public static class ParameterValueParsing
         string parameterName,
         Type targetType,
         ParameterSource source) =>
-        new(new InvalidParameterValueError(parameterName, value, targetType, source));
+        new(new CommandError.InvalidParameterValue(parameterName, value, targetType, source));
 }
