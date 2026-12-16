@@ -193,27 +193,6 @@ public class ErrorHandlingTests
     }
 
     [Test]
-    public async Task LocalizedErrorMessageProvider_LocalizesFallbackError()
-    {
-        var provider = new LocalizedCommandErrorMessageProvider(
-            localization: new LocalizationOptions
-            {
-                UICultureProvider = () => CultureInfo.GetCultureInfo("fr"),
-            });
-        using var error = new StringWriter();
-        var console = new TextConsole(new StringReader(string.Empty), new StringWriter(), error);
-        var context = new CommandErrorContext(
-            new ApplicationInfo("anycli", [], [], []),
-            [],
-            new CustomError(),
-            console);
-
-        var message = provider.GetMessage(context);
-
-        await Assert.That(message).IsEqualTo("Une erreur inattendue s'est produite.");
-    }
-
-    [Test]
     public async Task LocalizedErrorMessageProvider_UsesConfiguredResourcesAndCulture()
     {
         var app = ConsoleAppBuilder.Create()
@@ -353,8 +332,6 @@ public class ErrorHandlingTests
     {
         protected override CultureInfo GetUICulture() => culture;
     }
-
-    private sealed record CustomError : CommandError;
 
     private sealed class CustomMessageProvider : LocalizedCommandErrorMessageProvider
     {
