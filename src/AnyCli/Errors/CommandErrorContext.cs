@@ -11,19 +11,17 @@ namespace AnyCli.Errors;
 /// <param name="CommandPath">The command path associated with the error.</param>
 /// <param name="Error">The structured command error.</param>
 /// <param name="Console">The console writer for standard output and error.</param>
+/// <param name="Suggestion">
+/// The typo suggestion for the error, when suggestions are enabled and apply.
+/// </param>
+/// <remarks>
+/// Error writers, message providers, and custom handlers can use
+/// <see cref="Suggestion"/> to format or include suggestions. The built-in localized message
+/// provider appends it automatically.
+/// </remarks>
 public sealed record CommandErrorContext(
     ApplicationInfo Application,
     IReadOnlyList<string> CommandPath,
     CommandError Error,
-    IConsoleWriter Console)
-{
-    // TODO(v3): move Suggestion into the primary constructor
-    /// <summary>
-    /// Gets the typo suggestion for the error, when suggestions are enabled and apply.
-    /// </summary>
-    /// <remarks>
-    /// Error writers, message providers, and custom handlers can use this value to format or
-    /// include suggestions. The built-in localized message provider appends it automatically.
-    /// </remarks>
-    public TypoSuggestion? Suggestion { get; init; }
-}
+    IConsoleWriter Console,
+    TypoSuggestion? Suggestion = null);

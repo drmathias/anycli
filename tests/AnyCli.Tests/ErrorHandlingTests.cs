@@ -94,7 +94,7 @@ public class ErrorHandlingTests
         var context = new CommandErrorContext(
             new ApplicationInfo("anycli", [], [], []),
             [],
-            new CommandError.UnknownOption("--nope"),
+            new CommandError.UnknownOption("--nope", []),
             console);
 
         var message = provider.GetMessage(context);

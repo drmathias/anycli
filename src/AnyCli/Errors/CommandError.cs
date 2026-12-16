@@ -48,26 +48,19 @@ public abstract class CommandError
     /// </summary>
     public sealed class NoCommandSpecified : CommandError;
 
-    // TODO(v3): remove AvailableCommands and make ValidCandidates the positional parameter
     /// <summary>
     /// A command was not recognized.
     /// </summary>
     /// <param name="attemptedCommandPath">The command path that was attempted.</param>
-    /// <param name="availableCommands">The commands available at the current level.</param>
+    /// <param name="validCandidates">The commands available at the current level.</param>
     public sealed class UnknownCommand(
         string attemptedCommandPath,
-        IReadOnlyList<string> availableCommands) : CommandError, ICommandErrorTypo, ICommandErrorCandidateSource
+        IReadOnlyList<string> validCandidates) : CommandError, ICommandErrorTypo, ICommandErrorCandidateSource
     {
         /// <summary>
         /// Gets the command path that was attempted.
         /// </summary>
         public string AttemptedCommandPath { get; } = attemptedCommandPath;
-
-        /// <summary>
-        /// Gets the commands available at the current level.
-        /// </summary>
-        [Obsolete("Use ValidCandidates instead.")]
-        public IReadOnlyList<string> AvailableCommands { get; } = availableCommands;
 
         /// <inheritdoc/>
         public string Typo
@@ -80,39 +73,35 @@ public abstract class CommandError
         }
 
         /// <inheritdoc/>
-        public IReadOnlyList<string> ValidCandidates { get; } = availableCommands;
+        public IReadOnlyList<string> ValidCandidates { get; } = validCandidates;
     }
 
-    // TODO(v3): remove AvailableCommands and make ValidCandidates the positional parameter
     /// <summary>
     /// A command was recognized but requires a subcommand.
     /// </summary>
     /// <param name="commandPath">The command path that requires a subcommand.</param>
-    /// <param name="availableCommands">The commands available at the current level.</param>
+    /// <param name="validCandidates">The commands available at the current level.</param>
     public sealed class MissingSubcommand(
         string commandPath,
-        IReadOnlyList<string> availableCommands) : CommandError, ICommandErrorCandidateSource
+        IReadOnlyList<string> validCandidates) : CommandError, ICommandErrorCandidateSource
     {
         /// <summary>
         /// Gets the command path that requires a subcommand.
         /// </summary>
         public string CommandPath { get; } = commandPath;
 
-        /// <summary>
-        /// Gets the commands available at the current level.
-        /// </summary>
-        [Obsolete("Use ValidCandidates instead.")]
-        public IReadOnlyList<string> AvailableCommands { get; } = availableCommands;
-
         /// <inheritdoc/>
-        public IReadOnlyList<string> ValidCandidates { get; } = availableCommands;
+        public IReadOnlyList<string> ValidCandidates { get; } = validCandidates;
     }
 
     /// <summary>
     /// An option name was not recognized.
     /// </summary>
     /// <param name="optionName">The unrecognized option name.</param>
-    public sealed class UnknownOption(string optionName) : CommandError,
+    /// <param name="validCandidates">The option names that would have been accepted.</param>
+    public sealed class UnknownOption(
+        string optionName,
+        IReadOnlyList<string> validCandidates) : CommandError,
         ICommandErrorTypo,
         ICommandErrorCandidateSource
     {
@@ -121,11 +110,8 @@ public abstract class CommandError
         /// </summary>
         public string OptionName { get; } = optionName;
 
-        // TODO(v3): promote ValidCandidates to the primary constructor
-        /// <summary>
-        /// Gets the option names that would have been accepted.
-        /// </summary>
-        public IReadOnlyList<string> ValidCandidates { get; init; } = [];
+        /// <inheritdoc/>
+        public IReadOnlyList<string> ValidCandidates { get; } = validCandidates;
 
         /// <inheritdoc/>
         public string Typo => OptionName;
@@ -135,7 +121,10 @@ public abstract class CommandError
     /// An option token was malformed.
     /// </summary>
     /// <param name="token">The malformed option token.</param>
-    public sealed class MalformedOption(string token) : CommandError,
+    /// <param name="validCandidates">The option names that would have been accepted.</param>
+    public sealed class MalformedOption(
+        string token,
+        IReadOnlyList<string> validCandidates) : CommandError,
         ICommandErrorTypo,
         ICommandErrorCandidateSource
     {
@@ -144,9 +133,8 @@ public abstract class CommandError
         /// </summary>
         public string Token { get; } = token;
 
-        // TODO(v3): promote ValidCandidates to the primary constructor
         /// <inheritdoc/>
-        public IReadOnlyList<string> ValidCandidates { get; init; } = [];
+        public IReadOnlyList<string> ValidCandidates { get; } = validCandidates;
 
         /// <inheritdoc/>
         public string Typo => Token;

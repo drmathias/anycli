@@ -311,13 +311,13 @@ internal static class CommandParameterParser
             if (name.Length != 2)
             {
                 throw new CommandErrorException(
-                    new CommandError.MalformedOption(name) { ValidCandidates = optionLookup.Names });
+                    new CommandError.MalformedOption(name, optionLookup.Names));
             }
 
             if (!optionLookup.TryGetValue(name, out var binding))
             {
                 throw new CommandErrorException(
-                    new CommandError.UnknownOption(name) { ValidCandidates = optionLookup.Names });
+                    new CommandError.UnknownOption(name, optionLookup.Names));
             }
 
             AddOptionValue(
@@ -333,7 +333,7 @@ internal static class CommandParameterParser
             if (!optionLookup.TryGetValue(token, out var binding))
             {
                 throw new CommandErrorException(
-                    new CommandError.UnknownOption(token) { ValidCandidates = optionLookup.Names });
+                    new CommandError.UnknownOption(token, optionLookup.Names));
             }
 
             if (binding.Definition.ValueKind is not OptionValueKind.Flag)
@@ -356,7 +356,7 @@ internal static class CommandParameterParser
             if (!optionLookup.TryGetValue(name, out var binding))
             {
                 throw new CommandErrorException(
-                    new CommandError.UnknownOption(name) { ValidCandidates = optionLookup.Names });
+                    new CommandError.UnknownOption(name, optionLookup.Names));
             }
 
             if (binding.Definition.ValueKind is not OptionValueKind.Flag)
@@ -383,7 +383,7 @@ internal static class CommandParameterParser
         if (!optionLookup.TryGetValue(name, out var binding))
         {
             throw new CommandErrorException(
-                new CommandError.UnknownOption(name) { ValidCandidates = optionLookup.Names });
+                new CommandError.UnknownOption(name, optionLookup.Names));
         }
 
         if (binding.Definition.ValueKind is not OptionValueKind.Flag)
