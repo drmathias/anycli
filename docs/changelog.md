@@ -14,6 +14,11 @@ SPDX-License-Identifier: MIT
 
 All notable changes to AnyCLI are documented here. Only stable releases are listed.
 
+## v2.1.3
+**16 December 2026**
+
+- Marked `CommandError` obsolete - custom implementations are discouraged
+
 ## v2.1.2
 **15 December 2026**
 
