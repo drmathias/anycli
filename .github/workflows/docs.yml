@@ -189,6 +189,11 @@ jobs:
             exit 0
           fi
 
+          if [[ ! "$INDEXNOW_KEY" =~ ^[A-Za-z0-9-]{8,128}$ ]]; then
+            echo "::warning::INDEXNOW_KEY must be 8-128 ASCII letters, digits, or hyphens; skipping IndexNow verification file."
+            exit 0
+          fi
+
           printf '%s' "$INDEXNOW_KEY" > "docs/_site/${INDEXNOW_KEY}.txt"
 
       - name: Configure GitHub Pages
@@ -227,15 +232,39 @@ jobs:
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
         run: |
-          if [[ -n "$INDEXNOW_KEY" ]]; then
-            echo "configured=true" >> "$GITHUB_OUTPUT"
-          else
+          if [[ -z "$INDEXNOW_KEY" ]]; then
             echo "::warning::INDEXNOW_KEY secret is not configured; skipping IndexNow submission."
             echo "configured=false" >> "$GITHUB_OUTPUT"
+          elif [[ ! "$INDEXNOW_KEY" =~ ^[A-Za-z0-9-]{8,128}$ ]]; then
+            echo "::warning::INDEXNOW_KEY must be 8-128 ASCII letters, digits, or hyphens; skipping IndexNow submission."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Submit updated documentation URLs to IndexNow
+      - name: Verify IndexNow key file is live
+        id: verify-indexnow-key
         if: steps.indexnow-key.outputs.configured == 'true'
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          url="https://drmathias.github.io/anycli/${INDEXNOW_KEY}.txt"
+          for attempt in $(seq 1 12); do
+            body="$(curl -fsSL --max-time 15 "$url" 2>/dev/null || true)"
+            if [[ "$body" == "$INDEXNOW_KEY" ]]; then
+              echo "verified=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 10
+          done
+
+          echo "::warning::IndexNow key file was not reachable or did not match INDEXNOW_KEY at the configured keyLocation; skipping submission."
+          echo "verified=false" >> "$GITHUB_OUTPUT"
+
+      - name: Submit updated documentation URLs to IndexNow
+        if: |
+          steps.indexnow-key.outputs.configured == 'true' &&
+          steps.verify-indexnow-key.outputs.verified == 'true'
         uses: bojieyang/indexnow-action@v3
         with:
           sitemap-location: https://drmathias.github.io/anycli/sitemap.xml
