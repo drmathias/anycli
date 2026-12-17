@@ -118,6 +118,8 @@ jobs:
     uses: ./.github/workflows/docs.yml
     with:
       ref: ${{ needs.metadata.outputs.tag }}
+    secrets:
+      INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
     permissions:
       contents: read
       pages: write
