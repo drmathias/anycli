@@ -177,6 +177,14 @@ public sealed partial class CommandParametersGenerator
                     .AppendLine(");");
             }
 
+            if (argument.HintValues.Count > 0)
+            {
+                source.Append(indent)
+                    .Append("        parameters.Arguments.SetHintValues(")
+                    .Append(GetStringArrayExpression(argument.HintValues))
+                    .AppendLine(");");
+            }
+
             if (argument.DefaultValueProviderTypeName is not null)
             {
                 source.Append(indent)
@@ -538,6 +546,16 @@ public sealed partial class CommandParametersGenerator
                     .Append(local)
                     .Append(".SetDefaultValueDisplay(")
                     .Append(GetHelpTextExpression(option.DefaultValueDisplay))
+                    .AppendLine(");");
+            }
+
+            if (option.HintValues.Count > 0)
+            {
+                source.Append(indent)
+                    .Append("        ")
+                    .Append(local)
+                    .Append(".SetHintValues(")
+                    .Append(GetStringArrayExpression(option.HintValues))
                     .AppendLine(");");
             }
 

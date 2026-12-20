@@ -82,6 +82,9 @@
   <data name="DefaultValue" xml:space="preserve">
     <value>default</value>
   </data>
+  <data name="HintValues" xml:space="preserve">
+    <value>hint values</value>
+  </data>
   <data name="HelpOptionDescription" xml:space="preserve">
     <value>Prints help information</value>
   </data>

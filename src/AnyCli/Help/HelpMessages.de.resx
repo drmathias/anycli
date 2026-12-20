@@ -82,6 +82,9 @@
   <data name="DefaultValue" xml:space="preserve">
     <value>Standard</value>
   </data>
+  <data name="HintValues" xml:space="preserve">
+    <value>Hinweiswerte</value>
+  </data>
   <data name="HelpOptionDescription" xml:space="preserve">
     <value>Zeigt Hilfeinformationen an</value>
   </data>

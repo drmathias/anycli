@@ -59,7 +59,7 @@ Use `ConfigureHelp` with `UseTextProvider`, `UseLocalizedTextResources`, or `Use
 
 Help renderers use a different rule: `UseRenderer<TRenderer>()` resolves through DI, while `UseRenderer(Func<HelpRendererContext, IHelpRenderer>)` receives the configured text provider, value formatter, localization, and service provider.
 
-Parameter descriptions use `[HelpDescription]`. Default value display text uses `[HelpDefaultValue]`.
+Parameter descriptions use `[HelpDescription]`. Default value display text uses `[HelpDefaultValue]`. Enum-backed options and arguments expose their accepted lower kebab-case values through `OptionInfo.HintValues` and `ArgumentInfo.HintValues`, and the built-in renderers append them as `[hint values: ...]`. The label is supplied by `IHelpTextProvider.GetHintValuesLabel` and `HelpTextResourceKeys.HintValues`.
 
 `[HelpDefaultValue]` affects help output only. It does not change binding and does not invoke a default value provider. Built-in resource keys are exposed by `HelpTextResourceKeys`.
 

@@ -67,6 +67,12 @@ public interface IHelpTextProvider
     string GetDefaultValueLabel();
 
     /// <summary>
+    /// Gets the localized label used before a parameter's hint values.
+    /// </summary>
+    /// <returns>The localized hint values label.</returns>
+    string GetHintValuesLabel();
+
+    /// <summary>
     /// Gets the localized display text for a parameter's default value.
     /// </summary>
     /// <param name="text">The configured default value display text.</param>

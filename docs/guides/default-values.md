@@ -158,7 +158,13 @@ Enum defaults use lower kebab-case by default:
 public OutputMode Mode { get; init; } = OutputMode.Json;
 ```
 
-Formatting is configurable through `IHelpValueFormatter`:
+Enum options and arguments also list their accepted values in help output, using the same lower kebab-case names accepted by the parser:
+
+```text
+--mode  Output mode [default: json] [hint values: text, json]
+```
+
+Formatting of default values is configurable through `IHelpValueFormatter`:
 
 ```csharp
 .ConfigureHelp(help => help

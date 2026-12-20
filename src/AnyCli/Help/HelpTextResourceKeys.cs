@@ -58,4 +58,9 @@ public static class HelpTextResourceKeys
     /// The label used before a parameter's default value.
     /// </summary>
     public const string DefaultValue = nameof(DefaultValue);
+
+    /// <summary>
+    /// The label used before a parameter's hint values.
+    /// </summary>
+    public const string HintValues = nameof(HintValues);
 }

@@ -34,6 +34,8 @@ internal sealed class ArgumentDefinition(
 
     public HelpText DefaultValueDisplay => _default.DisplayText;
 
+    public IReadOnlyList<string> HintValues { get; private set; } = [];
+
     internal DefaultValueInfo? GetDefaultValueInfo() => _default.ToInfo(HasInitializer);
 
     public void SetDefaultValue(object? value)
@@ -50,6 +52,12 @@ internal sealed class ArgumentDefinition(
     public void SetDefaultValueDisplay(HelpText display)
     {
         _default = _default.WithDisplay(display);
+    }
+
+    public void SetHintValues(IReadOnlyList<string> hintValues)
+    {
+        ArgumentNullException.ThrowIfNull(hintValues);
+        HintValues = hintValues;
     }
 
     public void SetHasInitializer()

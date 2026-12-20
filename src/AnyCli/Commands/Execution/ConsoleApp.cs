@@ -505,6 +505,7 @@ public sealed class ConsoleApp
                         argument.Arity)
                     {
                         DefaultValue = argument.GetDefaultValueInfo(),
+                        HintValues = argument.HintValues,
                     })],
             Options = command is null
                 ? []
@@ -517,6 +518,7 @@ public sealed class ConsoleApp
                         option.DeclaredType)
                     {
                         DefaultValue = option.GetDefaultValueInfo(),
+                        HintValues = option.HintValues,
                     })],
             Children = [.. node.Children.Select(child => CreateCommandInfo(child, path))],
         };
@@ -650,6 +652,7 @@ public sealed class ConsoleApp
                 option.DeclaredType)
             {
                 DefaultValue = option.GetDefaultValueInfo(),
+                HintValues = option.HintValues,
             });
         }
 

@@ -190,6 +190,33 @@ public class HelpLocalizationTests
     }
 
     [Test]
+    public async Task HelpResources_ContainHintValuesTranslations()
+    {
+        var resources = new ResourceManager(
+            "AnyCli.Help.HelpMessages",
+            typeof(LocalizedHelpTextProvider).Assembly);
+
+        var expected = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["en"] = "hint values",
+            ["fr"] = "valeurs indicatives",
+            ["de"] = "Hinweiswerte",
+            ["es"] = "valores indicativos",
+            ["pt-BR"] = "valores indicativos",
+            ["it"] = "valori indicativi",
+            ["nl"] = "indicatiewaarden",
+        };
+
+        foreach (var (cultureName, expectedLabel) in expected)
+        {
+            var culture = System.Globalization.CultureInfo.GetCultureInfo(cultureName);
+            var hintValues = resources.GetString("HintValues", culture);
+
+            await Assert.That(hintValues).IsEqualTo(expectedLabel);
+        }
+    }
+
+    [Test]
     public async Task HelpResources_ContainUsagePlaceholderTranslations()
     {
         var resources = new ResourceManager(

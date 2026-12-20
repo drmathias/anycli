@@ -92,6 +92,20 @@ public sealed class OptionBuilder<T>
     }
 
     /// <summary>
+    /// Sets the values shown as hints in help output.
+    /// </summary>
+    /// <param name="hintValues">The hint values.</param>
+    /// <returns>The current option builder.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="hintValues"/> is <see langword="null"/>.
+    /// </exception>
+    public OptionBuilder<T> SetHintValues(params IReadOnlyCollection<string> hintValues)
+    {
+        SetHintValuesCore(_option, hintValues);
+        return this;
+    }
+
+    /// <summary>
     /// Marks the option as having a property initializer.
     /// </summary>
     /// <returns>The current option builder.</returns>
@@ -114,6 +128,14 @@ public sealed class OptionBuilder<T>
         HelpText description)
     {
         option.Description = description;
+    }
+
+    internal static void SetHintValuesCore(
+        OptionDefinition option,
+        IReadOnlyCollection<string> hintValues)
+    {
+        ArgumentNullException.ThrowIfNull(hintValues);
+        option.SetHintValues([.. hintValues]);
     }
 }
 
@@ -149,6 +171,20 @@ public sealed class RequiredOptionBuilder<T>
     public RequiredOptionBuilder<T> SetDescription(HelpText description)
     {
         OptionBuilder<T>.SetDescriptionCore(_option, description);
+        return this;
+    }
+
+    /// <summary>
+    /// Sets the values shown as hints in help output.
+    /// </summary>
+    /// <param name="hintValues">The hint values.</param>
+    /// <returns>The current option builder.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="hintValues"/> is <see langword="null"/>.
+    /// </exception>
+    public RequiredOptionBuilder<T> SetHintValues(params IReadOnlyCollection<string> hintValues)
+    {
+        OptionBuilder<T>.SetHintValuesCore(_option, hintValues);
         return this;
     }
 }
@@ -196,6 +232,20 @@ public sealed class DefaultValueOptionBuilder<T>
     public DefaultValueOptionBuilder<T> SetDefaultValueDisplay(HelpText display)
     {
         _option.SetDefaultValueDisplay(display);
+        return this;
+    }
+
+    /// <summary>
+    /// Sets the values shown as hints in help output.
+    /// </summary>
+    /// <param name="hintValues">The hint values.</param>
+    /// <returns>The current option builder.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="hintValues"/> is <see langword="null"/>.
+    /// </exception>
+    public DefaultValueOptionBuilder<T> SetHintValues(params IReadOnlyCollection<string> hintValues)
+    {
+        OptionBuilder<T>.SetHintValuesCore(_option, hintValues);
         return this;
     }
 

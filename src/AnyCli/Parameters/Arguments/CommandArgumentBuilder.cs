@@ -328,6 +328,30 @@ public sealed class CommandArgumentBuilder
     }
 
     /// <summary>
+    /// Sets the values shown as hints in help output for the most recently added argument.
+    /// </summary>
+    /// <param name="hintValues">The hint values.</param>
+    /// <returns>The current builder.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="hintValues"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// No argument has been added.
+    /// </exception>
+    public CommandArgumentBuilder SetHintValues(params IReadOnlyCollection<string> hintValues)
+    {
+        ArgumentNullException.ThrowIfNull(hintValues);
+
+        if (_arguments.Count == 0)
+        {
+            throw new InvalidOperationException("No argument has been added.");
+        }
+
+        _arguments[^1].SetHintValues([.. hintValues]);
+        return this;
+    }
+
+    /// <summary>
     /// Marks the most recently added argument as having a property initializer.
     /// </summary>
     /// <returns>The current builder.</returns>

@@ -73,6 +73,9 @@ public class LocalizedHelpTextProvider : IHelpTextProvider
     public string GetDefaultValueLabel() => Format(HelpTextResourceKeys.DefaultValue);
 
     /// <inheritdoc/>
+    public string GetHintValuesLabel() => Format(HelpTextResourceKeys.HintValues);
+
+    /// <inheritdoc/>
     public string GetDefaultValueText(HelpText text) => GetHelpText(text);
 
     private string GetHelpText(HelpText text)

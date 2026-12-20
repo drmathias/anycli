@@ -227,11 +227,28 @@ public sealed class SpectreHelpRenderer : IHelpRenderer
                 option,
                 argument));
 
-        var text = GetDefaultValueText(option, argument);
-        if (text is null) return resolved;
+        var parts = new List<string>(3);
+        if (resolved.Length > 0) parts.Add(resolved);
 
-        var defaultValue = $"[{_textProvider.GetDefaultValueLabel()}: {text}]";
-        return resolved.Length == 0 ? defaultValue : $"{resolved} {defaultValue}";
+        var defaultText = GetDefaultValueText(option, argument);
+        if (defaultText is not null)
+        {
+            parts.Add($"[{_textProvider.GetDefaultValueLabel()}: {defaultText}]");
+        }
+
+        var hintValues = GetHintValuesText(option, argument);
+        if (hintValues is not null)
+        {
+            parts.Add($"[{_textProvider.GetHintValuesLabel()}: {hintValues}]");
+        }
+
+        return string.Join(' ', parts);
+    }
+
+    private static string? GetHintValuesText(OptionInfo? option, ArgumentInfo? argument)
+    {
+        var values = option?.HintValues ?? argument?.HintValues;
+        return values is { Count: > 0 } ? string.Join(", ", values) : null;
     }
 
     private string? GetDefaultValueText(OptionInfo? option, ArgumentInfo? argument)

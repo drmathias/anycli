@@ -30,4 +30,9 @@ public sealed record ArgumentInfo(
     /// Gets the configured default value source, when one is defined.
     /// </summary>
     public DefaultValueInfo? DefaultValue { get; init; }
+
+    /// <summary>
+    /// Gets the values shown as hints in help output, such as enum members.
+    /// </summary>
+    public IReadOnlyList<string> HintValues { get; init; } = [];
 }

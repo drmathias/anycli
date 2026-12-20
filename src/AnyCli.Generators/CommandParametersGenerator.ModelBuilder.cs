@@ -344,6 +344,7 @@ public sealed partial class CommandParametersGenerator
                     defaultProviderKind,
                     hasInitializer,
                     defaultDisplay,
+                    GetHintValues(valueType),
                     parsePlan));
             }
         }
@@ -657,6 +658,7 @@ public sealed partial class CommandParametersGenerator
             defaultProviderKind,
             hasInitializer,
             defaultDisplay,
+            GetHintValues(valueType),
             parsePlan);
     }
 }
