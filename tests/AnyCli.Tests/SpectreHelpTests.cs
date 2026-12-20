@@ -9,7 +9,7 @@ using AnyCli.Tests.Fixtures;
 
 namespace AnyCli.Tests;
 
-public class SpectreHelpTests
+public partial class SpectreHelpTests
 {
     [Test]
     public async Task RootHelp_MatchesDefaultProvider()
@@ -63,12 +63,14 @@ public class SpectreHelpTests
             CreateDefaultValueApp(useSpectre: true),
             ["defaults", "--help"]);
 
+        var spectreOutput = Normalize(spectre.Output);
+
         await Assert.That(spectre.ExitCode).IsEqualTo(0);
         await Assert.That(spectre.Error).IsEmpty();
-        await Assert.That(spectre.Output).Contains("[default: tasks.json]");
-        await Assert.That(spectre.Output).Contains("[default: 7]");
-        await Assert.That(spectre.Output).Contains("[default: text]");
-        await Assert.That(Normalize(spectre.Output)).IsEqualTo(Normalize(plain.Output));
+        await Assert.That(spectreOutput).Contains("[default: tasks.json]");
+        await Assert.That(spectreOutput).Contains("[default: 7]");
+        await Assert.That(spectreOutput).Contains("[default: text]");
+        await Assert.That(spectreOutput).IsEqualTo(Normalize(plain.Output));
     }
 
     [Test]
@@ -124,7 +126,7 @@ public class SpectreHelpTests
     private static string Normalize(string value) =>
         string.Join(
             '\n',
-            Regex.Replace(value, @"\x1B\[[0-9;]*m", string.Empty)
+            AnsiRegex().Replace(value, string.Empty)
                 .ReplaceLineEndings("\n")
                 .Split('\n')
                 .Select(line => line.TrimEnd()))
@@ -139,6 +141,9 @@ public class SpectreHelpTests
     {
         public int Execute(CommandContext context, SpectreHelpParameters parameters) => 0;
     }
+
+    [GeneratedRegex(@"\x1B\[[0-9;]*m")]
+    private static partial Regex AnsiRegex();
 }
 
 public sealed partial class SpectreHelpParameters

@@ -37,7 +37,7 @@ ANSI consoles are created from the existing output writers and cached per writer
 
 ## Help behavior
 
-`SpectreHelpOptions` controls Spectre-specific styles. Default styles are fairly minimalistic and can be overridden as you choose.
+`SpectreHelpOptions` controls Spectre-specific styles. Default styles are fairly minimalistic and can be overridden as you choose. `DefaultLabelStyle` and `HintLabelStyle` style the `default` and `hint values` labels along with their brackets, colons, and spacing, while `DefaultValueStyle` and `HintValuesStyle` style only their values in the `[default: ...]` and `[hint values: ...]` tags appended to option and argument descriptions. `DefaultValueSeparatorStyle` and `HintValuesSeparatorStyle` style the comma separators between multiple values and default to their corresponding label styles.
 
 Help rendering uses only the output stream. The underlying help context also exposes an error console because it shares the console-writer abstraction, but that stream is not part of the help pipeline.
 

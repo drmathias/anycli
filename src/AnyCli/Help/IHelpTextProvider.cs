@@ -70,7 +70,7 @@ public interface IHelpTextProvider
     /// Gets the localized label used before a parameter's hint values.
     /// </summary>
     /// <returns>The localized hint values label.</returns>
-    string GetHintValuesLabel();
+    string GetHintValuesLabel() => "hint values";
 
     /// <summary>
     /// Gets the localized display text for a parameter's default value.

@@ -84,7 +84,7 @@ public sealed class SpectreHelpRenderer : IHelpRenderer
         var output = context.GetAnsiConsole(WritingTo.Output);
         var description = ResolveDescription(command, command.Description);
 
-        if (!string.IsNullOrEmpty(description))
+        if (description.Count > 0)
         {
             WriteDescription(
                 output,
@@ -214,7 +214,7 @@ public sealed class SpectreHelpRenderer : IHelpRenderer
             ResolveDescription(command, command.Description),
             _options.CommandStyle);
 
-    private string ResolveDescription(
+    private IReadOnlyList<DescriptionSegment> ResolveDescription(
         CommandInfo? command,
         HelpText description,
         OptionInfo? option = null,
@@ -227,22 +227,77 @@ public sealed class SpectreHelpRenderer : IHelpRenderer
                 option,
                 argument));
 
-        var parts = new List<string>(3);
-        if (resolved.Length > 0) parts.Add(resolved);
+        var parts = new List<DescriptionSegment>(5);
+        if (resolved.Length > 0) parts.Add(new(resolved, _options.DescriptionStyle));
 
         var defaultText = GetDefaultValueText(option, argument);
         if (defaultText is not null)
         {
-            parts.Add($"[{_textProvider.GetDefaultValueLabel()}: {defaultText}]");
+            AppendDescriptionTag(
+                parts,
+                _textProvider.GetDefaultValueLabel(),
+                defaultText,
+                _options.DefaultLabelStyle,
+                _options.DefaultValueStyle,
+                _options.DefaultValueSeparatorStyle ?? _options.DefaultLabelStyle);
         }
 
         var hintValues = GetHintValuesText(option, argument);
         if (hintValues is not null)
         {
-            parts.Add($"[{_textProvider.GetHintValuesLabel()}: {hintValues}]");
+            AppendDescriptionTag(
+                parts,
+                _textProvider.GetHintValuesLabel(),
+                hintValues,
+                _options.HintLabelStyle,
+                _options.HintValuesStyle,
+                _options.HintValuesSeparatorStyle ?? _options.HintLabelStyle);
         }
 
-        return string.Join(' ', parts);
+        return parts;
+    }
+
+    private void AppendDescriptionTag(
+        List<DescriptionSegment> parts,
+        string label,
+        string value,
+        Style labelStyle,
+        Style valueStyle,
+        Style separatorStyle)
+    {
+        if (parts.Count > 0)
+        {
+            parts.Add(new(" ", labelStyle));
+        }
+
+        parts.Add(new($"[{label}: ", labelStyle));
+
+        var index = 0;
+        while (index < value.Length)
+        {
+            var commaIndex = value.IndexOf(',', index);
+            if (commaIndex < 0)
+            {
+                parts.Add(new(value[index..], valueStyle));
+                break;
+            }
+
+            if (commaIndex > index)
+            {
+                parts.Add(new(value[index..commaIndex], valueStyle));
+            }
+
+            var separatorEnd = commaIndex + 1;
+            while (separatorEnd < value.Length && char.IsWhiteSpace(value[separatorEnd]))
+            {
+                separatorEnd++;
+            }
+
+            parts.Add(new(value[commaIndex..separatorEnd], separatorStyle));
+            index = separatorEnd;
+        }
+
+        parts.Add(new("]", labelStyle));
     }
 
     private static string? GetHintValuesText(OptionInfo? option, ArgumentInfo? argument)
@@ -272,10 +327,16 @@ public sealed class SpectreHelpRenderer : IHelpRenderer
     private void WriteDescription(
         IAnsiConsole output,
         string heading,
-        string description)
+        IReadOnlyList<DescriptionSegment> description)
     {
         WriteLine(output, $"{heading}:", _options.HeadingStyle);
-        WriteLine(output, $"    {description}", _options.DescriptionStyle);
+        output.Write(new Text("    ", _options.DescriptionStyle));
+        foreach (var part in description)
+        {
+            output.Write(new Text(part.Text, part.Style));
+        }
+
+        output.WriteLine();
     }
 
     private void WriteUsage(
@@ -302,7 +363,7 @@ public sealed class SpectreHelpRenderer : IHelpRenderer
         WriteLine(output, $"{heading}:", _options.HeadingStyle);
 
         var width = entries.Max(entry => entry.Syntax.Length);
-        var hasDescription = entries.Any(entry => entry.Description.Length > 0);
+        var hasDescription = entries.Any(entry => entry.Description.Count > 0);
 
         foreach (var entry in entries)
         {
@@ -312,7 +373,10 @@ public sealed class SpectreHelpRenderer : IHelpRenderer
             if (hasDescription)
             {
                 output.Write(new Text(new string(' ', width - entry.Syntax.Length + 2)));
-                output.Write(new Text(entry.Description, _options.DescriptionStyle));
+                foreach (var part in entry.Description)
+                {
+                    output.Write(new Text(part.Text, part.Style));
+                }
             }
 
             output.WriteLine();
@@ -330,8 +394,10 @@ public sealed class SpectreHelpRenderer : IHelpRenderer
 
     private readonly record struct HelpEntry(
         string Syntax,
-        string Description,
+        IReadOnlyList<DescriptionSegment> Description,
         Style Style);
+
+    private readonly record struct DescriptionSegment(string Text, Style Style);
 
     private readonly record struct UsageSegment(string Text, Style Style);
 }
