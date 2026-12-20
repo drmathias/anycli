@@ -9,7 +9,7 @@ using System.Text.Json;
 namespace AnyCli.Help;
 
 /// <summary>
-/// Formats help default values using lower kebab-case for enum members.
+/// Formats help default values using lowercase booleans and lower kebab-case for enum members.
 /// </summary>
 public sealed class DefaultHelpValueFormatter : IHelpValueFormatter
 {
@@ -18,6 +18,7 @@ public sealed class DefaultHelpValueFormatter : IHelpValueFormatter
     {
         if (value is null) return null;
         if (value is string text) return string.IsNullOrEmpty(text) ? null : text;
+        if (value is bool boolean) return boolean ? "true" : "false";
         if (value is Enum enumValue) return FormatEnum(enumValue);
         if (value is IEnumerable values) return FormatItems(values, culture);
         return Convert.ToString(value, culture);

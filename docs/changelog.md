@@ -14,6 +14,11 @@ SPDX-License-Identifier: MIT
 
 All notable changes to AnyCLI are documented here. Only stable releases are listed.
 
+## v2.1.4
+**20 December 2026**
+
+- Default help formatter now displays `true`/`false` in lowercase, aligning with how enum values are lowercased for display
+
 ## v2.1.3
 **16 December 2026**
 
