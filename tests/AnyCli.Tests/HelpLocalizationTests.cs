@@ -217,6 +217,33 @@ public class HelpLocalizationTests
     }
 
     [Test]
+    public async Task HelpResources_ContainAllowedValuesTranslations()
+    {
+        var resources = new ResourceManager(
+            "AnyCli.Help.HelpMessages",
+            typeof(LocalizedHelpTextProvider).Assembly);
+
+        var expected = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["en"] = "allowed values",
+            ["fr"] = "valeurs autorisées",
+            ["de"] = "zulässige Werte",
+            ["es"] = "valores permitidos",
+            ["pt-BR"] = "valores permitidos",
+            ["it"] = "valori consentiti",
+            ["nl"] = "toegestane waarden",
+        };
+
+        foreach (var (cultureName, expectedLabel) in expected)
+        {
+            var culture = System.Globalization.CultureInfo.GetCultureInfo(cultureName);
+            var allowedValues = resources.GetString("AllowedValues", culture);
+
+            await Assert.That(allowedValues).IsEqualTo(expectedLabel);
+        }
+    }
+
+    [Test]
     public async Task HelpResources_ContainUsagePlaceholderTranslations()
     {
         var resources = new ResourceManager(

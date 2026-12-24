@@ -21,6 +21,7 @@ public sealed partial class CommandParametersGenerator : IIncrementalGenerator
     private const string GlobalOptionsAttributeName = "AnyCli.Parameters.Options.GlobalOptionsAttribute";
     private const string HelpDescriptionAttributeName = "AnyCli.Help.HelpDescriptionAttribute";
     private const string HelpDefaultValueAttributeName = "AnyCli.Help.HelpDefaultValueAttribute";
+    private const string HintValuesAttributeName = "AnyCli.Help.HintValuesAttribute";
     private const string ParametersInterfaceName = "ICommandParameters`1";
     private const string GlobalOptionsInterfaceName = "IGlobalOptions`1";
     private const string DefaultValueProviderInterfaceName = "IDefaultValueProvider`1";

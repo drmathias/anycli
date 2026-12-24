@@ -182,6 +182,8 @@ public sealed partial class CommandParametersGenerator
                 source.Append(indent)
                     .Append("        parameters.Arguments.SetHintValues(")
                     .Append(GetStringArrayExpression(argument.HintValues))
+                    .Append(", ")
+                    .Append(argument.HintValuesAreExhaustive ? "true" : "false")
                     .AppendLine(");");
             }
 
@@ -556,6 +558,8 @@ public sealed partial class CommandParametersGenerator
                     .Append(local)
                     .Append(".SetHintValues(")
                     .Append(GetStringArrayExpression(option.HintValues))
+                    .Append(", ")
+                    .Append(option.HintValuesAreExhaustive ? "true" : "false")
                     .AppendLine(");");
             }
 

@@ -59,7 +59,7 @@ Use `ConfigureHelp` with `UseTextProvider`, `UseLocalizedTextResources`, or `Use
 
 Help renderers use a different rule: `UseRenderer<TRenderer>()` resolves through DI, while `UseRenderer(Func<HelpRendererContext, IHelpRenderer>)` receives the configured text provider, value formatter, localization, and service provider.
 
-Parameter descriptions use `[HelpDescription]`. Default value display text uses `[HelpDefaultValue]`. Enum-backed options and arguments expose their accepted lower kebab-case values through `OptionInfo.HintValues` and `ArgumentInfo.HintValues`, and the built-in renderers append them as `[hint values: ...]`. The label is supplied by `IHelpTextProvider.GetHintValuesLabel` and `HelpTextResourceKeys.HintValues`.
+Parameter descriptions use `[HelpDescription]`. Default value display text uses `[HelpDefaultValue]`. `[HintValues]` sets the values shown for a non-enum parameter in help output and accepts `IsExhaustive = true` when the values are the complete set of accepted values. Enum-backed options and arguments expose their accepted lower kebab-case values through `OptionInfo.HintValues` and `ArgumentInfo.HintValues` as `HintValuesInfo` values. `HintValuesInfo.Values` contains the accepted values and `HintValuesInfo.IsExhaustive` is `true` for enums. The built-in renderers append exhaustive values as `[allowed values: ...]` and non-exhaustive values as `[hint values: ...]`. The labels are supplied by `IHelpTextProvider.GetAllowedValuesLabel`, `IHelpTextProvider.GetHintValuesLabel`, `HelpTextResourceKeys.AllowedValues`, and `HelpTextResourceKeys.HintValues`. Attribute-defined `[HintValues]` default to non-exhaustive; set `IsExhaustive = true` when the values are the complete set of accepted values.
 
 `[HelpDefaultValue]` affects help output only. It does not change binding and does not invoke a default value provider. Built-in resource keys are exposed by `HelpTextResourceKeys`.
 
@@ -71,7 +71,8 @@ Parameter descriptions use `[HelpDescription]`. Default value display text uses 
 - [`IHelpTextProvider`](xref:AnyCli.Help.IHelpTextProvider), [`LocalizedHelpTextProvider`](xref:AnyCli.Help.LocalizedHelpTextProvider)
 - [`IHelpValueFormatter`](xref:AnyCli.Help.IHelpValueFormatter), [`DefaultHelpValueFormatter`](xref:AnyCli.Help.DefaultHelpValueFormatter)
 - [`HelpRendererContext`](xref:AnyCli.Help.HelpRendererContext), [`HelpText`](xref:AnyCli.Help.HelpText), [`HelpTextResourceKeys`](xref:AnyCli.Help.HelpTextResourceKeys)
-- [`HelpDescriptionAttribute`](xref:AnyCli.Help.HelpDescriptionAttribute), [`HelpDefaultValueAttribute`](xref:AnyCli.Help.HelpDefaultValueAttribute)
+- [`HintValuesInfo`](xref:AnyCli.Parameters.HintValuesInfo)
+- [`HelpDescriptionAttribute`](xref:AnyCli.Help.HelpDescriptionAttribute), [`HelpDefaultValueAttribute`](xref:AnyCli.Help.HelpDefaultValueAttribute), [`HintValuesAttribute`](xref:AnyCli.Help.HintValuesAttribute)
 - [`HelpConfigurationBuilder`](xref:AnyCli.Commands.Registration.HelpConfigurationBuilder)
 - [`IConsoleWriter`](xref:AnyCli.Console.IConsoleWriter), [`IOutputWriter`](xref:AnyCli.Console.IOutputWriter)
 

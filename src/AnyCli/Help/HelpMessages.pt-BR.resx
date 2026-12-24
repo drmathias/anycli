@@ -85,6 +85,9 @@
   <data name="HintValues" xml:space="preserve">
     <value>valores indicativos</value>
   </data>
+  <data name="AllowedValues" xml:space="preserve">
+    <value>valores permitidos</value>
+  </data>
   <data name="HelpOptionDescription" xml:space="preserve">
     <value>Exibe as informações de ajuda</value>
   </data>

@@ -63,4 +63,9 @@ public static class HelpTextResourceKeys
     /// The label used before a parameter's hint values.
     /// </summary>
     public const string HintValues = nameof(HintValues);
+
+    /// <summary>
+    /// The label used before a parameter's exhaustive allowed values.
+    /// </summary>
+    public const string AllowedValues = nameof(AllowedValues);
 }

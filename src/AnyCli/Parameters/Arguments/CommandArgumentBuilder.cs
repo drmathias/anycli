@@ -328,9 +328,14 @@ public sealed class CommandArgumentBuilder
     }
 
     /// <summary>
-    /// Sets the values shown as hints in help output for the most recently added argument.
+    /// Sets the values shown in help output and whether they are exhaustive for the most
+    /// recently added argument.
     /// </summary>
-    /// <param name="hintValues">The hint values.</param>
+    /// <param name="hintValues">The values.</param>
+    /// <param name="isExhaustive">
+    /// <see langword="true"/> when the values contain every accepted value; otherwise,
+    /// <see langword="false"/>.
+    /// </param>
     /// <returns>The current builder.</returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="hintValues"/> is <see langword="null"/>.
@@ -338,7 +343,9 @@ public sealed class CommandArgumentBuilder
     /// <exception cref="InvalidOperationException">
     /// No argument has been added.
     /// </exception>
-    public CommandArgumentBuilder SetHintValues(params IReadOnlyCollection<string> hintValues)
+    public CommandArgumentBuilder SetHintValues(
+        IReadOnlyCollection<string> hintValues,
+        bool isExhaustive = false)
     {
         ArgumentNullException.ThrowIfNull(hintValues);
 
@@ -347,7 +354,7 @@ public sealed class CommandArgumentBuilder
             throw new InvalidOperationException("No argument has been added.");
         }
 
-        _arguments[^1].SetHintValues([.. hintValues]);
+        _arguments[^1].SetHintValues([.. hintValues], isExhaustive);
         return this;
     }
 

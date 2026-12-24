@@ -242,13 +242,16 @@ public sealed class SpectreHelpRenderer : IHelpRenderer
                 _options.DefaultValueSeparatorStyle ?? _options.DefaultLabelStyle);
         }
 
-        var hintValues = GetHintValuesText(option, argument);
-        if (hintValues is not null)
+        var hintValues = option?.HintValues ?? argument?.HintValues ?? HintValuesInfo.Empty;
+        if (!hintValues.IsEmpty)
         {
+            var label = hintValues.IsExhaustive
+                ? _textProvider.GetAllowedValuesLabel()
+                : _textProvider.GetHintValuesLabel();
             AppendDescriptionTag(
                 parts,
-                _textProvider.GetHintValuesLabel(),
-                hintValues,
+                label,
+                string.Join(", ", hintValues.Values),
                 _options.HintLabelStyle,
                 _options.HintValuesStyle,
                 _options.HintValuesSeparatorStyle ?? _options.HintLabelStyle);
@@ -298,12 +301,6 @@ public sealed class SpectreHelpRenderer : IHelpRenderer
         }
 
         parts.Add(new("]", labelStyle));
-    }
-
-    private static string? GetHintValuesText(OptionInfo? option, ArgumentInfo? argument)
-    {
-        var values = option?.HintValues ?? argument?.HintValues;
-        return values is { Count: > 0 } ? string.Join(", ", values) : null;
     }
 
     private string? GetDefaultValueText(OptionInfo? option, ArgumentInfo? argument)

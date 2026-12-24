@@ -161,8 +161,10 @@ public OutputMode Mode { get; init; } = OutputMode.Json;
 Enum options and arguments also list their accepted values in help output, using the same lower kebab-case names accepted by the parser:
 
 ```text
---mode  Output mode [default: json] [hint values: text, json]
+--mode  Output mode [default: json] [allowed values: text, json]
 ```
+
+Enum values are marked exhaustive, so help renderers label them as `allowed values`. For other parameters, use `[HintValues("text", "json")]` to provide values for help output. Attribute-defined values are non-exhaustive by default and use the `hint values` label; add `IsExhaustive = true` when the values are the complete set of accepted values.
 
 Formatting of default values is configurable through `IHelpValueFormatter`:
 

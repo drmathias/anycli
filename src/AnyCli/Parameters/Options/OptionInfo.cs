@@ -25,7 +25,7 @@ public sealed record OptionInfo(
     public DefaultValueInfo? DefaultValue { get; init; }
 
     /// <summary>
-    /// Gets the values shown as hints in help output, such as enum members.
+    /// Gets the values shown in help output, such as enum members, and whether they are exhaustive.
     /// </summary>
-    public IReadOnlyList<string> HintValues { get; init; } = [];
+    public HintValuesInfo HintValues { get; init; } = HintValuesInfo.Empty;
 }

@@ -178,19 +178,16 @@ public sealed class DefaultHelpRenderer : IHelpRenderer
             parts.Add($"[{_textProvider.GetDefaultValueLabel()}: {defaultText}]");
         }
 
-        var hintValues = GetHintValuesText(option, argument);
-        if (hintValues is not null)
+        var hintValues = option?.HintValues ?? argument?.HintValues ?? HintValuesInfo.Empty;
+        if (!hintValues.IsEmpty)
         {
-            parts.Add($"[{_textProvider.GetHintValuesLabel()}: {hintValues}]");
+            var label = hintValues.IsExhaustive
+                ? _textProvider.GetAllowedValuesLabel()
+                : _textProvider.GetHintValuesLabel();
+            parts.Add($"[{label}: {string.Join(", ", hintValues.Values)}]");
         }
 
         return string.Join(' ', parts);
-    }
-
-    private static string? GetHintValuesText(OptionInfo? option, ArgumentInfo? argument)
-    {
-        var values = option?.HintValues ?? argument?.HintValues;
-        return values is { Count: > 0 } ? string.Join(", ", values) : null;
     }
 
     private string? GetDefaultValueText(OptionInfo? option, ArgumentInfo? argument)

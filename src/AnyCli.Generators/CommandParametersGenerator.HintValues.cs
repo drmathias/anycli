@@ -10,11 +10,66 @@ namespace AnyCli.Generators;
 
 public sealed partial class CommandParametersGenerator
 {
-    private static IReadOnlyList<string> GetHintValues(ITypeSymbol valueType)
+    private static (IReadOnlyList<string> Values, bool IsExhaustive) GetHintValues(
+        IPropertySymbol property,
+        ITypeSymbol valueType)
+    {
+        for (var current = property; current is not null; current = current.OverriddenProperty)
+        {
+            foreach (var attribute in current.GetAttributes())
+            {
+                if (attribute.AttributeClass?.ToDisplayString() == HintValuesAttributeName)
+                {
+                    return GetAttributeHintValues(attribute);
+                }
+            }
+        }
+
+        return GetEnumHintValues(valueType);
+    }
+
+    private static (IReadOnlyList<string> Values, bool IsExhaustive) GetAttributeHintValues(
+        AttributeData attribute)
+    {
+        var values = new List<string>();
+        if (attribute.ConstructorArguments.Length > 0)
+        {
+            var argument = attribute.ConstructorArguments[0];
+            if (argument.Kind == TypedConstantKind.Array)
+            {
+                foreach (var value in argument.Values)
+                {
+                    if (value.Value is string stringValue)
+                    {
+                        values.Add(stringValue);
+                    }
+                }
+            }
+            else if (argument.Value is string stringValue)
+            {
+                values.Add(stringValue);
+            }
+        }
+
+        var isExhaustive = false;
+        foreach (var namedArgument in attribute.NamedArguments)
+        {
+            if (namedArgument.Key == "IsExhaustive" &&
+                namedArgument.Value.Value is bool boolValue)
+            {
+                isExhaustive = boolValue;
+            }
+        }
+
+        return (values, isExhaustive);
+    }
+
+    private static (IReadOnlyList<string> Values, bool IsExhaustive) GetEnumHintValues(
+        ITypeSymbol valueType)
     {
         if (valueType.TypeKind != TypeKind.Enum)
         {
-            return [];
+            return ([], false);
         }
 
         var values = new List<string>();
@@ -28,7 +83,7 @@ public sealed partial class CommandParametersGenerator
             values.Add(ToEnumValueKebabCase(member.Name));
         }
 
-        return values;
+        return (values, true);
     }
 
     private static string ToEnumValueKebabCase(string value)

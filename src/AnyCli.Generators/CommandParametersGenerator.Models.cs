@@ -35,6 +35,7 @@ public sealed partial class CommandParametersGenerator
         bool hasInitializer,
         HelpTextModel defaultValueDisplay,
         IReadOnlyList<string> hintValues,
+        bool hintValuesAreExhaustive,
         ParsePlan parsePlan)
     {
         public string Name { get; } = name;
@@ -70,6 +71,8 @@ public sealed partial class CommandParametersGenerator
         public HelpTextModel DefaultValueDisplay { get; } = defaultValueDisplay;
 
         public IReadOnlyList<string> HintValues { get; } = hintValues;
+
+        public bool HintValuesAreExhaustive { get; } = hintValuesAreExhaustive;
 
         public ParsePlan ParsePlan { get; } = parsePlan;
     }
@@ -181,6 +184,7 @@ public sealed partial class CommandParametersGenerator
             bool hasInitializer,
             HelpTextModel defaultValueDisplay,
             IReadOnlyList<string> hintValues,
+            bool hintValuesAreExhaustive,
             ParsePlan parsePlan)
         {
             Name = name;
@@ -201,6 +205,7 @@ public sealed partial class CommandParametersGenerator
             HasInitializer = hasInitializer;
             DefaultValueDisplay = defaultValueDisplay;
             HintValues = hintValues;
+            HintValuesAreExhaustive = hintValuesAreExhaustive;
             ParsePlan = parsePlan;
         }
 
@@ -239,6 +244,8 @@ public sealed partial class CommandParametersGenerator
         public HelpTextModel DefaultValueDisplay { get; }
 
         public IReadOnlyList<string> HintValues { get; }
+
+        public bool HintValuesAreExhaustive { get; }
 
         public ParsePlan ParsePlan { get; }
     }
