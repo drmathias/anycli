@@ -198,13 +198,13 @@ public class HelpLocalizationTests
 
         var expected = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["en"] = "hint values",
-            ["fr"] = "valeurs indicatives",
-            ["de"] = "Hinweiswerte",
-            ["es"] = "valores indicativos",
-            ["pt-BR"] = "valores indicativos",
-            ["it"] = "valori indicativi",
-            ["nl"] = "indicatiewaarden",
+            ["en"] = "hint",
+            ["fr"] = "indicatives",
+            ["de"] = "Hinweise",
+            ["es"] = "indicativos",
+            ["pt-BR"] = "indicativos",
+            ["it"] = "indicativi",
+            ["nl"] = "indicaties",
         };
 
         foreach (var (cultureName, expectedLabel) in expected)
@@ -225,13 +225,13 @@ public class HelpLocalizationTests
 
         var expected = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["en"] = "allowed values",
-            ["fr"] = "valeurs autorisées",
-            ["de"] = "zulässige Werte",
-            ["es"] = "valores permitidos",
-            ["pt-BR"] = "valores permitidos",
-            ["it"] = "valori consentiti",
-            ["nl"] = "toegestane waarden",
+            ["en"] = "allowed",
+            ["fr"] = "autorisées",
+            ["de"] = "zulässig",
+            ["es"] = "permitidos",
+            ["pt-BR"] = "permitidos",
+            ["it"] = "consentiti",
+            ["nl"] = "toegestaan",
         };
 
         foreach (var (cultureName, expectedLabel) in expected)

@@ -83,10 +83,10 @@
     <value>Standard</value>
   </data>
   <data name="HintValues" xml:space="preserve">
-    <value>Hinweiswerte</value>
+    <value>Hinweise</value>
   </data>
   <data name="AllowedValues" xml:space="preserve">
-    <value>zulässige Werte</value>
+    <value>zulässig</value>
   </data>
   <data name="HelpOptionDescription" xml:space="preserve">
     <value>Zeigt Hilfeinformationen an</value>

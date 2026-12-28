@@ -83,10 +83,10 @@
     <value>standaard</value>
   </data>
   <data name="HintValues" xml:space="preserve">
-    <value>indicatiewaarden</value>
+    <value>indicaties</value>
   </data>
   <data name="AllowedValues" xml:space="preserve">
-    <value>toegestane waarden</value>
+    <value>toegestaan</value>
   </data>
   <data name="HelpOptionDescription" xml:space="preserve">
     <value>Toont helpinformatie</value>

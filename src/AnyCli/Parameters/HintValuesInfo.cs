@@ -36,8 +36,8 @@ public readonly record struct HintValuesInfo
     /// Gets a value indicating whether <see cref="Values"/> contains all accepted values.
     /// </summary>
     /// <remarks>
-    /// When <see langword="true"/>, built-in help renderers label the values as allowed values;
-    /// otherwise, they label them as hint values.
+    /// When <see langword="true"/>, built-in help renderers use the allowed label;
+    /// otherwise, they use the hint label.
     /// </remarks>
     public bool IsExhaustive { get; init; }
 

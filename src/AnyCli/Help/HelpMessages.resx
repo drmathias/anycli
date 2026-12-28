@@ -83,10 +83,10 @@
     <value>default</value>
   </data>
   <data name="HintValues" xml:space="preserve">
-    <value>hint values</value>
+    <value>hint</value>
   </data>
   <data name="AllowedValues" xml:space="preserve">
-    <value>allowed values</value>
+    <value>allowed</value>
   </data>
   <data name="HelpOptionDescription" xml:space="preserve">
     <value>Prints help information</value>

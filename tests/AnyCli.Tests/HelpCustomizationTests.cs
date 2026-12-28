@@ -50,9 +50,9 @@ public class HelpCustomizationTests
 
         public string GetDefaultValueLabel() => "default";
 
-        public string GetHintValuesLabel() => "hint values";
+        public string GetHintValuesLabel() => "hint";
 
-        public string GetAllowedValuesLabel() => "allowed values";
+        public string GetAllowedValuesLabel() => "allowed";
 
         public string GetDefaultValueText(HelpText text) => text.ToString();
 

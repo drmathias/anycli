@@ -46,7 +46,7 @@ public class SpectreHelpStyleTests
         await Assert.That(output).Contains("\u001b[93m[default: ");
         await Assert.That(output).Contains("\u001b[32mtext\u001b[0m");
         await Assert.That(output).Contains("\u001b[93m]\u001b[0m");
-        await Assert.That(output).Contains("\u001b[94m[allowed values: ");
+        await Assert.That(output).Contains("\u001b[94m[allowed: ");
         await Assert.That(output).Contains("\u001b[95mtext\u001b[0m\u001b[96m, \u001b[0m\u001b[95mjson\u001b[0m");
         await Assert.That(output).Contains("\u001b[32mtext\u001b[0m\u001b[90m, \u001b[0m\u001b[32mjson\u001b[0m");
     }

@@ -29,6 +29,20 @@ record_new_app() {
         --output "$app_dir" \
         --framework net11.0 \
         --no-restore >/dev/null
+
+    python3 - "$app_dir/$project_name.csproj" <<'PY'
+from pathlib import Path
+import sys
+
+project = Path(sys.argv[1])
+text = project.read_text()
+if "<NuGetAudit>" not in text:
+    text = text.replace(
+        "</PropertyGroup>",
+        "    <NuGetAudit>false</NuGetAudit>\n  </PropertyGroup>",
+        1)
+project.write_text(text)
+PY
 }
 
 record_configure_packages() {

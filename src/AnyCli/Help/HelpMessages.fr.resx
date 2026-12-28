@@ -83,10 +83,10 @@
     <value>par défaut</value>
   </data>
   <data name="HintValues" xml:space="preserve">
-    <value>valeurs indicatives</value>
+    <value>indicatives</value>
   </data>
   <data name="AllowedValues" xml:space="preserve">
-    <value>valeurs autorisées</value>
+    <value>autorisées</value>
   </data>
   <data name="HelpOptionDescription" xml:space="preserve">
     <value>Affiche l'aide</value>

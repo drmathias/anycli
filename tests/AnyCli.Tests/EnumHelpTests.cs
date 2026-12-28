@@ -23,15 +23,15 @@ public class EnumHelpTests
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Error).IsEmpty();
         await Assert.That(GetLine(result.Output, "<format>")).Contains(
-            "Output format [allowed values: plain-text, json-lines]");
+            "Output format [allowed: plain-text, json-lines]");
         await Assert.That(GetLine(result.Output, "--http2-mode")).Contains(
-            "Option for handling HTTP/2 requests [default: refuse] [allowed values: allow, refuse]");
+            "Option for handling HTTP/2 requests [default: refuse] [allowed: allow, refuse]");
         await Assert.That(GetLine(result.Output, "--log-level")).Contains(
-            "Configure the log level [default: info] [allowed values: trace, debug, info, warn, error]");
+            "Configure the log level [default: info] [allowed: trace, debug, info, warn, error]");
         await Assert.That(GetLine(result.Output, "--extra-level")).Contains(
-            "Extra log level [default: warn] [allowed values: trace, debug, info, warn, error]");
+            "Extra log level [default: warn] [allowed: trace, debug, info, warn, error]");
         await Assert.That(GetLine(result.Output, "--levels")).Contains(
-            "Log levels [default: info, warn] [allowed values: trace, debug, info, warn, error]");
+            "Log levels [default: info, warn] [allowed: trace, debug, info, warn, error]");
     }
 
     [Test]
@@ -48,7 +48,7 @@ public class EnumHelpTests
 
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(GetLine(result.Output, "--mode")).Contains(
-            "[allowed values: one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve]");
+            "[allowed: one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve]");
     }
 
     [Test]
@@ -68,9 +68,9 @@ public class EnumHelpTests
         var nameLine = GetLine(result.Output, "--name");
 
         await Assert.That(countLine).Contains("Number of items [default: 3]");
-        await Assert.That(countLine).DoesNotContain("allowed values");
+        await Assert.That(countLine).DoesNotContain("allowed");
         await Assert.That(nameLine).Contains("Server name [default: default]");
-        await Assert.That(nameLine).DoesNotContain("allowed values");
+        await Assert.That(nameLine).DoesNotContain("allowed");
     }
 
     [Test]
@@ -87,9 +87,9 @@ public class EnumHelpTests
 
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(GetLine(result.Output, "<format>")).Contains(
-            "Output format [hint values: plain, json]");
+            "Output format [hint: plain, json]");
         await Assert.That(GetLine(result.Output, "--mode")).Contains(
-            "Output mode [allowed values: fast, slow]");
+            "Output mode [allowed: fast, slow]");
     }
 
     [Test]
@@ -106,11 +106,11 @@ public class EnumHelpTests
 
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(GetLine(result.Output, "<target>")).Contains(
-            "Target [hint values: one, two]");
+            "Target [hint: one, two]");
         await Assert.That(GetLine(result.Output, "--format")).Contains(
-            "Output format [hint values: compact, pretty]");
+            "Output format [hint: compact, pretty]");
         await Assert.That(GetLine(result.Output, "--color")).Contains(
-            "Color [allowed values: red, green, blue]");
+            "Color [allowed: red, green, blue]");
     }
 
     [Test]

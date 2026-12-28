@@ -28,8 +28,8 @@ public sealed class HintValuesAttribute : Attribute
     /// Gets or sets a value indicating whether <see cref="Values"/> contains every accepted value.
     /// </summary>
     /// <remarks>
-    /// When <see langword="true"/>, built-in help renderers label the values as allowed values;
-    /// otherwise, they label them as hint values. Defaults to <see langword="false"/>.
+    /// When <see langword="true"/>, built-in help renderers use the allowed label;
+    /// otherwise, they use the hint label. Defaults to <see langword="false"/>.
     /// </remarks>
     public bool IsExhaustive { get; set; }
 }

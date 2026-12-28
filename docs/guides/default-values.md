@@ -58,7 +58,7 @@ Initializers may run arbitrary code:
 public string DataFile { get; init; } = GetDefaultDataFile();
 ```
 
-Computed initializers are used for binding, but they are not evaluated while generating help output. Add default value display metadata when the default should appear in help.
+Computed initializers are used for binding, but the generator does not execute them while generating help output. To show the default in help, define it explicitly with `[HelpDefaultValue]`. See [Help output](#help-output) for details.
 
 ## Default value providers
 
@@ -151,21 +151,6 @@ public int Count { get; init; } = 10;
 
 The generator captures literals, enum members, and simple array or collection initializers. It does not execute computed initializers for help.
 
-Enum defaults use lower kebab-case by default:
-
-```csharp
-[Option("--mode")]
-public OutputMode Mode { get; init; } = OutputMode.Json;
-```
-
-Enum options and arguments also list their accepted values in help output, using the same lower kebab-case names accepted by the parser:
-
-```text
---mode  Output mode [default: json] [allowed values: text, json]
-```
-
-Enum values are marked exhaustive, so help renderers label them as `allowed values`. For other parameters, use `[HintValues("text", "json")]` to provide values for help output. Attribute-defined values are non-exhaustive by default and use the `hint values` label; add `IsExhaustive = true` when the values are the complete set of accepted values.
-
 Formatting of default values is configurable through `IHelpValueFormatter`:
 
 ```csharp
@@ -173,9 +158,9 @@ Formatting of default values is configurable through `IHelpValueFormatter`:
     .UseValueFormatter<MyHelpValueFormatter>())
 ```
 
-This formatter applies only when no explicit default display text is configured.
+This formatter applies only when `[HelpDefaultValue]` is not configured for the parameter.
 
-Use `[HelpDefaultValue]` to override the text or provide help for computed defaults:
+Use `[HelpDefaultValue]` to define the default shown in help, including for computed defaults:
 
 ```csharp
 [Option("--data")]
@@ -211,3 +196,4 @@ The generator reports incorrect default configurations:
 - [Parameter attributes reference](../reference/parameter-attributes.md)
 - [Diagnostics reference](../reference/diagnostics.md)
 - [Define optional and variadic arguments](optional-and-variadic-arguments.md)
+- [Apply hint values and allowed values](hint-values.md)
