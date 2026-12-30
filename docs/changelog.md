@@ -15,7 +15,7 @@ SPDX-License-Identifier: MIT
 All notable changes to AnyCLI are documented here. Only stable releases are listed.
 
 ## v2.2.0
-**29 December 2026**
+**30 December 2026**
 
 #### Highlights
 
@@ -31,7 +31,7 @@ All notable changes to AnyCLI are documented here. Only stable releases are list
 
 #### Changed
 
-- Default Spectre.Console `OptionsPlaceholderStyle` and `OptionsStyle` changed to `Color.Olive`. Using the same color for the options placeholder and option syntax visually groups them, consistent with the existing argument styling.
+- Default Spectre.Console `OptionsPlaceholderStyle` and `OptionStyle` changed to `Color.Olive`. Using the same color for the options placeholder and option syntax visually groups them, consistent with the existing argument styling.
 
 ## v2.1.4
 **20 December 2026**
