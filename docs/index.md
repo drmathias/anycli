@@ -20,14 +20,9 @@ SPDX-License-Identifier: MIT
 
 AnyCLI is a source-generated, Native AOT-ready command-line framework for C# and .NET 10 and 11. It binds typed positional arguments and named options at compile time with no runtime reflection, and includes built-in help, structured errors with "did you mean" suggestions, provider-agnostic dependency injection, an end-to-end testing harness, an AOT-compatible Spectre.Console adapter, and out-of-the-box localization in English, French, German, Spanish, Brazilian Portuguese, Italian, and Dutch.
 
-<table>
-  <tbody>
-    <tr>
-      <td><img src="images/dotexample-help-en.png" alt="AnyCLI English root help output showing usage, commands, options, and global options" width="100%"></td>
-      <td><img src="images/dotexample-spectre-custom-es.png" alt="AnyCLI Spanish help output styled with the Spectre.Console adapter" width="100%"></td>
-    </tr>
-  </tbody>
-</table>
+<p>
+  <img src="images/dotdeploy-help.gif" alt="AnyCLI help output for the release command, aliased from root --help, cycling through default, Spectre.Console default, and three custom styles in English, French, Spanish, and German" width="100%">
+</p>
 
 ## Packages
 
@@ -119,7 +114,22 @@ Commands and framework services support dependency injection through any `IServi
 
 ### Help and structured errors
 
-Help output is available by default and can be replaced. Parameter descriptions and default value display text are configurable, and failures are represented as structured errors with configurable handlers, messages, output writers, and exit codes. Mistyped command and option names receive "did you mean" suggestions by default, and the matching algorithm can be replaced.
+Help output is available by default and can be replaced. Parameter descriptions, default value display text, and allowed or hint values are configurable, and failures are represented as structured errors with configurable handlers, messages, output writers, and exit codes. Mistyped command and option names receive "did you mean" suggestions by default, and the matching algorithm can be replaced.
+
+<table>
+  <thead>
+    <tr>
+      <th>Allowed and hint values</th>
+      <th>Structured errors with suggestions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><img src="images/hint-values.png" alt="AnyCLI help output showing enum allowed values and attribute-defined hint values" width="100%"></td>
+      <td><img src="images/suggest-typos-styled.png" alt="AnyCLI command-line errors with styled did-you-mean suggestions" width="100%"></td>
+    </tr>
+  </tbody>
+</table>
 
 ### Localization, out of the box
 

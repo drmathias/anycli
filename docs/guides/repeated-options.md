@@ -25,11 +25,6 @@ public sealed partial record AddParameters
 }
 ```
 
-```bash
-add "Write docs" --tag docs --tag release
-add "Write docs" -t docs -t release
-```
-
 The resulting collection contains the values in command-line order.
 
 ## Collection types
