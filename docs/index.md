@@ -153,7 +153,7 @@ Help headings, built-in option descriptions, and error messages are localized fo
 ### Performance and Native AOT
 
 <!-- performance-summary:start -->
-AnyCLI supports Native AOT and trimming across both the core package and the Spectre.Console adapter. On the repository benchmark suite, in-process command invocation runs in under one microsecond (~475 ns). Native AOT cold start takes ~13.6 ms. See the [benchmarks](comparison/benchmarks.md) for full details.
+AnyCLI supports Native AOT and trimming across both the core package and the Spectre.Console adapter. On the repository benchmark suite, in-process command invocation runs in under one microsecond (~505 ns). Native AOT cold start takes ~14.2 ms. See the [benchmarks](comparison/benchmarks.md) for full details.
 <!-- performance-summary:end -->
 
 ### Spectre.Console adapter
