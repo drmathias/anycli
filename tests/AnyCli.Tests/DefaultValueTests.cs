@@ -349,6 +349,25 @@ public class DefaultValueTests
     }
 
     [Test]
+    public async Task DefaultHelp_ShowsBooleanDefaultsInLowercase()
+    {
+        var app = ConsoleAppBuilder.Create()
+            .WithName("anycli")
+            .ConfigureLocalization(LocalizationOptions.FromCulture("en"))
+            .ConfigureCommands(commands =>
+                commands.AddCommand<BooleanDefaultsCommand, BooleanDefaultsParameters>("flags"))
+            .Build();
+
+        var result = await TestAppHarness.RunAsync(app, ["flags", "--help"]);
+
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains("[default: true]");
+        await Assert.That(result.Output).Contains("[default: false]");
+        await Assert.That(result.Output).DoesNotContain("[default: True]");
+        await Assert.That(result.Output).DoesNotContain("[default: False]");
+    }
+
+    [Test]
     public async Task DefaultHelp_ShowsInitializerFallback()
     {
         var app = ConsoleAppBuilder.Create()
@@ -510,6 +529,11 @@ public class DefaultValueTests
         }
     }
 
+    private sealed class BooleanDefaultsCommand : ICommand<BooleanDefaultsParameters>
+    {
+        public int Execute(CommandContext context, BooleanDefaultsParameters parameters) => 0;
+    }
+
     private sealed class DefaultArgumentCommand : ICommand<DefaultArgumentParameters>
     {
         public int Execute(CommandContext context, DefaultArgumentParameters parameters)
@@ -617,6 +641,15 @@ public sealed partial class DefaultOptionsParameters
 
     [Option("name")]
     public string Name { get; set; } = "default";
+}
+
+public sealed partial class BooleanDefaultsParameters
+{
+    [Option("verbose")]
+    public bool Verbose { get; set; } = true;
+
+    [Option("quiet")]
+    public bool Quiet { get; set; } = false;
 }
 
 public sealed partial class DefaultArgumentParameters

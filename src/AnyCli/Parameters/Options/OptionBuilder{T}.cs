@@ -92,6 +92,26 @@ public sealed class OptionBuilder<T>
     }
 
     /// <summary>
+    /// Sets the values shown in help output and whether they are exhaustive.
+    /// </summary>
+    /// <param name="hintValues">The values.</param>
+    /// <param name="isExhaustive">
+    /// <see langword="true"/> when the values contain every accepted value; otherwise,
+    /// <see langword="false"/>.
+    /// </param>
+    /// <returns>The current option builder.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="hintValues"/> is <see langword="null"/>.
+    /// </exception>
+    public OptionBuilder<T> SetHintValues(
+        IReadOnlyCollection<string> hintValues,
+        bool isExhaustive = false)
+    {
+        SetHintValuesCore(_option, hintValues, isExhaustive);
+        return this;
+    }
+
+    /// <summary>
     /// Marks the option as having a property initializer.
     /// </summary>
     /// <returns>The current option builder.</returns>
@@ -114,6 +134,15 @@ public sealed class OptionBuilder<T>
         HelpText description)
     {
         option.Description = description;
+    }
+
+    internal static void SetHintValuesCore(
+        OptionDefinition option,
+        IReadOnlyCollection<string> hintValues,
+        bool isExhaustive)
+    {
+        ArgumentNullException.ThrowIfNull(hintValues);
+        option.SetHintValues([.. hintValues], isExhaustive);
     }
 }
 
@@ -149,6 +178,26 @@ public sealed class RequiredOptionBuilder<T>
     public RequiredOptionBuilder<T> SetDescription(HelpText description)
     {
         OptionBuilder<T>.SetDescriptionCore(_option, description);
+        return this;
+    }
+
+    /// <summary>
+    /// Sets the values shown in help output and whether they are exhaustive.
+    /// </summary>
+    /// <param name="hintValues">The values.</param>
+    /// <param name="isExhaustive">
+    /// <see langword="true"/> when the values contain every accepted value; otherwise,
+    /// <see langword="false"/>.
+    /// </param>
+    /// <returns>The current option builder.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="hintValues"/> is <see langword="null"/>.
+    /// </exception>
+    public RequiredOptionBuilder<T> SetHintValues(
+        IReadOnlyCollection<string> hintValues,
+        bool isExhaustive = false)
+    {
+        OptionBuilder<T>.SetHintValuesCore(_option, hintValues, isExhaustive);
         return this;
     }
 }
@@ -196,6 +245,26 @@ public sealed class DefaultValueOptionBuilder<T>
     public DefaultValueOptionBuilder<T> SetDefaultValueDisplay(HelpText display)
     {
         _option.SetDefaultValueDisplay(display);
+        return this;
+    }
+
+    /// <summary>
+    /// Sets the values shown in help output and whether they are exhaustive.
+    /// </summary>
+    /// <param name="hintValues">The values.</param>
+    /// <param name="isExhaustive">
+    /// <see langword="true"/> when the values contain every accepted value; otherwise,
+    /// <see langword="false"/>.
+    /// </param>
+    /// <returns>The current option builder.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="hintValues"/> is <see langword="null"/>.
+    /// </exception>
+    public DefaultValueOptionBuilder<T> SetHintValues(
+        IReadOnlyCollection<string> hintValues,
+        bool isExhaustive = false)
+    {
+        OptionBuilder<T>.SetHintValuesCore(_option, hintValues, isExhaustive);
         return this;
     }
 

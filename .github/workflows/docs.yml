@@ -25,6 +25,10 @@ on:
         description: Branch, tag, or commit SHA to build v1 docs from
         required: false
         type: string
+    secrets:
+      INDEXNOW_KEY:
+        description: IndexNow API key used to verify and submit documentation URLs
+        required: false
 
 permissions:
   contents: read
@@ -176,6 +180,22 @@ jobs:
       - name: Add social metadata
         run: dotnet run scripts/add-social-meta.cs -- docs/_site
 
+      - name: Add IndexNow key file
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          if [[ -z "$INDEXNOW_KEY" ]]; then
+            echo "::warning::INDEXNOW_KEY secret is not configured; skipping IndexNow verification file."
+            exit 0
+          fi
+
+          if [[ ! "$INDEXNOW_KEY" =~ ^[A-Za-z0-9-]{8,128}$ ]]; then
+            echo "::warning::INDEXNOW_KEY must be 8-128 ASCII letters, digits, or hyphens; skipping IndexNow verification file."
+            exit 0
+          fi
+
+          printf '%s' "$INDEXNOW_KEY" > "docs/_site/${INDEXNOW_KEY}.txt"
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 
@@ -201,3 +221,54 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  indexnow:
+    needs: docs-deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check IndexNow key
+        id: indexnow-key
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          if [[ -z "$INDEXNOW_KEY" ]]; then
+            echo "::warning::INDEXNOW_KEY secret is not configured; skipping IndexNow submission."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          elif [[ ! "$INDEXNOW_KEY" =~ ^[A-Za-z0-9-]{8,128}$ ]]; then
+            echo "::warning::INDEXNOW_KEY must be 8-128 ASCII letters, digits, or hyphens; skipping IndexNow submission."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify IndexNow key file is live
+        id: verify-indexnow-key
+        if: steps.indexnow-key.outputs.configured == 'true'
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          url="https://drmathias.github.io/anycli/${INDEXNOW_KEY}.txt"
+          for attempt in $(seq 1 12); do
+            body="$(curl -fsSL --max-time 15 "$url" 2>/dev/null || true)"
+            if [[ "$body" == "$INDEXNOW_KEY" ]]; then
+              echo "verified=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 10
+          done
+
+          echo "::warning::IndexNow key file was not reachable or did not match INDEXNOW_KEY at the configured keyLocation; skipping submission."
+          echo "verified=false" >> "$GITHUB_OUTPUT"
+
+      - name: Submit updated documentation URLs to IndexNow
+        if: |
+          steps.indexnow-key.outputs.configured == 'true' &&
+          steps.verify-indexnow-key.outputs.verified == 'true'
+        uses: bojieyang/indexnow-action@v3
+        with:
+          sitemap-location: https://drmathias.github.io/anycli/sitemap.xml
+          key: ${{ secrets.INDEXNOW_KEY }}
+          key-location: https://drmathias.github.io/anycli/${{ secrets.INDEXNOW_KEY }}.txt
+          limit: 10000
+          failure-strategy: ignore

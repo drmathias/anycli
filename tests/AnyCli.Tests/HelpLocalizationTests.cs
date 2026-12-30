@@ -190,6 +190,60 @@ public class HelpLocalizationTests
     }
 
     [Test]
+    public async Task HelpResources_ContainHintValuesTranslations()
+    {
+        var resources = new ResourceManager(
+            "AnyCli.Help.HelpMessages",
+            typeof(LocalizedHelpTextProvider).Assembly);
+
+        var expected = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["en"] = "hint",
+            ["fr"] = "indicatives",
+            ["de"] = "Hinweise",
+            ["es"] = "indicativos",
+            ["pt-BR"] = "indicativos",
+            ["it"] = "indicativi",
+            ["nl"] = "indicaties",
+        };
+
+        foreach (var (cultureName, expectedLabel) in expected)
+        {
+            var culture = System.Globalization.CultureInfo.GetCultureInfo(cultureName);
+            var hintValues = resources.GetString("HintValues", culture);
+
+            await Assert.That(hintValues).IsEqualTo(expectedLabel);
+        }
+    }
+
+    [Test]
+    public async Task HelpResources_ContainAllowedValuesTranslations()
+    {
+        var resources = new ResourceManager(
+            "AnyCli.Help.HelpMessages",
+            typeof(LocalizedHelpTextProvider).Assembly);
+
+        var expected = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["en"] = "allowed",
+            ["fr"] = "autorisées",
+            ["de"] = "zulässig",
+            ["es"] = "permitidos",
+            ["pt-BR"] = "permitidos",
+            ["it"] = "consentiti",
+            ["nl"] = "toegestaan",
+        };
+
+        foreach (var (cultureName, expectedLabel) in expected)
+        {
+            var culture = System.Globalization.CultureInfo.GetCultureInfo(cultureName);
+            var allowedValues = resources.GetString("AllowedValues", culture);
+
+            await Assert.That(allowedValues).IsEqualTo(expectedLabel);
+        }
+    }
+
+    [Test]
     public async Task HelpResources_ContainUsagePlaceholderTranslations()
     {
         var resources = new ResourceManager(

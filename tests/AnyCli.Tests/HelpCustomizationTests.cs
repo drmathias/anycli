@@ -50,6 +50,10 @@ public class HelpCustomizationTests
 
         public string GetDefaultValueLabel() => "default";
 
+        public string GetHintValuesLabel() => "hint";
+
+        public string GetAllowedValuesLabel() => "allowed";
+
         public string GetDefaultValueText(HelpText text) => text.ToString();
 
         public CultureInfo GetFormatCulture() => CultureInfo.InvariantCulture;

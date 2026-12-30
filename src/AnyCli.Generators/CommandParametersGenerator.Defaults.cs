@@ -221,7 +221,7 @@ public sealed partial class CommandParametersGenerator
         }
 
         var typeInfo = semanticModel.GetTypeInfo(expression);
-        var expressionType = typeInfo.ConvertedType ?? typeInfo.Type ?? targetType;
+        var expressionType = UnwrapNullable(typeInfo.ConvertedType ?? typeInfo.Type ?? targetType);
         if (expressionType.TypeKind == TypeKind.Enum)
         {
             result = $"({GetTypeName(expressionType)})({FormatPrimitiveValue(constant.Value)})";

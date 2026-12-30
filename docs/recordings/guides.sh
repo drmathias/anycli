@@ -56,6 +56,15 @@ record_guide_default_values() {
         "dotnet run -- show \"Susan\" --count 1"
 }
 
+record_guide_hint_values() {
+    local app_dir
+    app_dir="$(record_guide_app hint-values)"
+    record_guide_finish hint-values "$app_dir"
+    record_guide_gif hint-values "$app_dir" \
+        "dotnet run -- render --help" \
+        "dotnet run -- render staging --format json-lines --color always"
+}
+
 record_guide_custom_value_parsers() {
     local app_dir
     app_dir="$(record_guide_app custom-value-parsers)"
@@ -142,7 +151,7 @@ record_main() {
     PACKAGE_DIR="$(record_pack_anycli)"
     GUIDE_OUTPUT_DIR="$RECORDING_OUTPUT_DIR/recordings/guides"
 
-    local guides="${RECORDING_GUIDES:-required-options repeated-options default-values custom-value-parsers write-an-interceptor handle-cancellation customize-help-output customize-command-line-errors suggest-corrections-for-typos localize-help-and-errors}"
+    local guides="${RECORDING_GUIDES:-required-options repeated-options default-values hint-values custom-value-parsers write-an-interceptor handle-cancellation customize-help-output customize-command-line-errors suggest-corrections-for-typos localize-help-and-errors}"
     local guide
 
     for guide in $guides; do
@@ -150,6 +159,7 @@ record_main() {
             required-options) record_guide_required_options ;;
             repeated-options) record_guide_repeated_options ;;
             default-values) record_guide_default_values ;;
+            hint-values) record_guide_hint_values ;;
             custom-value-parsers) record_guide_custom_value_parsers ;;
             write-an-interceptor) record_guide_write_an_interceptor ;;
             handle-cancellation) record_guide_handle_cancellation ;;

@@ -38,6 +38,8 @@
       href: guides/repeated-options.md
     - name: Set default values
       href: guides/default-values.md
+    - name: Apply hint values and allowed values
+      href: guides/hint-values.md
     - name: Parse custom types
       href: guides/custom-value-parsers.md
     - name: Write synchronous commands

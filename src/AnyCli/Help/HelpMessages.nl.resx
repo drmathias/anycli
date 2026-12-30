@@ -82,6 +82,12 @@
   <data name="DefaultValue" xml:space="preserve">
     <value>standaard</value>
   </data>
+  <data name="HintValues" xml:space="preserve">
+    <value>indicaties</value>
+  </data>
+  <data name="AllowedValues" xml:space="preserve">
+    <value>toegestaan</value>
+  </data>
   <data name="HelpOptionDescription" xml:space="preserve">
     <value>Toont helpinformatie</value>
   </data>

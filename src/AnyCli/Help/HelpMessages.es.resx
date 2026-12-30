@@ -82,6 +82,12 @@
   <data name="DefaultValue" xml:space="preserve">
     <value>predeterminado</value>
   </data>
+  <data name="HintValues" xml:space="preserve">
+    <value>indicativos</value>
+  </data>
+  <data name="AllowedValues" xml:space="preserve">
+    <value>permitidos</value>
+  </data>
   <data name="HelpOptionDescription" xml:space="preserve">
     <value>Muestra la información de ayuda</value>
   </data>

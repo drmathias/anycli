@@ -14,6 +14,35 @@ SPDX-License-Identifier: MIT
 
 All notable changes to AnyCLI are documented here. Only stable releases are listed.
 
+## v2.2.0
+**30 December 2026**
+
+#### Highlights
+
+- Enums now list allowed values in help output
+
+#### Added
+
+- `[HintValues]` attribute for providing hints for argument and option values in help output. An `IsExhaustive` property is included and can be set to true when defining a closed set of accepted values
+- Default and Spectre.Console help renderers display allowed enum values automatically
+- Spectre.Console help styling options for default and value-list labels, values, and separators: `DefaultLabelStyle`, `DefaultValueStyle`, `DefaultValueSeparatorStyle`, `HintLabelStyle`, `HintValuesStyle`, and `HintValuesSeparatorStyle`
+- `IHelpTextProvider.GetHintValuesLabel()` and `IHelpTextProvider.GetAllowedValuesLabel()`
+- `HelpTextResourceKeys.HintValues` and `HelpTextResourceKeys.AllowedValues`, with translations for all shipped cultures
+
+#### Changed
+
+- Default Spectre.Console `OptionsPlaceholderStyle` and `OptionStyle` changed to `Color.Olive`. Using the same color for the options placeholder and option syntax visually groups them, consistent with the existing argument styling.
+
+## v2.1.4
+**20 December 2026**
+
+- Default help formatter now displays `true`/`false` in lowercase, aligning with how enum values are lowercased for display
+
+## v2.1.3
+**16 December 2026**
+
+- Marked `CommandError` obsolete - custom implementations are discouraged
+
 ## v2.1.2
 **15 December 2026**
 

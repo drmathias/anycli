@@ -66,6 +66,20 @@ public interface IHelpTextProvider
     /// <returns>The localized default value label.</returns>
     string GetDefaultValueLabel();
 
+    // TODO(v3): remove default implementation
+    /// <summary>
+    /// Gets the localized label used before a parameter's hint values.
+    /// </summary>
+    /// <returns>The localized hint values label.</returns>
+    string GetHintValuesLabel() => "hint";
+
+    // TODO(v3): remove default implementation
+    /// <summary>
+    /// Gets the localized label used before a parameter's exhaustive allowed values.
+    /// </summary>
+    /// <returns>The localized allowed values label.</returns>
+    string GetAllowedValuesLabel() => "allowed";
+
     /// <summary>
     /// Gets the localized display text for a parameter's default value.
     /// </summary>

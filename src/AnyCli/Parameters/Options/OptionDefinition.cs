@@ -45,6 +45,8 @@ internal sealed class OptionDefinition(
 
     public HelpText DefaultValueDisplay => _default.DisplayText;
 
+    public HintValuesInfo HintValues { get; private set; } = HintValuesInfo.Empty;
+
     internal DefaultValueInfo? GetDefaultValueInfo() => _default.ToInfo(HasInitializer);
 
     public void SetDefaultValue(object? value)
@@ -61,6 +63,11 @@ internal sealed class OptionDefinition(
     public void SetDefaultValueDisplay(HelpText display)
     {
         _default = _default.WithDisplay(display);
+    }
+
+    public void SetHintValues(IReadOnlyList<string> hintValues, bool isExhaustive = false)
+    {
+        HintValues = new HintValuesInfo(hintValues, isExhaustive);
     }
 
     public void SetHasInitializer()

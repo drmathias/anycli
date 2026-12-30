@@ -35,7 +35,7 @@ public class DefaultHelpRendererTests
 
         Options:
             --count        Number of items [default: three items]
-            --mode         Processing mode [default: text]
+            --mode         Processing mode [default: text] [allowed: text, json]
             --verbose      Enable verbose output
             -h, --help     Prints help information
             -v, --version  Prints version information
@@ -101,7 +101,7 @@ public class DefaultHelpRendererTests
 
         Opciones:
             --count        Número de elementos [predeterminado: tres elementos]
-            --mode         Modo de procesamiento [predeterminado: text]
+            --mode         Modo de procesamiento [predeterminado: text] [permitidos: text, json]
             --verbose      Habilitar salida detallada
             -h, --help     Muestra la información de ayuda
             -v, --version  Muestra la información de versión

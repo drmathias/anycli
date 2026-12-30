@@ -169,11 +169,25 @@ public sealed class DefaultHelpRenderer : IHelpRenderer
     {
         var resolved = _textProvider.GetDescription(new HelpDescriptionContext(command, description, option, argument));
 
-        var text = GetDefaultValueText(option, argument);
-        if (text is null) return resolved;
+        var parts = new List<string>(3);
+        if (resolved.Length > 0) parts.Add(resolved);
 
-        var defaultValue = $"[{_textProvider.GetDefaultValueLabel()}: {text}]";
-        return resolved.Length == 0 ? defaultValue : $"{resolved} {defaultValue}";
+        var defaultText = GetDefaultValueText(option, argument);
+        if (defaultText is not null)
+        {
+            parts.Add($"[{_textProvider.GetDefaultValueLabel()}: {defaultText}]");
+        }
+
+        var hintValues = option?.HintValues ?? argument?.HintValues ?? HintValuesInfo.Empty;
+        if (!hintValues.IsEmpty)
+        {
+            var label = hintValues.IsExhaustive
+                ? _textProvider.GetAllowedValuesLabel()
+                : _textProvider.GetHintValuesLabel();
+            parts.Add($"[{label}: {string.Join(", ", hintValues.Values)}]");
+        }
+
+        return string.Join(' ', parts);
     }
 
     private string? GetDefaultValueText(OptionInfo? option, ArgumentInfo? argument)

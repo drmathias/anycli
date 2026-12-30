@@ -326,6 +326,7 @@ public sealed partial class CommandParametersGenerator
                     diagnostics.Add(CreateAmbiguousParserDiagnostic(property, parsePlan));
                 }
 
+                var (hintValues, hintValuesAreExhaustive) = GetHintValues(property, valueType);
                 arguments.Add(new ArgumentModel(
                     name,
                     helpText,
@@ -344,6 +345,8 @@ public sealed partial class CommandParametersGenerator
                     defaultProviderKind,
                     hasInitializer,
                     defaultDisplay,
+                    hintValues,
+                    hintValuesAreExhaustive,
                     parsePlan));
             }
         }
@@ -641,6 +644,7 @@ public sealed partial class CommandParametersGenerator
             diagnostics.Add(CreateAmbiguousParserDiagnostic(property, parsePlan));
         }
 
+        var (hintValues, hintValuesAreExhaustive) = GetHintValues(property, valueType);
         return new OptionModel(
             name,
             aliases,
@@ -657,6 +661,8 @@ public sealed partial class CommandParametersGenerator
             defaultProviderKind,
             hasInitializer,
             defaultDisplay,
+            hintValues,
+            hintValuesAreExhaustive,
             parsePlan);
     }
 }
