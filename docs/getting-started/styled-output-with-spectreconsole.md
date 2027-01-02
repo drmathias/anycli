@@ -1,5 +1,5 @@
 ---
-title: Styled terminal output with Spectre.Console and Native AOT
+title: Styled output with Spectre.Console and AOT
 description: Render Spectre.Console tables, markup, styled help, and colored errors in a Native AOT-compatible .NET CLI app using AnyCli.SpectreConsole.
 ---
 

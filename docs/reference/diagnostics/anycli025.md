@@ -1,6 +1,6 @@
 ---
 title: "ANYCLI025: Ambiguous default value provider"
-description: Resolve AnyCLI compiler warning ANYCLI025 when a default value provider implements both IDefaultValueProvider<T> and IAsyncDefaultValueProvider<T>.
+description: Resolve AnyCLI warning ANYCLI025 when a class implements both synchronous and asynchronous default value providers.
 ---
 
 <!--

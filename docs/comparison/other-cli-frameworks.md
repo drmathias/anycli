@@ -1,6 +1,6 @@
 ---
-title: "Comparing .NET CLI frameworks: AnyCLI, System.CommandLine, Spectre.Console.Cli, and ConsoleAppFramework"
-description: Compare AnyCLI with System.CommandLine, Spectre.Console.Cli, ConsoleAppFramework, CliFx, and XenoAtom.CommandLine on Native AOT, programming model, DI, localization, testing, and performance.
+title: Compare AnyCLI with other .NET CLI frameworks
+description: Compare AnyCLI, System.CommandLine, Spectre.Console.Cli, and ConsoleAppFramework on Native AOT, DI, localization, and testing.
 ---
 
 <!--

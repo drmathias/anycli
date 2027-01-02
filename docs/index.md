@@ -1,6 +1,6 @@
 ---
-title: Source-Generated, Native AOT Command-Line Framework for .NET
-description: AnyCLI is a source-generated, Native AOT-ready command-line framework for C# and .NET 10 and 11 with typed parameters, DI, localization, testing, and Spectre.Console support.
+title: Build .NET CLIs: AOT, Spectre.Console, DI & Testing
+description: Source-generated, reflection-free .NET command-line framework with typed parameters, localization, and built-in test harness.
 ---
 
 <!--
@@ -21,17 +21,17 @@ SPDX-License-Identifier: MIT
 AnyCLI is a source-generated, Native AOT-ready command-line framework for C# and .NET 10 and 11. It binds typed positional arguments and named options at compile time with no runtime reflection, and includes built-in help, structured errors with "did you mean" suggestions, provider-agnostic dependency injection, an end-to-end testing harness, an AOT-compatible Spectre.Console adapter, and out-of-the-box localization in English, French, German, Spanish, Brazilian Portuguese, Italian, and Dutch.
 
 <p>
-  <img src="images/dotdeploy-help.gif" alt="AnyCLI help output for the release command, aliased from root --help, cycling through default, Spectre.Console default, and three custom styles in English, French, Spanish, and German" width="100%">
+  <img src="images/dotdeploy-help.gif" alt="AnyCLI help output for the release command across default, Spectre.Console, and custom styles" width="100%">
 </p>
 
 ## Packages
 
 | Package | NuGet | Details |
 | --- | --- | --- |
-| [`AnyCli`](https://www.nuget.org/packages/AnyCli) | [![NuGet](https://img.shields.io/nuget/v/AnyCli?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli) [![Downloads](https://img.shields.io/nuget/dt/AnyCli?label=downloads)](https://www.nuget.org/packages/AnyCli) | Core framework for building CLI applications. |
-| [`AnyCli.Testing`](https://www.nuget.org/packages/AnyCli.Testing) | [![NuGet](https://img.shields.io/nuget/v/AnyCli.Testing?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.Testing) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.Testing?label=downloads)](https://www.nuget.org/packages/AnyCli.Testing) | Test utilities for AnyCLI applications. |
-| [`AnyCli.SpectreConsole`](https://www.nuget.org/packages/AnyCli.SpectreConsole) | [![NuGet](https://img.shields.io/nuget/v/AnyCli.SpectreConsole?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.SpectreConsole?label=downloads)](https://www.nuget.org/packages/AnyCli.SpectreConsole) | Native AOT-compatible Spectre.Console adapter for styled output, tables, markup, and rich help and error rendering. |
-| [`AnyCli.SpectreConsole.Testing`](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) | [![NuGet](https://img.shields.io/nuget/v/AnyCli.SpectreConsole.Testing?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) [![Downloads](https://img.shields.io/nuget/dt/AnyCli.SpectreConsole.Testing?label=downloads)](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) | Test utilities for AnyCLI applications that use the Spectre.Console adapter. |
+| [`AnyCli`](https://www.nuget.org/packages/AnyCli) | [![AnyCli on NuGet](https://img.shields.io/nuget/v/AnyCli?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli) [![AnyCli downloads](https://img.shields.io/nuget/dt/AnyCli?label=downloads)](https://www.nuget.org/packages/AnyCli) | Core framework for building CLI applications. |
+| [`AnyCli.Testing`](https://www.nuget.org/packages/AnyCli.Testing) | [![AnyCli.Testing on NuGet](https://img.shields.io/nuget/v/AnyCli.Testing?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.Testing) [![AnyCli.Testing downloads](https://img.shields.io/nuget/dt/AnyCli.Testing?label=downloads)](https://www.nuget.org/packages/AnyCli.Testing) | Test utilities for AnyCLI applications. |
+| [`AnyCli.SpectreConsole`](https://www.nuget.org/packages/AnyCli.SpectreConsole) | [![AnyCli.SpectreConsole on NuGet](https://img.shields.io/nuget/v/AnyCli.SpectreConsole?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole) [![AnyCli.SpectreConsole downloads](https://img.shields.io/nuget/dt/AnyCli.SpectreConsole?label=downloads)](https://www.nuget.org/packages/AnyCli.SpectreConsole) | Native AOT-compatible Spectre.Console adapter for styled output, tables, markup, and rich help and error rendering. |
+| [`AnyCli.SpectreConsole.Testing`](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) | [![AnyCli.SpectreConsole.Testing on NuGet](https://img.shields.io/nuget/v/AnyCli.SpectreConsole.Testing?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) [![AnyCli.SpectreConsole.Testing downloads](https://img.shields.io/nuget/dt/AnyCli.SpectreConsole.Testing?label=downloads)](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) | Test utilities for AnyCLI applications that use the Spectre.Console adapter. |
 
 Install the core package:
 

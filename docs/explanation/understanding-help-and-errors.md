@@ -1,6 +1,6 @@
 ---
-title: Understanding help, errors, and output streams in a .NET CLI
-description: Learn how AnyCLI separates command-line parsing errors, command exceptions, cancellation, stdout/stderr channels, and Spectre.Console presentation.
+title: Understanding CLI help, errors, and output
+description: Learn how AnyCLI separates parsing errors, command exceptions, cancellation, stdout/stderr channels, and Spectre.Console output.
 ---
 
 <!--

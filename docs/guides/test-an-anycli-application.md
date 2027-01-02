@@ -1,6 +1,6 @@
 ---
 title: How to test a .NET CLI application end-to-end
-description: Test C# CLI commands, argument parsing, stdout, stderr, interactive stdin prompts, and exit codes in-process with CliTestHarness and any .NET test framework.
+description: Test C# CLI commands, arguments, stdout, stderr, stdin prompts, and exit codes in-process with CliTestHarness and any .NET test framework.
 ---
 
 <!--

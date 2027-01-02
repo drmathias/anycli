@@ -1,6 +1,6 @@
 ---
-title: "ANYCLI027: Nested parameter type requires partial containing types"
-description: Fix AnyCLI compiler error ANYCLI027 by marking every containing type of a nested parameter or global options class as partial, or moving it to top level.
+title: "ANYCLI027: Nested types must be partial"
+description: Fix AnyCLI error ANYCLI027 by marking every containing type of a nested parameter class as partial, or moving it to top level.
 ---
 
 <!--

@@ -1,6 +1,6 @@
 ---
 title: Parameter parsing reference
-description: Compile-time parser resolution order for string, enum, ISpanParsable, IParsable, collections, and custom sync or async parameter parsers in AnyCLI.
+description: Parser resolution order for string, enum, ISpanParsable, IParsable, collections, and custom sync or async parameter parsers.
 ---
 
 <!--

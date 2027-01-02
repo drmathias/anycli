@@ -1,6 +1,6 @@
 ---
 title: Expose CLI consoles to DI services with AsyncLocal
-description: Share the active IConsole and Spectre.Console IAnsiConsole instances with deep DI services in a .NET CLI app using an interceptor and AsyncLocal.
+description: Share the active IConsole and IAnsiConsole instances with deep DI services in a .NET CLI app using an interceptor and AsyncLocal.
 ---
 
 <!--

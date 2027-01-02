@@ -1,6 +1,6 @@
 ---
 title: "ANYCLI002: Invalid parameter parser"
-description: Fix AnyCLI compiler error ANYCLI002 by implementing IParameterParser<T> or IAsyncParameterParser<T> for the matching parameter property type.
+description: Fix AnyCLI error ANYCLI002 by implementing IParameterParser<T> or IAsyncParameterParser<T> for the parameter property type.
 ---
 
 <!--

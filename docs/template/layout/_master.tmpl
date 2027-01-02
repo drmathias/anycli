@@ -67,13 +67,14 @@
 
   {{^redirect_url}}
   <body class="tex2jax_ignore" data-layout="{{_layout}}{{layout}}" data-yaml-mime="{{yamlmime}}">
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="bg-body border-bottom">
       {{^_disableNavbar}}
-      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation" aria-label="Primary">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="{{_appLogoUrl}}{{^_appLogoUrl}}{{_rel}}{{_localeRoot}}./{{/_appLogoUrl}}">
-            <img id="logo" class="svg" src="{{_rel}}{{{_appLogoPath}}}{{^_appLogoPath}}logo.svg{{/_appLogoPath}}" alt="{{_appName}}">
-            {{_appName}}
+            <img id="logo" class="svg" src="{{_rel}}{{{_appLogoPath}}}{{^_appLogoPath}}logo.svg{{/_appLogoPath}}" alt="" width="125" height="40">
+            {{_appName}}<span class="visually-hidden"> home</span>
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="{{__global.toggleNavigation}}">
             <i class="bi bi-three-dots"></i>
@@ -107,7 +108,7 @@
       {{/_disableNavbar}}
     </header>
 
-    <main class="container-xxl">
+    <main class="container-xxl" id="main-content">
       {{^_disableToc}}
       <div class="toc-offcanvas">
         <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
@@ -116,7 +117,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="{{__global.close}}"></button>
           </div>
           <div class="offcanvas-body">
-            <nav class="toc" id="toc"></nav>
+            <nav class="toc" id="toc" aria-label="Table of contents"></nav>
           </div>
         </div>
       </div>
@@ -133,7 +134,7 @@
           {{/_disableToc}}
 
           {{^_disableBreadcrumb}}
-          <nav id="breadcrumb"></nav>
+          <nav id="breadcrumb" aria-label="Breadcrumb"></nav>
           {{/_disableBreadcrumb}}
         </div>
 
@@ -160,7 +161,7 @@
 
       {{^_disableAffix}}
       <div class="affix">
-        <nav id="affix"></nav>
+        <nav id="affix" aria-label="On this page"></nav>
       </div>
       {{/_disableAffix}}
     </main>

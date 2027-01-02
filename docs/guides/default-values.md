@@ -1,6 +1,6 @@
 ---
-title: Set default values and runtime providers for CLI parameters
-description: Configure default values for .NET CLI options and arguments using property initializers, sync or async default value providers, and help display metadata.
+title: Set default values for CLI parameters
+description: Set .NET CLI option and argument defaults with property initializers, sync or async value providers, and help display metadata.
 ---
 
 <!--

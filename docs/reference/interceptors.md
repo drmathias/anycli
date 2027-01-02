@@ -1,6 +1,6 @@
 ---
 title: Command interceptors reference
-description: Reference for AnyCLI command interceptor interfaces, context and parsed value shapes, registration order, DI scoping, short-circuiting, and cancellation.
+description: Command interceptor interfaces, context and parsed values, registration order, DI scoping, short-circuiting, and cancellation.
 ---
 
 <!--

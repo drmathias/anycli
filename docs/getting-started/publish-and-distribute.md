@@ -1,5 +1,5 @@
 ---
-title: Publish a .NET CLI app as a .NET tool or Native AOT executable
+title: Publish as a .NET tool or Native AOT app
 description: Configure --version, package a C# CLI as a global .NET tool on NuGet, or publish a standalone Native AOT executable with fast startup.
 ---
 

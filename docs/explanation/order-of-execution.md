@@ -1,6 +1,6 @@
 ---
 title: Command execution lifecycle and order of execution
-description: Understand how AnyCLI resolves commands, parses arguments and global options, binds typed parameters, handles help or errors, and runs interceptors.
+description: How AnyCLI resolves commands, parses arguments, binds typed parameters, handles help or errors, and runs interceptors.
 ---
 
 <!--

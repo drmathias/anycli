@@ -1,6 +1,6 @@
 ---
 title: Command-line syntax reference
-description: Reference for positional arguments, long and short options, grouped boolean flags, end-of-options (--), global options, help, version, and errors in AnyCLI.
+description: Syntax for positional arguments, short and long options, grouped flags, --, global options, help, version, and errors.
 ---
 
 <!--

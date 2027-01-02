@@ -1,6 +1,6 @@
 ---
 title: Localize CLI help and error messages in .NET
-description: Configure UI and formatting cultures, override built-in translations, add new languages with .resx resources, and localize command descriptions in AnyCLI.
+description: Configure cultures, override translations, add languages with .resx resources, and localize command descriptions in AnyCLI.
 ---
 
 <!--

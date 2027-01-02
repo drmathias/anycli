@@ -1,5 +1,5 @@
 ---
-title: Changelog
+title: Changelog and release notes
 description: Release history, highlights, and breaking changes for stable versions of the AnyCLI .NET command-line framework.
 _disableToc: true
 ---
@@ -17,11 +17,11 @@ All notable changes to AnyCLI are documented here. Only stable releases are list
 ## v2.2.0
 **30 December 2026**
 
-#### Highlights
+### Highlights in v2.2.0
 
-- Enums now list allowed values in help output
+- Enums now list [allowed values](guides/hint-values.md) in help output
 
-#### Added
+### Added in v2.2.0
 
 - `[HintValues]` attribute for providing hints for argument and option values in help output. An `IsExhaustive` property is included and can be set to true when defining a closed set of accepted values
 - Default and Spectre.Console help renderers display allowed enum values automatically
@@ -29,7 +29,7 @@ All notable changes to AnyCLI are documented here. Only stable releases are list
 - `IHelpTextProvider.GetHintValuesLabel()` and `IHelpTextProvider.GetAllowedValuesLabel()`
 - `HelpTextResourceKeys.HintValues` and `HelpTextResourceKeys.AllowedValues`, with translations for all shipped cultures
 
-#### Changed
+### Changed in v2.2.0
 
 - Default Spectre.Console `OptionsPlaceholderStyle` and `OptionStyle` changed to `Color.Olive`. Using the same color for the options placeholder and option syntax visually groups them, consistent with the existing argument styling.
 
@@ -51,7 +51,7 @@ All notable changes to AnyCLI are documented here. Only stable releases are list
 ## v2.1.1
 **14 December 2026**
 
-#### Highlights
+### Highlights in v2.1.1
 
   - Invocation time reduced ~50% to 540.957 ns with allocations reduced from 1360B to 416B
   - Improved cold start performance by ~30%
@@ -59,16 +59,16 @@ All notable changes to AnyCLI are documented here. Only stable releases are list
 ## v2.1.0
 **14 December 2026**
 
-#### Highlights
+### Highlights in v2.1.0
 
-- Suggestions are now included in error messages for command and options typos
+- Suggestions are now included in error messages for command and options typos; see [configure typo suggestions](guides/configure-typo-suggestions.md)
 
-#### Added
+### Added in v2.1.0
 
 - Default error suggestions for commands and options
 - `SuggestionOptions.MaxSuggestions` can control how many suggestions are displayed and the matching algorithm can be customised with a custom `ISuggestionMatcher`
 
-#### Deprecated
+### Deprecated
 
 - `UnknownCommandError.AvailableCommands` and `MissingSubcommandError.AvailableCommands`. These properties will be removed in the next major release. Use `UnknownCommandError.ValidCandidates` and `MissingSubcommandError.ValidCandidates` instead.
 
@@ -80,15 +80,15 @@ All notable changes to AnyCLI are documented here. Only stable releases are list
 ## v2.0.0
 **06 December 2026**
 
-#### Highlights
+### Highlights in v2.0.0
 
-- Added one dependency injection scope per `RunAsync` call when the configured provider exposes `IServiceScopeFactory`
-- Added `AnyCli.Testing` and `AnyCli.SpectreConsole.Testing` packages
+- Added one [dependency injection scope](getting-started/dependency-injection.md) per `RunAsync` call when the configured provider exposes `IServiceScopeFactory`
+- Added `AnyCli.Testing` and `AnyCli.SpectreConsole.Testing` packages; see [testing a CLI app](guides/test-an-anycli-application.md)
 - Reworked the Spectre.Console adapter around application-level console options and to provide a clearer mental model
 - Replaced exposed service providers on help and error contexts with factory interfaces
 - Added lower-bound dependency versions per target framework
 
-#### Added
+### Added in v2.0.0
 
 - Support for scoped dependency lifetimes
 - `AnyCli.Testing` package with `CliTestHarness`, that can capture and coordinate input, output and error streams
@@ -99,7 +99,7 @@ All notable changes to AnyCLI are documented here. Only stable releases are list
 - `WritingTo` and `GetAnsiConsole(WritingTo)` for command, help, interceptor and error contexts
 - `net10.0` package dependency on `Microsoft.Extensions.DependencyInjection.Abstractions` 10.0.0
 
-#### Changed
+### Changed in v2.0.0
 
 - Help and error contexts no longer expose `ServiceProvider`; type-based factories are resolved from the active service provider when one is configured (the per-run scope when `IServiceScopeFactory` is available), falling back to a public parameterless constructor
 - `CommandErrorContext.Console` is now `IConsoleWriter`, allowing error handling to access both standard output and standard error
@@ -107,7 +107,7 @@ All notable changes to AnyCLI are documented here. Only stable releases are list
 - `SpectreConsoleOptions.Interactive` now defaults to `InteractionSupport.Detect`
 - Spectre console instances are cached per writer and options
 
-#### Breaking changes
+### Breaking changes
 
 - Removed the `AnsiConsole` properties from command, help, interceptor and error contexts; use `GetAnsiConsole(WritingTo)` instead
 - Removed `SpectreConsoleAdapter.Create(IConsole)` and `SpectreConsoleAdapter.CreateError(IConsole)`. These methods are no longer required; configure Spectre options with `ConsoleAppBuilder.ConfigureSpectreConsole` instead
@@ -125,7 +125,7 @@ All notable changes to AnyCLI are documented here. Only stable releases are list
 
 Initial stable release. Thanks to all who provided feedback. From here on, Semantic Versioning will be followed.
 
-#### Highlights
+### Highlights in v1.0.0
 
 - `AnyCli` and `AnyCli.SpectreConsole` packages
 - Command registration and execution

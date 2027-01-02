@@ -1,6 +1,6 @@
 ---
-title: Write synchronous CLI commands and subcommands in C#
-description: Implement synchronous commands with typed parameters, no parameters, typed enum exit codes, and executable parent commands with subcommands.
+title: Write synchronous CLI commands in C#
+description: Implement synchronous commands with typed parameters, enum exit codes, and executable parent commands with subcommands.
 ---
 
 <!--

@@ -1,6 +1,6 @@
 ---
 title: Build your first .NET CLI app in C#
-description: Create a Native AOT-compatible .NET command-line app in C# using AnyCLI with built-in help, structured errors with typo suggestions, and async commands.
+description: "Create a Native AOT-compatible .NET CLI app in C# with AnyCLI: typed parameters, built-in help, structured errors, and async commands."
 ---
 
 <!--

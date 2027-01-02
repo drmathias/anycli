@@ -1,6 +1,6 @@
 ---
-title: Spectre.Console adapter reference (Native AOT-compatible)
-description: Connect AnyCLI commands, help, and errors to Spectre.Console for styled terminal output and interactive testing while keeping Native AOT compatibility.
+title: Spectre.Console adapter reference
+description: Connect AnyCLI commands, help, and errors to Spectre.Console for styled terminal output and testing while keeping Native AOT compatibility.
 ---
 
 <!--

@@ -1,6 +1,6 @@
 ---
 title: Configure typo suggestions
-description: Configure "did you mean" suggestions for unknown commands and options, disable them when needed, customize the matching strategy, and localize the suggestion wording.
+description: Configure "did you mean" suggestions for unknown commands and options, disable them, customize matching, and localize the wording.
 ---
 
 <!--

@@ -1,6 +1,6 @@
 ---
-title: Handle Ctrl+C, SIGTERM, and CancellationToken in a .NET CLI app
-description: Wire Console.CancelKeyPress and PosixSignalRegistration to a CancellationToken, stop async commands and Spectre.Console spinners cleanly, and enforce timeouts with interceptors.
+title: Handle Ctrl+C, SIGTERM, and cancellation
+description: Wire CancelKeyPress and PosixSignalRegistration to a CancellationToken, stop commands and spinners cleanly, and enforce timeouts.
 ---
 
 <!--

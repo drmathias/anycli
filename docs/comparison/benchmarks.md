@@ -1,6 +1,6 @@
 ---
-title: ".NET CLI framework benchmarks: invocation speed and Native AOT cold start"
-description: BenchmarkDotNet comparison of AnyCLI, ConsoleAppFramework, XenoAtom.CommandLine, System.CommandLine, CliFx, and Spectre.Console.Cli for invocation, JIT cold start, and Native AOT cold start.
+title: ".NET CLI benchmarks: speed and Native AOT"
+description: "BenchmarkDotNet results for AnyCLI and other .NET CLI frameworks: invocation speed, JIT, and Native AOT cold start."
 ---
 
 <!--

@@ -1,6 +1,6 @@
 ---
-title: Customize command-line parsing errors and exit codes in C#
-description: Override error messages, change error presentation or Spectre.Console styling, replace the error handler, and map command-line errors to custom exit codes.
+title: Customize CLI errors and exit codes
+description: Override CLI error messages and Spectre.Console styling, replace the error handler, and map command-line errors to custom exit codes.
 ---
 
 <!--

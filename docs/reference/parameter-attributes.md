@@ -1,6 +1,6 @@
 ---
 title: Parameter attributes reference
-description: Reference for Argument, OptionalArgument, VariadicArgument, Option, RequiredOption, GlobalOptions, collections, defaults, and help attributes in AnyCLI.
+description: Reference for Argument, OptionalArgument, VariadicArgument, Option, RequiredOption, GlobalOptions, collections, and help attributes.
 ---
 
 <!--
