@@ -17,7 +17,10 @@ Use this guide when the application needs its own translated text, a language th
 
 ## See it in action
 
-![Terminal recording showing localized help and error output](../images/recordings/guides/localize-help-and-errors.gif)
+<video autoplay loop muted playsinline width="775" height="329" poster="../images/recordings/guides/localize-help-and-errors.webp" aria-label="Terminal recording showing localized help and error output">
+  <source src="../images/recordings/guides/localize-help-and-errors.webm" type="video/webm">
+  <source src="../images/recordings/guides/localize-help-and-errors.mp4" type="video/mp4">
+</video>
 
 ## Configure the cultures
 

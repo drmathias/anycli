@@ -32,7 +32,7 @@ The version is shown by `--version`:
 dotnet run -- --version
 ```
 
-![todo version output](../images/todo-version.png)
+![todo version output](../images/todo-version.webp)
 
 For more information on versioning and to see the recommended practices for setting the version, see [Wire up the app version](../guides/wire-up-the-app-version.md).
 
@@ -112,7 +112,10 @@ On Windows the file is `TodoCli.exe`. Native AOT requires the platform's C++ too
 
 ## See it in action
 
-![Terminal recording showing app version and help output](../images/recordings/your-first-cli-app/10-publish-and-distribute.gif)
+<video autoplay loop muted playsinline width="775" height="329" poster="../images/recordings/your-first-cli-app/10-publish-and-distribute.webp" aria-label="Terminal recording showing app version and help output">
+  <source src="../images/recordings/your-first-cli-app/10-publish-and-distribute.webm" type="video/webm">
+  <source src="../images/recordings/your-first-cli-app/10-publish-and-distribute.mp4" type="video/mp4">
+</video>
 
 ## Next
 

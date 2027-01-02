@@ -15,7 +15,10 @@ Async commands and interceptors receive a `CancellationToken`. Use it to stop wo
 
 ## See it in action
 
-![Terminal recording showing a Spectre.Console spinner and cancellation](../images/recordings/guides/handle-cancellation.gif)
+<video autoplay loop muted playsinline width="775" height="235" poster="../images/recordings/guides/handle-cancellation.webp" aria-label="Terminal recording showing a Spectre.Console spinner and cancellation">
+  <source src="../images/recordings/guides/handle-cancellation.webm" type="video/webm">
+  <source src="../images/recordings/guides/handle-cancellation.mp4" type="video/mp4">
+</video>
 
 ## Wire Ctrl+C to a token
 

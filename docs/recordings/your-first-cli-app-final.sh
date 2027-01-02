@@ -24,7 +24,7 @@ record_main() {
     export RECORDING_TYPE_DELAY_MS="${RECORDING_TYPE_DELAY_MS:-133}"
     export RECORDING_HELP_ROWS="${RECORDING_HELP_ROWS:-28}"
 
-    record_terminal "$app_dir" "$output_dir/00-final-app.gif" \
+    record_terminal "$app_dir" "$output_dir/00-final-app.webm" \
         "todo --version" \
         "todo --help" \
         "todo add --help" \

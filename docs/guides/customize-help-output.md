@@ -21,7 +21,10 @@ Choose the smallest level that solves the problem.
 
 ## See it in action
 
-![Terminal recording showing custom help output](../images/recordings/guides/customize-help-output.gif)
+<video autoplay loop muted playsinline width="775" height="329" poster="../images/recordings/guides/customize-help-output.webp" aria-label="Terminal recording showing custom help output">
+  <source src="../images/recordings/guides/customize-help-output.webm" type="video/webm">
+  <source src="../images/recordings/guides/customize-help-output.mp4" type="video/mp4">
+</video>
 
 ## Change help text and localization
 

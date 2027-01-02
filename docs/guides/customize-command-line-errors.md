@@ -15,7 +15,10 @@ Command-line errors are separate from exceptions thrown by command bodies. This 
 
 ## See it in action
 
-![Terminal recording showing a custom command-line error](../images/recordings/guides/customize-command-line-errors.gif)
+<video autoplay loop muted playsinline width="775" height="235" poster="../images/recordings/guides/customize-command-line-errors.webp" aria-label="Terminal recording showing a custom command-line error">
+  <source src="../images/recordings/guides/customize-command-line-errors.webm" type="video/webm">
+  <source src="../images/recordings/guides/customize-command-line-errors.mp4" type="video/mp4">
+</video>
 
 ## Change error messages
 

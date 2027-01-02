@@ -11,6 +11,19 @@ div.section.h4 {
   margin-top: 1.6rem;
 }
 
+article video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-bottom: 0.5rem;
+}
+
+article img.docs-badge {
+  height: 20px;
+  width: auto;
+  vertical-align: middle;
+}
+
 .skip-link {
   position: absolute;
   top: -4rem;

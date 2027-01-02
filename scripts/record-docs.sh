@@ -19,10 +19,10 @@ Available scenarios:
   guides
 
 Requirements:
-  asciinema, agg, expect, dotnet, python3
+  asciinema, agg, ffmpeg, expect, dotnet, python3
 
-On macOS, install asciinema and agg with:
-  brew install asciinema agg
+On macOS, install asciinema, agg, and ffmpeg with:
+  brew install asciinema agg ffmpeg
 
 Set RECORDING_STEPS to record selected tutorial steps, for example:
   RECORDING_STEPS="03 08" scripts/record-docs.sh your-first-cli-app
@@ -44,7 +44,7 @@ if [[ ! -f "$SCENARIO_SCRIPT" ]]; then
     exit 1
 fi
 
-for command in asciinema agg expect dotnet python3; do
+for command in asciinema agg ffmpeg expect dotnet python3; do
     if ! command -v "$command" >/dev/null 2>&1; then
         printf 'Missing required command: %s\n' "$command" >&2
         exit 1

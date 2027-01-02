@@ -164,7 +164,10 @@ The app now depends on `ITodoStore`, so tests can replace JSON persistence with 
 
 ## See it in action
 
-![Terminal recording showing the todo app running with dependency injection](../images/recordings/your-first-cli-app/04-dependency-injection.gif)
+<video autoplay loop muted playsinline width="775" height="235" poster="../images/recordings/your-first-cli-app/04-dependency-injection.webp" aria-label="Terminal recording showing the todo app running with dependency injection">
+  <source src="../images/recordings/your-first-cli-app/04-dependency-injection.webm" type="video/webm">
+  <source src="../images/recordings/your-first-cli-app/04-dependency-injection.mp4" type="video/mp4">
+</video>
 
 ## Next
 

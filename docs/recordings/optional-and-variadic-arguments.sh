@@ -15,7 +15,7 @@ record_main() {
     record_copy_fixture "$fixture_dir" "$app_dir"
     record_build_app "$app_dir"
 
-    record_terminal "$app_dir" "$output_dir/optional-and-variadic-arguments.gif" \
+    record_terminal "$app_dir" "$output_dir/optional-and-variadic-arguments.webm" \
         "dotnet run -- copy input.txt" \
         "dotnet run -- copy input.txt output.txt" \
         "dotnet run -- tag docs" \

@@ -15,7 +15,10 @@ Use `[RequiredOption]` when a command cannot run without a named option.
 
 ## See it in action
 
-![Terminal recording showing a required option](../images/recordings/guides/required-options.gif)
+<video autoplay loop muted playsinline width="775" height="235" poster="../images/recordings/guides/required-options.webp" aria-label="Terminal recording showing a required option">
+  <source src="../images/recordings/guides/required-options.webm" type="video/webm">
+  <source src="../images/recordings/guides/required-options.mp4" type="video/mp4">
+</video>
 
 ```csharp
 public sealed partial record DeployParameters

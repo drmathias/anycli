@@ -228,7 +228,7 @@ List the tasks:
 dotnet run -- list
 ```
 
-![todo task list rendered as a Spectre.Console table](../images/todo-list-table.png)
+![todo task list rendered as a Spectre.Console table](../images/todo-list-table.webp)
 
 Command-line errors are styled too:
 
@@ -236,7 +236,7 @@ Command-line errors are styled too:
 dotnet run -- add "Write docs" --unknown
 ```
 
-![todo command-line error rendered with Spectre.Console styling](../images/todo-error.png)
+![todo command-line error rendered with Spectre.Console styling](../images/todo-error.webp)
 
 ## Learn more
 
@@ -245,7 +245,10 @@ dotnet run -- add "Write docs" --unknown
 
 ## See it in action
 
-![Terminal recording showing styled table and error output](../images/recordings/your-first-cli-app/08-styled-output.gif)
+<video autoplay loop muted playsinline width="775" height="235" poster="../images/recordings/your-first-cli-app/08-styled-output.webp" aria-label="Terminal recording showing styled table and error output">
+  <source src="../images/recordings/your-first-cli-app/08-styled-output.webm" type="video/webm">
+  <source src="../images/recordings/your-first-cli-app/08-styled-output.mp4" type="video/mp4">
+</video>
 
 ## Next
 

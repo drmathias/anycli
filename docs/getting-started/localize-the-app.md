@@ -303,7 +303,7 @@ On Windows PowerShell:
 $env:TODO_LANG="es"; dotnet run -- add --help
 ```
 
-![Spanish help output for the add command](../images/todo-help-es.png)
+<img src="../images/todo-help-es.webp" srcset="../images/todo-help-es-650.webp 650w, ../images/todo-help-es.webp 1298w" sizes="(max-width: 700px) 100vw, 650px" alt="Spanish help output for the add command">
 
 The command description, argument description, option description, global option description, built-in help text, and application command output all come from the selected culture. Built-in command-line errors are localized in the same way.
 
@@ -315,7 +315,10 @@ The command description, argument description, option description, global option
 
 ## See it in action
 
-![Terminal recording showing Spanish help and list output](../images/recordings/your-first-cli-app/09-localize-the-app.gif)
+<video autoplay loop muted playsinline width="775" height="329" poster="../images/recordings/your-first-cli-app/09-localize-the-app.webp" aria-label="Terminal recording showing Spanish help and list output">
+  <source src="../images/recordings/your-first-cli-app/09-localize-the-app.webm" type="video/webm">
+  <source src="../images/recordings/your-first-cli-app/09-localize-the-app.mp4" type="video/mp4">
+</video>
 
 ## Next
 

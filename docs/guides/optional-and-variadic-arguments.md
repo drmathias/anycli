@@ -15,7 +15,10 @@ Use `[OptionalArgument]` when a positional value can be omitted and `[VariadicAr
 
 ## See it in action
 
-![Terminal recording showing optional and variadic arguments](../images/recordings/guides/optional-and-variadic-arguments.gif)
+<video autoplay loop muted playsinline width="775" height="235" poster="../images/recordings/guides/optional-and-variadic-arguments.webp" aria-label="Terminal recording showing optional and variadic arguments">
+  <source src="../images/recordings/guides/optional-and-variadic-arguments.webm" type="video/webm">
+  <source src="../images/recordings/guides/optional-and-variadic-arguments.mp4" type="video/mp4">
+</video>
 
 ## Optional arguments
 

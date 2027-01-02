@@ -147,7 +147,7 @@ dotnet run -- add "Write docs" --priority high --log-level debug
 cat todo.log
 ```
 
-<p><img src="../images/todo-log-level.png" alt="todo log file showing debug and information entries" width="100%"></p>
+<p><img src="../images/todo-log-level.webp" alt="todo log file showing debug and information entries" width="100%"></p>
 
 The debug message is now written to the log file.
 
@@ -159,7 +159,10 @@ dotnet run -- --log-level debug add "Write docs" --priority high
 
 ## See it in action
 
-![Terminal recording showing log level controlled by a global option](../images/recordings/your-first-cli-app/06-global-options.gif)
+<video autoplay loop muted playsinline width="775" height="235" poster="../images/recordings/your-first-cli-app/06-global-options.webp" aria-label="Terminal recording showing log level controlled by a global option">
+  <source src="../images/recordings/your-first-cli-app/06-global-options.webm" type="video/webm">
+  <source src="../images/recordings/your-first-cli-app/06-global-options.mp4" type="video/mp4">
+</video>
 
 ## Next
 

@@ -15,7 +15,10 @@ Use property initializers for defaults, and default value providers when the def
 
 ## See it in action
 
-![Terminal recording showing default and overridden parameter values](../images/recordings/guides/default-values.gif)
+<video autoplay loop muted playsinline width="775" height="235" poster="../images/recordings/guides/default-values.webp" aria-label="Terminal recording showing default and overridden parameter values">
+  <source src="../images/recordings/guides/default-values.webm" type="video/webm">
+  <source src="../images/recordings/guides/default-values.mp4" type="video/mp4">
+</video>
 
 ## Options
 

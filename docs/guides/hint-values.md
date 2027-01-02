@@ -15,7 +15,10 @@ Help output can show the values a parameter accepts. Enum parameters do this aut
 
 ## See it in action
 
-![Terminal recording showing hint values and allowed values in command help output](../images/recordings/guides/hint-values.gif)
+<video autoplay loop muted playsinline width="775" height="329" poster="../images/recordings/guides/hint-values.webp" aria-label="Terminal recording showing hint values and allowed values in command help output">
+  <source src="../images/recordings/guides/hint-values.webm" type="video/webm">
+  <source src="../images/recordings/guides/hint-values.mp4" type="video/mp4">
+</video>
 
 ## Enum parameters
 

@@ -165,11 +165,16 @@ record_publish_aot() {
 
 record_terminal() {
     local app_dir="$1"
-    local gif_path="$2"
+    local video_path="$2"
     shift 2
 
     local run_name
-    run_name="$(basename "$gif_path" .gif)"
+    run_name="$(basename "$video_path" .webm)"
+    local base_path="${video_path%.webm}"
+    local webm_path="$base_path.webm"
+    local mp4_path="$base_path.mp4"
+    local poster_path="$base_path.webp"
+    local gif_path="$RECORDING_WORK_DIR/$run_name.gif"
     local cast_path="$RECORDING_WORK_DIR/$run_name.cast"
     local commands_path="$RECORDING_WORK_DIR/$run_name.commands"
     local expect_path="$RECORDING_WORK_DIR/$run_name.expect"
@@ -185,7 +190,7 @@ record_terminal() {
         fi
     done
 
-    mkdir -p "$zdotdir" "$demo_home" "$(dirname "$demo_data")" "$(dirname "$gif_path")"
+    mkdir -p "$zdotdir" "$demo_home" "$(dirname "$demo_data")" "$(dirname "$video_path")"
     printf '%s\n' "$@" > "$commands_path"
 
     cat > "$zdotdir/.zshrc" <<'ZSHRC'
@@ -277,5 +282,17 @@ EXPECT
         "$cast_path" \
         "$gif_path"
 
-    printf 'Wrote %s\n' "$gif_path"
+    ffmpeg -nostdin -y -loglevel error -i "$gif_path" -an \
+        -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" \
+        -c:v libvpx-vp9 -pix_fmt yuv420p -b:v 0 -crf 32 \
+        "$webm_path"
+    ffmpeg -nostdin -y -loglevel error -i "$gif_path" -an \
+        -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" \
+        -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -movflags +faststart \
+        "$mp4_path"
+    ffmpeg -nostdin -y -loglevel error -i "$gif_path" -frames:v 1 \
+        -c:v libwebp -quality 85 \
+        "$poster_path"
+
+    printf 'Wrote %s, %s, and %s\n' "$webm_path" "$mp4_path" "$poster_path"
 }

@@ -124,7 +124,7 @@ dotnet run -- add "Write docs" --priority high
 cat todo.log
 ```
 
-<p><img src="../images/todo-logging.png" alt="todo log file containing a command timing entry" width="100%"></p>
+<p><img src="../images/todo-logging.webp" alt="todo log file containing a command timing entry" width="100%"></p>
 
 The interceptor writes a debug message with the raw command before it runs, then an information message after it. At the default `Information` level, the debug message is filtered out. The next step will make the log level configurable through a global option.
 
@@ -135,7 +135,10 @@ The interceptor writes a debug message with the raw command before it runs, then
 
 ## See it in action
 
-![Terminal recording showing interceptor log output](../images/recordings/your-first-cli-app/05-logging-with-interceptors.gif)
+<video autoplay loop muted playsinline width="775" height="235" poster="../images/recordings/your-first-cli-app/05-logging-with-interceptors.webp" aria-label="Terminal recording showing interceptor log output">
+  <source src="../images/recordings/your-first-cli-app/05-logging-with-interceptors.webm" type="video/webm">
+  <source src="../images/recordings/your-first-cli-app/05-logging-with-interceptors.mp4" type="video/mp4">
+</video>
 
 ## Next
 

@@ -127,7 +127,7 @@ Add a task:
 dotnet run -- add "Write docs" --priority high
 ```
 
-![todo add output](../images/todo-add-output.png)
+![todo add output](../images/todo-add-output.webp)
 
 The short alias and `=` form work as well:
 
@@ -148,7 +148,7 @@ Omit the title:
 dotnet run -- add
 ```
 
-![todo missing title argument error](../images/todo-missing-title.png)
+![todo missing title argument error](../images/todo-missing-title.webp)
 
 AnyCLI reports a structured command-line error and returns exit code `2`.
 
@@ -160,7 +160,10 @@ AnyCLI reports a structured command-line error and returns exit code `2`.
 
 ## See it in action
 
-![Terminal recording showing adding and listing tasks](../images/recordings/your-first-cli-app/02-arguments-and-options.gif)
+<video autoplay loop muted playsinline width="775" height="235" poster="../images/recordings/your-first-cli-app/02-arguments-and-options.webp" aria-label="Terminal recording showing adding and listing tasks">
+  <source src="../images/recordings/your-first-cli-app/02-arguments-and-options.webm" type="video/webm">
+  <source src="../images/recordings/your-first-cli-app/02-arguments-and-options.mp4" type="video/mp4">
+</video>
 
 ## Next
 

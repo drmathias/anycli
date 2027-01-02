@@ -3,9 +3,11 @@
 // SPDX-License-Identifier: MIT
 
 using System.Collections.Immutable;
+using System.Composition;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
+using Docfx.Plugins;
 
 namespace AnyCli.DocsPlugin;
 

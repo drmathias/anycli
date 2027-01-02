@@ -25,7 +25,7 @@ var app = ConsoleAppBuilder.Create()
 todo --version
 ```
 
-![todo version output](../images/todo-version.png)
+![todo version output](../images/todo-version.webp)
 
 Hardcoding the version means it must be kept in sync with the package version. Instead, generate the version from the MSBuild `Version` property so it never drifts.
 

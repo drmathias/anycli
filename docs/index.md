@@ -12,26 +12,29 @@ SPDX-License-Identifier: MIT
 # AnyCLI
 
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/drmathias/anycli/blob/main/LICENSES/MIT.txt)
-[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/)
-[![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](https://dotnet.microsoft.com/)
-[![AOT Ready](https://img.shields.io/badge/AOT%20Ready-00AF00)](https://learn.microsoft.com/dotnet/core/deploying/native-aot/)
-[![GitHub Stars](https://img.shields.io/github/stars/drmathias/anycli?label=GitHub%20Stars)](https://github.com/drmathias/anycli)
+<a href="https://github.com/drmathias/anycli/blob/main/LICENSES/MIT.txt"><img class="docs-badge" src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" width="78" height="20"></a>
+<a href="https://dotnet.microsoft.com/"><img class="docs-badge" src="https://img.shields.io/badge/.NET-10-512BD4" alt=".NET 10" width="58" height="20"></a>
+<a href="https://dotnet.microsoft.com/"><img class="docs-badge" src="https://img.shields.io/badge/.NET-11-512BD4" alt=".NET 11" width="58" height="20"></a>
+<a href="https://learn.microsoft.com/dotnet/core/deploying/native-aot/"><img class="docs-badge" src="https://img.shields.io/badge/AOT%20Ready-00AF00" alt="AOT Ready" width="71" height="20"></a>
+<a href="https://github.com/drmathias/anycli"><img class="docs-badge" src="https://img.shields.io/github/stars/drmathias/anycli?label=GitHub%20Stars" alt="GitHub Stars" width="122" height="20"></a>
 
 AnyCLI is a source-generated, Native AOT-ready command-line framework for C# and .NET 10 and 11. It binds typed positional arguments and named options at compile time with no runtime reflection, and includes built-in help, structured errors with "did you mean" suggestions, provider-agnostic dependency injection, an end-to-end testing harness, an AOT-compatible Spectre.Console adapter, and out-of-the-box localization in English, French, German, Spanish, Brazilian Portuguese, Italian, and Dutch.
 
 <p>
-  <img src="images/dotdeploy-help.gif" alt="AnyCLI help output for the release command across default, Spectre.Console, and custom styles" width="100%">
+  <video autoplay loop muted playsinline width="927" height="329" poster="images/dotdeploy-help.webp" aria-label="AnyCLI help output for the release command across default, Spectre.Console, and custom styles">
+  <source src="images/dotdeploy-help.webm" type="video/webm">
+  <source src="images/dotdeploy-help.mp4" type="video/mp4">
+</video>
 </p>
 
 ## Packages
 
 | Package | NuGet | Details |
 | --- | --- | --- |
-| [`AnyCli`](https://www.nuget.org/packages/AnyCli) | [![AnyCli on NuGet](https://img.shields.io/nuget/v/AnyCli?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli) [![AnyCli downloads](https://img.shields.io/nuget/dt/AnyCli?label=downloads)](https://www.nuget.org/packages/AnyCli) | Core framework for building CLI applications. |
-| [`AnyCli.Testing`](https://www.nuget.org/packages/AnyCli.Testing) | [![AnyCli.Testing on NuGet](https://img.shields.io/nuget/v/AnyCli.Testing?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.Testing) [![AnyCli.Testing downloads](https://img.shields.io/nuget/dt/AnyCli.Testing?label=downloads)](https://www.nuget.org/packages/AnyCli.Testing) | Test utilities for AnyCLI applications. |
-| [`AnyCli.SpectreConsole`](https://www.nuget.org/packages/AnyCli.SpectreConsole) | [![AnyCli.SpectreConsole on NuGet](https://img.shields.io/nuget/v/AnyCli.SpectreConsole?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole) [![AnyCli.SpectreConsole downloads](https://img.shields.io/nuget/dt/AnyCli.SpectreConsole?label=downloads)](https://www.nuget.org/packages/AnyCli.SpectreConsole) | Native AOT-compatible Spectre.Console adapter for styled output, tables, markup, and rich help and error rendering. |
-| [`AnyCli.SpectreConsole.Testing`](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) | [![AnyCli.SpectreConsole.Testing on NuGet](https://img.shields.io/nuget/v/AnyCli.SpectreConsole.Testing?label=&logo=nuget)](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) [![AnyCli.SpectreConsole.Testing downloads](https://img.shields.io/nuget/dt/AnyCli.SpectreConsole.Testing?label=downloads)](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) | Test utilities for AnyCLI applications that use the Spectre.Console adapter. |
+| [`AnyCli`](https://www.nuget.org/packages/AnyCli) | <a href="https://www.nuget.org/packages/AnyCli"><img class="docs-badge" src="https://img.shields.io/nuget/v/AnyCli?label=&logo=nuget" alt="AnyCli on NuGet" width="63" height="20"></a> <a href="https://www.nuget.org/packages/AnyCli"><img class="docs-badge" src="https://img.shields.io/nuget/dt/AnyCli?label=downloads" alt="AnyCli downloads" width="104" height="20"></a> | Core framework for building CLI applications. |
+| [`AnyCli.Testing`](https://www.nuget.org/packages/AnyCli.Testing) | <a href="https://www.nuget.org/packages/AnyCli.Testing"><img class="docs-badge" src="https://img.shields.io/nuget/v/AnyCli.Testing?label=&logo=nuget" alt="AnyCli.Testing on NuGet" width="63" height="20"></a> <a href="https://www.nuget.org/packages/AnyCli.Testing"><img class="docs-badge" src="https://img.shields.io/nuget/dt/AnyCli.Testing?label=downloads" alt="AnyCli.Testing downloads" width="104" height="20"></a> | Test utilities for AnyCLI applications. |
+| [`AnyCli.SpectreConsole`](https://www.nuget.org/packages/AnyCli.SpectreConsole) | <a href="https://www.nuget.org/packages/AnyCli.SpectreConsole"><img class="docs-badge" src="https://img.shields.io/nuget/v/AnyCli.SpectreConsole?label=&logo=nuget" alt="AnyCli.SpectreConsole on NuGet" width="63" height="20"></a> <a href="https://www.nuget.org/packages/AnyCli.SpectreConsole"><img class="docs-badge" src="https://img.shields.io/nuget/dt/AnyCli.SpectreConsole?label=downloads" alt="AnyCli.SpectreConsole downloads" width="104" height="20"></a> | Native AOT-compatible Spectre.Console adapter for styled output, tables, markup, and rich help and error rendering. |
+| [`AnyCli.SpectreConsole.Testing`](https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing) | <a href="https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing"><img class="docs-badge" src="https://img.shields.io/nuget/v/AnyCli.SpectreConsole.Testing?label=&logo=nuget" alt="AnyCli.SpectreConsole.Testing on NuGet" width="63" height="20"></a> <a href="https://www.nuget.org/packages/AnyCli.SpectreConsole.Testing"><img class="docs-badge" src="https://img.shields.io/nuget/dt/AnyCli.SpectreConsole.Testing?label=downloads" alt="AnyCli.SpectreConsole.Testing downloads" width="104" height="20"></a> | Test utilities for AnyCLI applications that use the Spectre.Console adapter. |
 
 Install the core package:
 
@@ -125,8 +128,8 @@ Help output is available by default and can be replaced. Parameter descriptions,
   </thead>
   <tbody>
     <tr>
-      <td><img src="images/hint-values.png" alt="AnyCLI help output showing enum allowed values and attribute-defined hint values" width="100%"></td>
-      <td><img src="images/suggest-typos-styled.png" alt="AnyCLI command-line errors with styled did-you-mean suggestions" width="100%"></td>
+      <td><img src="images/hint-values.webp" alt="AnyCLI help output showing enum allowed values and attribute-defined hint values" width="100%"></td>
+      <td><img src="images/suggest-typos-styled.webp" alt="AnyCLI command-line errors with styled did-you-mean suggestions" width="100%"></td>
     </tr>
   </tbody>
 </table>
@@ -144,8 +147,8 @@ Help headings, built-in option descriptions, and error messages are localized fo
   </thead>
   <tbody>
     <tr>
-      <td><img src="images/dotexample-help-en.png" alt="AnyCLI English root help output" width="100%"></td>
-      <td><img src="images/dotexample-help-es.png" alt="AnyCLI Spanish root help output" width="100%"></td>
+      <td><img src="images/dotexample-help-en.webp" alt="AnyCLI English root help output" width="100%"></td>
+      <td><img src="images/dotexample-help-es.webp" alt="AnyCLI Spanish root help output" width="100%"></td>
     </tr>
   </tbody>
 </table>
@@ -169,12 +172,12 @@ The optional `AnyCli.SpectreConsole` adapter is Native AOT-compatible and adds r
   </thead>
   <tbody>
     <tr>
-      <td><img src="images/dotexample-spectre-default-en.png" alt="AnyCLI root help with default Spectre.Console styling" width="100%"></td>
-      <td><img src="images/dotexample-spectre-custom-en.png" alt="AnyCLI root help with custom Spectre.Console styling" width="100%"></td>
+      <td><img src="images/dotexample-spectre-default-en.webp" alt="AnyCLI root help with default Spectre.Console styling" width="100%"></td>
+      <td><img src="images/dotexample-spectre-custom-en.webp" alt="AnyCLI root help with custom Spectre.Console styling" width="100%"></td>
     </tr>
     <tr>
-      <td><img src="images/dotexample-spectre-default-command-en.png" alt="AnyCLI command help with default Spectre.Console styling" width="100%"></td>
-      <td><img src="images/dotexample-spectre-custom-command-en.png" alt="AnyCLI command help with custom Spectre.Console styling" width="100%"></td>
+      <td><img src="images/dotexample-spectre-default-command-en.webp" alt="AnyCLI command help with default Spectre.Console styling" width="100%"></td>
+      <td><img src="images/dotexample-spectre-custom-command-en.webp" alt="AnyCLI command help with custom Spectre.Console styling" width="100%"></td>
     </tr>
   </tbody>
 </table>

@@ -15,7 +15,10 @@ Following this tutorial, you'll build `todo`, a feature-complete task manager fo
 
 ## What you'll build
 
-![Terminal recording of the completed native AOT todo CLI](../images/recordings/your-first-cli-app/00-final-app.gif)
+<video autoplay loop muted playsinline width="775" height="455" poster="../images/recordings/your-first-cli-app/00-final-app.webp" aria-label="Terminal recording of the completed native AOT todo CLI">
+  <source src="../images/recordings/your-first-cli-app/00-final-app.webm" type="video/webm">
+  <source src="../images/recordings/your-first-cli-app/00-final-app.mp4" type="video/mp4">
+</video>
 
 In this first step, you'll create a minimal version with a `list` command and a small JSON-backed task store.
 
@@ -129,13 +132,16 @@ dotnet run -- list
 
 The output looks like:
 
-![todo list output with no tasks yet](../images/todo-list-empty.png)
+![todo list output with no tasks yet](../images/todo-list-empty.webp)
 
 The `--` separates arguments for `dotnet run` from arguments for the application. Everything after it is passed to `todo`; here, `list` selects the command.
 
 ## See it in action
 
-![Terminal recording showing todo help and list output](../images/recordings/your-first-cli-app/01-first-app.gif)
+<video autoplay loop muted playsinline width="775" height="329" poster="../images/recordings/your-first-cli-app/01-first-app.webp" aria-label="Terminal recording showing todo help and list output">
+  <source src="../images/recordings/your-first-cli-app/01-first-app.webm" type="video/webm">
+  <source src="../images/recordings/your-first-cli-app/01-first-app.mp4" type="video/mp4">
+</video>
 
 ## Next
 

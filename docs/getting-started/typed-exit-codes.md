@@ -160,7 +160,10 @@ You now have a persisted todo CLI with typed exit codes, help, and structured er
 
 ## See it in action
 
-![Terminal recording showing typed exit codes for done and missing tasks](../images/recordings/your-first-cli-app/03-typed-exit-codes.gif)
+<video autoplay loop muted playsinline width="775" height="235" poster="../images/recordings/your-first-cli-app/03-typed-exit-codes.webp" aria-label="Terminal recording showing typed exit codes for done and missing tasks">
+  <source src="../images/recordings/your-first-cli-app/03-typed-exit-codes.webm" type="video/webm">
+  <source src="../images/recordings/your-first-cli-app/03-typed-exit-codes.mp4" type="video/mp4">
+</video>
 
 ## Next
 

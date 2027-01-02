@@ -15,7 +15,10 @@ Use a collection-typed property to accept an option multiple times.
 
 ## See it in action
 
-![Terminal recording showing repeated collection options and a rejected repeated scalar option](../images/recordings/guides/repeated-options.gif)
+<video autoplay loop muted playsinline width="775" height="235" poster="../images/recordings/guides/repeated-options.webp" aria-label="Terminal recording showing repeated collection options and a rejected repeated scalar option">
+  <source src="../images/recordings/guides/repeated-options.webm" type="video/webm">
+  <source src="../images/recordings/guides/repeated-options.mp4" type="video/mp4">
+</video>
 
 ```csharp
 public sealed partial record AddParameters

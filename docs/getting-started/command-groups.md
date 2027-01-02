@@ -123,7 +123,7 @@ dotnet run -- data path
 
 The exact path depends on your operating system, but it always points at the per-user application data directory.
 
-![plain data path output](../images/todo-data-path.png)
+![plain data path output](../images/todo-data-path.webp)
 
 Clear the task list:
 
@@ -135,7 +135,10 @@ dotnet run -- list
 
 ## See it in action
 
-![Terminal recording showing command group help, reset, and list output](../images/recordings/your-first-cli-app/07-command-groups.gif)
+<video autoplay loop muted playsinline width="775" height="329" poster="../images/recordings/your-first-cli-app/07-command-groups.webp" aria-label="Terminal recording showing command group help, reset, and list output">
+  <source src="../images/recordings/your-first-cli-app/07-command-groups.webm" type="video/webm">
+  <source src="../images/recordings/your-first-cli-app/07-command-groups.mp4" type="video/mp4">
+</video>
 
 ## Next
 

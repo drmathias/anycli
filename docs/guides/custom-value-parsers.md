@@ -17,7 +17,10 @@ If you control the type, prefer implementing `IParsable<T>` or `ISpanParsable<T>
 
 ## See it in action
 
-![Terminal recording showing custom type parsing](../images/recordings/guides/custom-value-parsers.gif)
+<video autoplay loop muted playsinline width="775" height="235" poster="../images/recordings/guides/custom-value-parsers.webp" aria-label="Terminal recording showing custom type parsing">
+  <source src="../images/recordings/guides/custom-value-parsers.webm" type="video/webm">
+  <source src="../images/recordings/guides/custom-value-parsers.mp4" type="video/mp4">
+</video>
 
 ## Use a standard parsing interface
 

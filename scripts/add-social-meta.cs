@@ -477,6 +477,35 @@ static bool TryGetImageDimensions(string path, out int width, out int height)
             return true;
         }
 
+        if (bytes.Length >= 30 &&
+            bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F' &&
+            bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P')
+        {
+            var chunk = Encoding.ASCII.GetString(bytes, 12, 4);
+            if (chunk == "VP8X")
+            {
+                width = 1 + (bytes[24] | (bytes[25] << 8) | (bytes[26] << 16));
+                height = 1 + (bytes[27] | (bytes[28] << 8) | (bytes[29] << 16));
+                return true;
+            }
+
+            if (chunk == "VP8L" && bytes.Length >= 25 && bytes[20] == 0x2F)
+            {
+                var bits = bytes[21] | (bytes[22] << 8) | (bytes[23] << 16) | (bytes[24] << 24);
+                width = 1 + (bits & 0x3FFF);
+                height = 1 + ((bits >> 14) & 0x3FFF);
+                return true;
+            }
+
+            if (chunk == "VP8 " && bytes.Length >= 30 &&
+                bytes[23] == 0x9D && bytes[24] == 0x01 && bytes[25] == 0x2A)
+            {
+                width = (bytes[26] | (bytes[27] << 8)) & 0x3FFF;
+                height = (bytes[28] | (bytes[29] << 8)) & 0x3FFF;
+                return true;
+            }
+        }
+
         if (Path.GetExtension(path).Equals(".svg", StringComparison.OrdinalIgnoreCase))
         {
             var text = Encoding.UTF8.GetString(bytes);

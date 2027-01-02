@@ -15,7 +15,10 @@ Interceptors wrap command execution. Use them for cross-cutting behavior such as
 
 ## See it in action
 
-![Terminal recording showing interceptor before and after output](../images/recordings/guides/write-an-interceptor.gif)
+<video autoplay loop muted playsinline width="775" height="235" poster="../images/recordings/guides/write-an-interceptor.webp" aria-label="Terminal recording showing interceptor before and after output">
+  <source src="../images/recordings/guides/write-an-interceptor.webm" type="video/webm">
+  <source src="../images/recordings/guides/write-an-interceptor.mp4" type="video/mp4">
+</video>
 
 ## Implement an interceptor
 

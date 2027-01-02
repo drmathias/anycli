@@ -15,7 +15,10 @@ AnyCLI appends a "did you mean" suggestion to command-line errors when a command
 
 ## See it in action
 
-![Terminal recording showing styled did-you-mean suggestions](../images/recordings/guides/suggest-corrections-for-typos-styled.gif)
+<video autoplay loop muted playsinline width="775" height="235" poster="../images/recordings/guides/suggest-corrections-for-typos-styled.webp" aria-label="Terminal recording showing styled did-you-mean suggestions">
+  <source src="../images/recordings/guides/suggest-corrections-for-typos-styled.webm" type="video/webm">
+  <source src="../images/recordings/guides/suggest-corrections-for-typos-styled.mp4" type="video/mp4">
+</video>
 
 ## Default behavior
 
@@ -33,7 +36,7 @@ var app = ConsoleAppBuilder.Create()
 
 With the default configuration:
 
-![Terminal showing did-you-mean suggestions for mistyped commands and options](../images/suggest-typos.png)
+![Terminal showing did-you-mean suggestions for mistyped commands and options](../images/suggest-typos.webp)
 
 ## Disable typo suggestions
 
@@ -57,7 +60,7 @@ By default a single suggestion is shown. Increase the limit to offer alternative
 
 When more than one suggestion is returned, the message uses the "one of" form:
 
-![Terminal showing the did-you-mean one-of suggestion form](../images/suggest-typos-one-of.png)
+![Terminal showing the did-you-mean one-of suggestion form](../images/suggest-typos-one-of.webp)
 
 ## Replace the matching strategy
 
@@ -84,7 +87,7 @@ The matcher ranks the candidates; the pipeline applies `MaxSuggestions` to the r
 
 Errors are rendered as segmented messages, so writers can style parts of the message independently. The Spectre.Console error writer uses `SpectreErrorOptions.ErrorStyle` for the message, `SuggestionLabelStyle` for the "Did you mean" label (which defaults to the terminal's default text color), and `SuggestionValueStyle` for the suggested value (which defaults to green):
 
-![Terminal showing the suggestion label in the default text color and the suggested value in green](../images/suggest-typos-styled.png)
+![Terminal showing the suggestion label in the default text color and the suggested value in green](../images/suggest-typos-styled.webp)
 
 Customize the suggestion styles with `SpectreErrorOptions`:
 
@@ -122,7 +125,7 @@ Register it with `UseMessageProvider` and the Spectre.Console error writer:
 
 Result:
 
-![Terminal showing Spectre-styled suggestions placed on a new line](../images/suggest-typos-newline.png)
+![Terminal showing Spectre-styled suggestions placed on a new line](../images/suggest-typos-newline.webp)
 
 The separator is inserted between the error message and the suggestion, so you can also use it to indent the suggestion, for example `Environment.NewLine + "    "`. If you use `UseLocalizedMessageResources` for message overrides, register an instance constructed with those resources instead of using the type-based overload.
 
