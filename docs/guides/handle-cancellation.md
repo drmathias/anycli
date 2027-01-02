@@ -1,6 +1,6 @@
 ---
-title: Handle Ctrl+C and CancellationToken in a .NET CLI app
-description: Wire Console.CancelKeyPress to a CancellationToken, stop async commands and Spectre.Console spinners cleanly, and enforce timeouts with interceptors.
+title: Handle Ctrl+C, SIGTERM, and CancellationToken in a .NET CLI app
+description: Wire Console.CancelKeyPress and PosixSignalRegistration to a CancellationToken, stop async commands and Spectre.Console spinners cleanly, and enforce timeouts with interceptors.
 ---
 
 <!--
@@ -11,7 +11,7 @@ SPDX-License-Identifier: MIT
 
 # Handle cancellation
 
-Async commands and interceptors receive a `CancellationToken`. Use it to stop work when the user presses `Ctrl+C` or when another part of the application requests cancellation.
+Async commands and interceptors receive a `CancellationToken`. Use it to stop work when the user presses `Ctrl+C`, sends `SIGTERM` on Unix, or when another part of the application requests cancellation.
 
 ## See it in action
 
@@ -45,9 +45,56 @@ finally
 }
 ```
 
-Setting `eventArgs.Cancel = true` prevents the runtime from terminating immediately, so commands can clean up before the process exits. Exit code `130` is the conventional shell code for `Ctrl+C`.
+Setting `eventArgs.Cancel = true` prevents the runtime from terminating immediately, so commands can clean up before the process exits. Exit code `130` is the conventional shell code for `Ctrl+C`. `Console.CancelKeyPress` works for interactive `Ctrl+C` on both Windows and Unix-like systems.
 
 `RunAsync` checks the token before dispatch and passes it through interceptors to the command. A canceled token therefore prevents a command from starting and interrupts one that is already running.
+
+## Handle SIGTERM (Unix)
+
+`Console.CancelKeyPress` does not fire when a process receives `SIGTERM`. On Unix-like systems, `SIGTERM` is sent by `kill`, `systemd`, `docker stop`, and most process supervisors to request a graceful shutdown.
+
+Register a `PosixSignalRegistration` for `SIGTERM`, set `context.Cancel = true` to prevent immediate termination, and cancel the same token passed to `RunAsync`:
+
+```csharp
+using System.Runtime.InteropServices;
+
+using var cancellationTokenSource = new CancellationTokenSource();
+var exitCode = 130;
+
+Console.CancelKeyPress += (_, eventArgs) =>
+{
+    eventArgs.Cancel = true;
+    exitCode = 130;
+    cancellationTokenSource.Cancel();
+};
+
+using var sigterm = PosixSignalRegistration.Create(
+    PosixSignal.SIGTERM,
+    context =>
+    {
+        context.Cancel = true;
+        exitCode = 143;
+        cancellationTokenSource.Cancel();
+    });
+
+try
+{
+    return await app.RunAsync(args, cancellationTokenSource.Token);
+}
+catch (OperationCanceledException)
+{
+    Console.Error.WriteLine("Operation canceled");
+    return exitCode;
+}
+finally
+{
+    await Log.CloseAndFlushAsync();
+}
+```
+
+Exit code `143` is the conventional shell code for `128 + 15` (`SIGTERM`), while `130` remains the code for `Ctrl+C`. Setting `context.Cancel = true` makes termination cooperative: the process exits after `RunAsync` returns. If a command ignores the token, `SIGTERM` will not terminate it immediately, so pass the token through to cancellable operations as shown below.
+
+`PosixSignalRegistration` handles `SIGTERM` on Unix-like systems; on Windows, `SIGTERM` is not sent by process supervisors, and `Console.CancelKeyPress` remains the standard cancellation path.
 
 ## Observe cancellation in commands
 
