@@ -6,6 +6,11 @@
 @import url("https://cdn.jsdelivr.net/npm/@fontsource/cascadia-code@5.3.0/latin.css");
 @import url("https://cdn.jsdelivr.net/npm/@fontsource/cascadia-code@5.3.0/latin-400-italic.css");
 
+div.section.h4 {
+  font-weight: 300;
+  margin-top: 1.6rem;
+}
+
 .skip-link {
   position: absolute;
   top: -4rem;

@@ -60,6 +60,9 @@
       "modern",
       "template"
     ],
+    "postProcessors": [
+      "AnyCliDocs"
+    ],
     "globalMetadata": {
       "_appName": "AnyCLI",
       "_appTitle": "AnyCLI",

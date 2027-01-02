@@ -1,5 +1,5 @@
 ---
-title: Build .NET CLIs: AOT, Spectre.Console, DI & Testing
+title: "Build .NET CLIs: AOT, Spectre.Console, DI & Testing"
 description: Source-generated, reflection-free .NET command-line framework with typed parameters, localization, and built-in test harness.
 ---
 

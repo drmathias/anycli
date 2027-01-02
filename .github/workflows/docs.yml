@@ -123,6 +123,9 @@ jobs:
             done
           fi
 
+      - name: Build docs plugin
+        run: dotnet build scripts/DocfxPlugin/DocfxPlugin.csproj --configuration Release --nologo
+
       - name: Build stable documentation
         run: dotnet tool run docfx docs/docfx.json
 

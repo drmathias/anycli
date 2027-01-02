@@ -1,0 +1,33 @@
+<!--
+SPDX-FileCopyrightText: 2026 Adam Shirt <adamshirt@outlook.com>
+
+SPDX-License-Identifier: MIT
+-->
+
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>AnyCli.DocsPlugin</AssemblyName>
+    <RootNamespace>AnyCli.DocsPlugin</RootNamespace>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Docfx.Plugins" Version="2.82.0" />
+    <PackageReference Include="System.Composition" Version="11.0.0" />
+  </ItemGroup>
+
+  <Target Name="CopyDocfxPlugin" AfterTargets="Build">
+    <PropertyGroup>
+      <DocfxPluginDirectory>$(MSBuildThisFileDirectory)..\..\docs\template\plugins\</DocfxPluginDirectory>
+    </PropertyGroup>
+    <MakeDir Directories="$(DocfxPluginDirectory)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(DocfxPluginDirectory)" />
+  </Target>
+
+</Project>

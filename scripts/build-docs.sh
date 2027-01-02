@@ -17,6 +17,7 @@ api_projects=(
 
 # The DocFX metadata step reads the built Release assemblies, so build them first.
 dotnet tool restore
+dotnet build scripts/DocfxPlugin/DocfxPlugin.csproj --configuration Release --nologo
 
 for project in "${api_projects[@]}"; do
     if [[ -f "$project" ]]; then

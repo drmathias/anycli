@@ -487,6 +487,7 @@ benchmarks/results/
 # DocFX output
 docs/_site/
 docs/obj/
+docs/template/plugins/
 
 # Generated Docfx API metadata
 docs/api/
